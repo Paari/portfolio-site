@@ -5,13 +5,10 @@ import geistPixel from '../fonts/GeistPixel-Square.woff2?url';
 
 interface Props {
     title: string;
-    description?: string;
+    description: string;
 }
 
-const {
-    title,
-    description = 'Paritosh Pundir is a Senior Product Designer at Microsoft with 15 years turning scattered ideas into resilient products at the seams of design, systems, and leadership.',
-} = Astro.props;
+const { title, description } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
@@ -67,12 +64,14 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         --r: 232 56 48;
         --g: 34 160 90;
         --b: 52 84 230;
+        --pixel-size: 0.7rem;
 
         /* Channel colours for text: darker so they pass WCAG AA on paper. */
         --r-text: #c32a22;
         --g-text: #12804a;
         --b-text: #2f4fd6;
 
+        --contact-background: #0e0f11;
         --paper: #f2f2f0;
         --ink: #111214;
         --ink-rgb: 17 18 20;
@@ -149,11 +148,11 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     }
 
     ::selection {
-        background: rgb(var(--b) / 0.22);
+        background: rgb(var(--ink-rgb) / 0.18);
     }
 
     :focus-visible {
-        outline: 2px solid var(--b-text);
+        outline: 2px solid var(--ink);
         outline-offset: 3px;
     }
 

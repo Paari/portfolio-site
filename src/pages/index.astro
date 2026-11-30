@@ -2,208 +2,170 @@
 import Layout from '../layouts/Layout.astro';
 import PixelHero from '../components/PixelHero.astro';
 import Passes from '../components/Passes.astro';
+import PixelTransition from '../components/PixelTransition.astro';
+import { content } from '../site-content';
 
-const email = 'Paritosh.Pundir@outlook.com';
-
-const projects = [
-    {
-        channel: 'r',
-        category: 'Design & UX',
-        title: 'Chrome Reader Extension',
-        role: 'Creator & Maintainer',
-        tag: '67 Stars',
-        href: 'https://github.com/Paari/chrome-reader-extension',
-        desc: 'Distraction-free reading experience for the web. Strips clutter, isolates typography, and provides custom dark and paper themes.',
-        tech: ['React', 'Chrome MV3', 'Tailwind', 'Zero-Tracking'],
-    },
-    {
-        channel: 'g',
-        category: 'Architecture & Systems',
-        title: 'Fitbit Health Explorer',
-        role: 'Open Source',
-        tag: 'Local-First',
-        href: 'https://github.com/Paari/fitbit-health-explorer',
-        desc: 'Local-first personal health analytics engine computing sleep stages, readiness scores, and strain trends via Google Health APIs.',
-        tech: ['TypeScript', 'SQLite', 'Charts', 'Google API'],
-    },
-    {
-        channel: 'b',
-        category: 'Product & Workflow',
-        title: 'DoRemember',
-        role: 'Design & Code',
-        tag: 'Productivity',
-        href: null,
-        desc: 'Zero-friction capture tool built for deep workers to record insights, schedule contextual reminders, and stay in uninterrupted flow.',
-        tech: ['Astro', 'TypeScript', 'LocalStorage', 'Keyboard-First'],
-    },
-    {
-        channel: 'g',
-        category: 'Developer Tooling',
-        title: 'Conventional Commit CLI',
-        role: 'Open Source',
-        tag: 'Terminal Tool',
-        href: 'https://github.com/Paari/conventional-commit-cli',
-        desc: 'Interactive terminal prompt enforcing standardized git commit conventions with fuzzy search and branch linting.',
-        tech: ['Node.js', 'CLI', 'Git Hooks', 'Inquirer'],
-    },
-] as const;
-
-const rituals = [
-    {
-        label: 'Tenure',
-        val: '15 Years Building',
-        note: 'From early web prototypes to scaled distributed products.',
-    },
-    {
-        label: 'Workspace',
-        val: 'Neovim + Ghostty',
-        note: 'Pure keyboard flow, zero-latency editing ritual.',
-    },
-    {
-        label: 'Base',
-        val: 'Dehradun, India',
-        note: 'At the foothills of the Himalayas, working worldwide.',
-    },
-    {
-        label: 'Focus',
-        val: 'Design Systems & UI',
-        note: 'Building resilient component libraries and developer tools.',
-    },
-] as const;
+const { hero, proof, help, conversationPrompt, work, about, contact } = content;
 ---
 
-<Layout title="Paritosh Pundir, Senior Product Designer">
-    <header class="nav wrap">
-        <a class="brand" href="#top" aria-label="Paritosh Pundir, top">
-            <span class="brand-mark" aria-hidden="true">
-                <span class="brand-px brand-px--r"></span>
-                <span class="brand-px brand-px--g"></span>
-                <span class="brand-px brand-px--b"></span>
-            </span>
-            <span class="brand-name">PARITOSH PUNDIR</span>
-            <span class="brand-role">/ DESIGNER &amp; DEVELOPER</span>
-        </a>
-        <nav class="nav-links">
-            <a class="nav-anchor" href="#passes">The RGB Method</a>
-            <a class="nav-anchor" href="#work">Selected Work</a>
-            <a class="nav-btn" href="#contact">Get in touch</a>
-        </nav>
+<Layout {...content.meta}>
+    <header class="site-header">
+        <div class="nav wrap">
+            <a class="brand" href="#top" aria-label={content.brand.topLabel}>
+                <span class="brand-mark" aria-hidden="true">
+                    <span class="brand-px brand-px--r"></span>
+                    <span class="brand-px brand-px--g"></span>
+                    <span class="brand-px brand-px--b"></span>
+                </span>
+                <span class="brand-name">{content.brand.name}</span>
+            </a>
+            <nav class="nav-links" aria-label={content.accessibility.navigation}>
+                {content.navigation.map((link, i) => (
+                    <a class={i === content.navigation.length - 1 ? 'nav-btn' : 'nav-anchor'} href={link.href}>
+                        <span>{link.label}</span>
+                        {i === content.navigation.length - 1 && <span class="button-pixels" aria-hidden="true"></span>}
+                    </a>
+                ))}
+            </nav>
+        </div>
     </header>
 
     <main id="top">
         <!-- Full-Width Unboxed Hero Section -->
-        <section class="hero-section" aria-label="Introduction">
+        <section class="hero-section" aria-label={content.accessibility.introduction}>
             <!-- Full width canvas stage: edge-to-edge unboxed -->
             <div class="hero-stage">
-                <PixelHero name="PARITOSH PUNDIR" />
+                <PixelHero name={content.brand.name} />
             </div>
 
             <div class="wrap hero-statement">
-                <h1 class="visually-hidden">Paritosh Pundir, Senior Product Designer</h1>
-                <p class="hero-lead">
-                    I turn scattered ideas into products people actually use.
-                </p>
-                <p class="hero-subtext">
-                    Fifteen years at the overlap of design systems, resilient web architecture, and product leadership. Based in Dehradun.
-                </p>
+                <h1 class="visually-hidden">{hero.heading}</h1>
+                <p class="hero-eyebrow">{hero.eyebrow}</p>
+                <p class="hero-lead">{hero.lead}</p>
+                <p class="hero-subtext">{hero.body}</p>
                 <div class="hero-actions">
-                    <a href="#work" class="hero-btn hero-btn--primary">
-                        <span>Explore Selected Work</span>
+                    <a href={hero.primary.href} class="hero-btn hero-btn--primary">
+                        <span>{hero.primary.label}</span>
                         <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                        <span class="button-pixels" aria-hidden="true"></span>
                     </a>
-                    <a href="#passes" class="hero-btn hero-btn--secondary">
-                        <span>The RGB Method</span>
-                        <span class="btn-arrow" aria-hidden="true">&darr;</span>
+                    <a href={hero.secondary.href} class="hero-btn hero-btn--secondary">
+                        <span>{hero.secondary.label}</span>
+                        <span class="btn-arrow btn-arrow--down" aria-hidden="true">&darr;</span>
+                        <span class="button-pixels" aria-hidden="true"></span>
                     </a>
                 </div>
+                <p class="session-note">{hero.note}</p>
             </div>
         </section>
 
-        <!-- Intermediate Proof Bar (Taste-Skill Section 4.7: Proof belongs under hero) -->
-        <section class="proof-bar wrap" data-reveal aria-label="Current Role & Credibility">
-            <div class="proof-inner">
-                <div class="proof-main">
-                    <span class="proof-kicker">CURRENTLY</span>
-                    <div class="proof-entity">
-                        <!-- Authentic 2x2 square pixel Microsoft mark in grayscale -->
-                        <svg class="msft-mark" width="16" height="16" viewBox="0 0 23 23" fill="currentColor" aria-hidden="true">
-                            <rect x="0" y="0" width="10.8" height="10.8" />
-                            <rect x="12.2" y="0" width="10.8" height="10.8" />
-                            <rect x="0" y="12.2" width="10.8" height="10.8" />
-                            <rect x="12.2" y="12.2" width="10.8" height="10.8" />
-                        </svg>
-                        <span class="proof-company">Microsoft</span>
-                        <span class="proof-divider" aria-hidden="true">/</span>
-                        <span class="proof-role">Senior Product Designer</span>
-                    </div>
-                </div>
-                <div class="proof-note">
-                    Developer platforms &amp; cloud tooling
-                </div>
+        <section class="proof-bar wrap" data-reveal aria-label={content.accessibility.proof}>
+            <ul class="proof-list">
+                {proof.map((row) => (
+                    <li class:list={['proof-inner', { 'proof-recent': row.recentLabel }]}>
+                        {row.recentLabel && <span class="proof-recency">{row.recentLabel}</span>}
+                        <div class="proof-heading">
+                            <div class="proof-entity">
+                                {row.mark === 'microsoft' && (
+                                    <svg class="msft-mark" width="16" height="16" viewBox="0 0 23 23" fill="currentColor" aria-hidden="true">
+                                        <rect x="0" y="0" width="10.8" height="10.8" />
+                                        <rect x="12.2" y="0" width="10.8" height="10.8" />
+                                        <rect x="0" y="12.2" width="10.8" height="10.8" />
+                                        <rect x="12.2" y="12.2" width="10.8" height="10.8" />
+                                    </svg>
+                                )}
+                                <span class="proof-company">{row.name}</span>
+                            </div>
+                            <div class="proof-position">
+                                <span class="proof-role">{row.role}</span>
+                            </div>
+                        </div>
+                        <div class="proof-note">{row.note}</div>
+                    </li>
+                ))}
+            </ul>
+        </section>
+
+        <section class="work wrap" id="help" aria-labelledby="help-heading">
+            <div class="section-header" data-reveal>
+                <h2 id="help-heading" class="section-title">{help.heading}</h2>
+                <p class="section-sub">{help.intro}</p>
+            </div>
+            <div class="projects-grid">
+                {help.offers.map((offer) => (
+                    <article class="project-card" data-reveal>
+                        <span class="section-tag">{offer.label}</span>
+                        <h3 class="card-title">{offer.title}</h3>
+                        <p class="card-desc">{offer.body}</p>
+                        <ul class="offer-areas">
+                            {offer.areas.map((area) => <li>{area}</li>)}
+                        </ul>
+                    </article>
+                ))}
             </div>
         </section>
 
         <!-- The RGB Narrative Section -->
         <div id="passes">
-            <Passes />
+            <Passes content={content.method} />
         </div>
 
-        <!-- Selected Work Bento Grid -->
+        <section class="conversation-cta wrap" aria-labelledby="conversation-cta-heading">
+            <div class="conversation-cta-inner" data-reveal>
+                <div class="conversation-cta-copy">
+                    <h2 id="conversation-cta-heading">{conversationPrompt.heading}</h2>
+                    <p>{conversationPrompt.body}</p>
+                </div>
+                <div class="conversation-cta-action">
+                    <a class="hero-btn hero-btn--primary" href={contact.cta.href} target="_blank" rel="noopener noreferrer" aria-describedby="conversation-cta-note">
+                        <span>{contact.cta.label}</span>
+                        <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                        <span class="button-pixels" aria-hidden="true"></span>
+                    </a>
+                    <p class="session-note" id="conversation-cta-note">{conversationPrompt.note}</p>
+                </div>
+            </div>
+        </section>
+
         <section class="work wrap" id="work" aria-labelledby="work-heading">
             <div class="section-header" data-reveal>
-                <h2 id="work-heading" class="section-title">Selected Work</h2>
-                <p class="section-sub">
-                    A sample of tools, open-source projects, and systems built with care.
-                </p>
+                <h2 id="work-heading" class="section-title">{work.heading}</h2>
+                <p class="section-sub">{work.intro}</p>
             </div>
 
-            <div class="projects-grid">
-                {
-                    projects.map((p, i) => (
-                        <article class={`project-card project-card--${p.channel}`} data-reveal style={`--i: ${i}`}>
-                            <div class="card-meta">
-                                <span class="card-badge">
-                                    <span class="badge-dot"></span>
-                                    {p.category}
-                                </span>
-                                <span class="card-tag">{p.tag}</span>
-                            </div>
-                            <h3 class="card-title">
-                                {p.href ? (
-                                    <a href={p.href} target="_blank" rel="noopener noreferrer" class="card-link">
-                                        {p.title}
-                                        <span class="link-arrow" aria-hidden="true">&nearr;</span>
-                                    </a>
-                                ) : (
-                                    <span>{p.title}</span>
-                                )}
-                            </h3>
-                            <p class="card-desc">{p.desc}</p>
-                            <div class="card-tech">
-                                {p.tech.map((t) => (
-                                    <span class="tech-pill">{t}</span>
-                                ))}
-                            </div>
-                        </article>
-                    ))
-                }
+            <dl class="stats-grid">
+                {work.stats.map((stat, i) => (
+                    <div class="stat" data-reveal style={`--i: ${i}`}>
+                        <dt>{stat.label}</dt>
+                        <dd class="stat-value">{stat.value}</dd>
+                        <dd class="stat-detail">{stat.detail}</dd>
+                    </div>
+                ))}
+            </dl>
+            <div class="milestones">
+                {work.milestones.map((milestone) => (
+                    <article class="milestone" data-reveal>
+                        <h3>{milestone.title}</h3>
+                        <p>{milestone.body}</p>
+                    </article>
+                ))}
             </div>
         </section>
 
         <!-- The Workshop & Rituals -->
         <section class="rituals wrap" aria-labelledby="rituals-heading" data-reveal>
             <div class="rituals-inner">
-                <h2 id="rituals-heading" class="rituals-title">The Workshop &amp; Rituals</h2>
-                <p class="rituals-sub">
-                    Generalist versatility backed by 15 years of continuous discipline.
-                </p>
+                <h2 id="rituals-heading" class="rituals-title">{about.heading}</h2>
+                {about.paragraphs.map((paragraph, i) => (
+                    <p class={i === about.paragraphs.length - 1 ? 'rituals-sub' : 'about-copy'}>{paragraph}</p>
+                ))}
 
                 <div class="rituals-grid">
                     {
-                        rituals.map((r) => (
+                        about.details.map((r) => (
                             <div class="ritual-cell">
                                 <span class="ritual-label">{r.label}</span>
-                                <strong class="ritual-val">{r.val}</strong>
+                                <strong class="ritual-val">{r.title}</strong>
                                 <span class="ritual-note">{r.note}</span>
                             </div>
                         ))
@@ -213,34 +175,48 @@ const rituals = [
         </section>
 
         <!-- Contact Section -->
-        <footer class="contact wrap" id="contact" aria-labelledby="contact-heading">
-            <div class="contact-box" data-reveal>
-                <h2 id="contact-heading" class="contact-head">
-                    Let's make
-                    <span class="misreg" data-misreg>
-                        <span class="misreg-layer misreg-layer--r" aria-hidden="true">something</span>
-                        <span class="misreg-layer misreg-layer--g" aria-hidden="true">something</span>
-                        <span class="misreg-layer misreg-layer--b">something</span>
-                    </span>.
-                </h2>
-                <p class="contact-lead">
-                    Open for select consulting, leadership roles, and early product builds.
-                </p>
+        <PixelTransition />
+        <footer class="contact" id="contact" aria-labelledby="contact-heading">
+            <div class="wrap">
+                <div class="contact-box" data-reveal>
+                    <p class="section-tag">{contact.eyebrow}</p>
+                    <h2 id="contact-heading" class="contact-head">{contact.heading}</h2>
+                    <p class="contact-lead">{contact.lead}</p>
 
-                <div class="contact-action">
-                    <a class="contact-email" href={`mailto:${email}`}>
-                        <span>{email}</span>
-                        <span class="contact-email-arrow" aria-hidden="true">&rarr;</span>
-                    </a>
-                </div>
+                    <h3 class="session-heading">{contact.topicsHeading}</h3>
+                    <ol class="session-topics">
+                        {contact.topics.map((topic) => (
+                            <li>
+                                <h4>{topic.title}</h4>
+                                <p>{topic.body}</p>
+                            </li>
+                        ))}
+                    </ol>
+                    <div class="session-details">
+                        <p>{contact.scope}</p>
+                        <p id="booking-details">{contact.booking}</p>
+                    </div>
+                    <div class="contact-action">
+                        <a class="hero-btn hero-btn--primary" href={contact.cta.href} target="_blank" rel="noopener noreferrer" aria-describedby="booking-details">
+                            <span>{contact.cta.label}</span>
+                            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+                            <span class="button-pixels" aria-hidden="true"></span>
+                        </a>
+                        <a class="hero-btn hero-btn--secondary" href={contact.linkedin.href} target="_blank" rel="noopener noreferrer">
+                            <span>{contact.linkedin.label}</span>
+                            <span class="btn-arrow btn-arrow--diagonal" aria-hidden="true">&nearr;</span>
+                            <span class="button-pixels" aria-hidden="true"></span>
+                        </a>
+                    </div>
 
-                <div class="contact-foot">
-                    <span>Dehradun, India. Open to collaborate worldwide.</span>
-                    <nav class="contact-social" aria-label="Profiles">
-                        <a href="https://github.com/Paari" target="_blank" rel="noopener noreferrer">GitHub</a>
-                        <a href="https://www.linkedin.com/in/paritosh-pundir" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                        <a href="https://dribbble.com/paritosh_pundir" target="_blank" rel="noopener noreferrer">Dribbble</a>
-                    </nav>
+                    <div class="contact-foot">
+                        <span>{contact.footer}</span>
+                        <nav class="contact-social" aria-label={content.accessibility.profiles}>
+                            {contact.profiles.map((profile) => (
+                                <a href={profile.href} target="_blank" rel="noopener noreferrer">{profile.label}</a>
+                            ))}
+                        </nav>
+                    </div>
                 </div>
             </div>
         </footer>
@@ -248,30 +224,100 @@ const rituals = [
 </Layout>
 
 <script>
-    // Chromatic alignment on contact element when in view
-    const word = document.querySelector<HTMLElement>('[data-misreg]');
-    if (word) {
-        const io = new IntersectionObserver(
-            (entries) => {
-                const e = entries[0];
-                if (!e?.isIntersecting) return;
-                setTimeout(() => word.classList.add('is-registered'), 300);
-                io.disconnect();
-            },
-            { threshold: 0.5 },
-        );
-        io.observe(word);
+    import { clamp, measurePointerCell, pixelScatter, POINTER_GRID } from '../scripts/pixel';
+
+    type EdgePixel = { element: HTMLElement; x: number; y: number };
+    type ButtonEffect = { button: HTMLAnchorElement; layer: HTMLElement; pixels: EdgePixel[]; cell: number };
+    const pointerFrame = document.querySelector<HTMLElement>('[data-passes] .passes-frame');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    if (pointerFrame) {
+        const effects = [...document.querySelectorAll<HTMLAnchorElement>('.hero-btn, .nav-btn')]
+            .map<ButtonEffect>(button => {
+                const layer = button.querySelector<HTMLElement>('.button-pixels');
+                if (!layer) throw new Error('Missing button pixel layer');
+                return { button, layer, pixels: [], cell: 0 };
+            });
+        const reset = (effect: ButtonEffect) => {
+            effect.pixels.forEach(({ element }) => {
+                element.style.setProperty('--dx', '0px');
+                element.style.setProperty('--dy', '0px');
+                element.style.setProperty('--alpha', '0');
+            });
+        };
+        const measure = () => {
+            const frame = pointerFrame.getBoundingClientRect();
+            const cell = measurePointerCell(frame.width, frame.height) * POINTER_GRID.fill;
+            const measurements = effects.map(effect => ({ effect, rect: effect.button.getBoundingClientRect() }));
+            measurements.forEach(({ effect, rect }) => {
+                const { width, height } = rect;
+                const perimeter = (width + height) * 2;
+                const count = clamp(Math.floor(perimeter / (cell * 1.5)), 12, 24);
+                const tiles = document.createDocumentFragment();
+                effect.cell = cell;
+                effect.pixels = Array.from({ length: count }, (_, index) => {
+                    const distance = (index + 0.5) / count * perimeter;
+                    const x = distance < width ? distance : distance < width + height ? width
+                        : distance < width * 2 + height ? width * 2 + height - distance : 0;
+                    const y = distance < width ? 0 : distance < width + height ? distance - width
+                        : distance < width * 2 + height ? height : perimeter - distance;
+                    const element = document.createElement('i');
+                    const channel = ['r', 'g', 'b'][Math.floor(index / 2) % 3];
+                    const color = index % 2 === 0 ? `rgb(var(--${channel}))` : 'currentColor';
+                    element.style.cssText = `left:${x - cell / 8}px;top:${y - cell / 8}px;--color:${color}`;
+                    tiles.append(element);
+                    return { element, x, y };
+                });
+                effect.layer.replaceChildren(tiles);
+            });
+        };
+        effects.forEach(effect => {
+            effect.button.addEventListener('pointermove', event => {
+                if (event.pointerType === 'touch' || motion.matches) {
+                    reset(effect);
+                    return;
+                }
+                const rect = effect.button.getBoundingClientRect();
+                effect.pixels.forEach(({ element, x, y }) => {
+                    const scatter = pixelScatter(
+                        x - (event.clientX - rect.left),
+                        y - (event.clientY - rect.top),
+                        effect.cell, 1.6,
+                    );
+                    const alpha = clamp((scatter.influence - 0.5) * 2) * 0.8;
+                    const [dx, dy] = alpha > 0 ? scatter.offsets[0] : [0, 0];
+                    element.style.setProperty('--dx', `${clamp(dx, 4 - rect.left - x, innerWidth - 4 - rect.left - x)}px`);
+                    element.style.setProperty('--dy', `${dy}px`);
+                    element.style.setProperty('--alpha', `${alpha}`);
+                });
+            }, { passive: true });
+            effect.button.addEventListener('pointerleave', () => reset(effect));
+            effect.button.addEventListener('pointercancel', () => reset(effect));
+        });
+        const clear = () => effects.forEach(reset);
+        window.addEventListener('blur', clear);
+        motion.addEventListener('change', clear);
+        const resize = new ResizeObserver(measure);
+        resize.observe(pointerFrame);
+        effects.forEach(({ button }) => resize.observe(button));
+        measure();
     }
 </script>
 
 <style>
     /* Navigation ----------------------------------------------------- */
-    .nav {
+    .site-header {
         height: 72px;
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+        height: 100%;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        border-bottom: 1px solid var(--line);
+        gap: 1rem;
     }
 
     .brand {
@@ -279,40 +325,42 @@ const rituals = [
         align-items: center;
         gap: 0.75rem;
         text-decoration: none;
+        flex-shrink: 0;
     }
 
     .brand-mark {
         position: relative;
-        width: 32px;
-        height: 10px;
+        width: calc(var(--pixel-size) * 3.4);
+        height: var(--pixel-size);
+        flex-shrink: 0;
     }
 
     .brand-px {
         position: absolute;
         top: 0;
-        width: 9px;
-        height: 9px;
+        width: var(--pixel-size);
+        height: var(--pixel-size);
         mix-blend-mode: multiply;
-        transition: transform 0.4s var(--ease);
+        transition: transform 0.32s var(--ease), background-color 0.32s var(--ease);
     }
 
-    .brand-px--r { left: 0; background: rgb(var(--r)); }
-    .brand-px--g { left: 11px; background: rgb(var(--g)); }
-    .brand-px--b { left: 22px; background: rgb(var(--b)); }
+    .brand-px--r { left: 0; background: var(--ink); }
+    .brand-px--g { left: calc(var(--pixel-size) * 1.2); background: var(--ink); }
+    .brand-px--b { left: calc(var(--pixel-size) * 2.4); background: var(--ink); }
 
-    .brand:hover .brand-px--r { transform: translateX(11px); }
-    .brand:hover .brand-px--b { transform: translateX(-11px); }
+    .brand:is(:hover, :focus-visible) .brand-px--r { background: rgb(var(--r)); }
+    .brand:is(:hover, :focus-visible) .brand-px--g { background: rgb(var(--g)); }
+    .brand:is(:hover, :focus-visible) .brand-px--b { background: rgb(var(--b)); }
+
+    .brand:is(:hover, :focus-visible) .brand-px--r { transform: translateX(calc(var(--pixel-size) * 1.2)); }
+    .brand:is(:hover, :focus-visible) .brand-px--b { transform: translateX(calc(var(--pixel-size) * -1.2)); }
 
     .brand-name {
         font-family: var(--font-pixel);
         font-size: 0.875rem;
         letter-spacing: 0.02em;
-    }
-
-    .brand-role {
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        color: var(--ink-faint);
+        line-height: 1.2;
+        white-space: nowrap;
     }
 
     .nav-links {
@@ -341,10 +389,9 @@ const rituals = [
         border: 1px solid var(--ink);
         background: transparent;
         color: var(--ink);
-        transition: all 0.2s var(--ease);
     }
 
-    .nav-btn:hover {
+    .nav-btn:is(:hover, :focus-visible) {
         background: var(--ink);
         color: var(--paper);
     }
@@ -358,27 +405,12 @@ const rituals = [
         gap: clamp(1.5rem, 3vh, 2.5rem);
     }
 
-    .hero-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
     .hero-eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
         font-family: var(--font-mono);
         font-size: 0.75rem;
         letter-spacing: 0.04em;
         color: var(--ink-faint);
-    }
-
-    .badge-dot {
-        width: 6px;
-        height: 6px;
-        background: var(--g-text);
-        box-shadow: 0 0 6px var(--g-text);
+        margin: 0;
     }
 
     .hero-stage {
@@ -427,7 +459,67 @@ const rituals = [
         font-size: 0.875rem;
         text-decoration: none;
         padding: 0.65rem 1.25rem;
-        transition: all 0.2s var(--ease);
+    }
+
+    .hero-btn,
+    .nav-btn {
+        --button-pixel-size: calc(var(--pixel-size) * 0.25);
+        position: relative;
+        transition:
+            background-color 0.24s var(--ease),
+            color 0.24s var(--ease),
+            border-color 0.24s var(--ease);
+    }
+
+    .button-pixels {
+        position: absolute;
+        inset: -1px;
+        pointer-events: none;
+    }
+
+    .button-pixels :global(i) {
+        position: absolute;
+        width: var(--button-pixel-size);
+        height: var(--button-pixel-size);
+        background: var(--color);
+        opacity: var(--alpha, 0);
+        transform: translate(var(--dx, 0px), var(--dy, 0px));
+        transition: transform 0.24s var(--ease), opacity 0.18s;
+    }
+
+    .hero-btn > span:not(.button-pixels),
+    .nav-btn > span:not(.button-pixels) {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-btn:focus-visible .button-pixels :global(i:nth-child(-n+3)),
+    .nav-btn:focus-visible .button-pixels :global(i:nth-child(-n+3)) {
+        opacity: 0.65;
+    }
+
+    .btn-arrow {
+        transition: transform 0.24s var(--ease);
+    }
+
+    .hero-btn:is(:hover, :focus-visible) .btn-arrow {
+        transform: translateX(3px);
+    }
+
+    .hero-btn:is(:hover, :focus-visible) .btn-arrow--down {
+        transform: translateY(3px);
+    }
+
+    .hero-btn:is(:hover, :focus-visible) .btn-arrow--diagonal {
+        transform: translate(2px, -2px);
+    }
+
+    .session-note {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--ink-soft);
+        margin: 0;
+        max-width: 62ch;
     }
 
     .hero-btn--primary {
@@ -436,8 +528,8 @@ const rituals = [
         border: 1px solid var(--ink);
     }
 
-    .hero-btn--primary:hover {
-        background: transparent;
+    .hero-btn--primary:is(:hover, :focus-visible) {
+        background: var(--paper);
         color: var(--ink);
     }
 
@@ -447,20 +539,30 @@ const rituals = [
         border: 1px solid var(--line);
     }
 
-    .hero-btn--secondary:hover {
+    .hero-btn--secondary:is(:hover, :focus-visible) {
+        background: var(--ink);
+        color: var(--paper);
         border-color: var(--ink);
     }
 
-    .btn-arrow {
-        transition: transform 0.2s var(--ease);
-    }
+    @media (prefers-reduced-motion: reduce) {
+        .hero-btn,
+        .nav-btn,
+        .btn-arrow,
+        .brand-px,
+        .button-pixels :global(i) {
+            transition: none;
+        }
 
-    .hero-btn:hover .btn-arrow {
-        transform: translateX(3px);
-    }
+        .hero-btn:is(:hover, :focus-visible) .btn-arrow {
+            transform: none;
+        }
 
-    .hero-btn--secondary:hover .btn-arrow {
-        transform: translateY(3px);
+        .hero-btn:is(:hover, :focus-visible) .button-pixels :global(i:nth-child(-n+3)),
+        .nav-btn:is(:hover, :focus-visible) .button-pixels :global(i:nth-child(-n+3)) {
+            opacity: 0.65;
+            transform: none;
+        }
     }
 
     /* Proof Bar (Credibility strip) ---------------------------------- */
@@ -470,40 +572,59 @@ const rituals = [
     }
 
     .proof-inner {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1.5rem;
-        padding: 0.95rem 1.4rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        grid-template-areas: "identity note";
+        align-items: start;
+        gap: 0.35rem 1.25rem;
+        padding: 0.8rem 1.15rem;
         border: 1px solid var(--line);
         background: var(--paper);
         font-family: var(--font-mono);
         font-size: 0.8125rem;
-        flex-wrap: wrap;
     }
 
-    .proof-main {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.85rem;
-        flex-wrap: wrap;
+    .proof-recent {
+        grid-template-areas: "recency recency" "identity note";
     }
 
-    .proof-kicker {
-        font-size: 0.6875rem;
-        letter-spacing: 0.08em;
+    .proof-list {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .proof-heading {
+        grid-area: identity;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.2rem;
+        min-width: 0;
+    }
+
+    .proof-recency {
+        grid-area: recency;
+        font-size: 0.625rem;
         font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
         color: var(--ink-faint);
-        padding: 0.2rem 0.45rem;
-        border: 1px solid var(--line);
-        background: rgb(var(--ink-rgb) / 0.03);
     }
 
     .proof-entity {
         display: inline-flex;
         align-items: center;
-        gap: 0.6rem;
+        gap: 0.5rem;
         color: var(--ink);
+        line-height: 1.6;
+    }
+
+    .proof-position {
+        min-width: 0;
     }
 
     .msft-mark {
@@ -523,32 +644,65 @@ const rituals = [
         letter-spacing: -0.01em;
     }
 
-    .proof-divider {
-        color: var(--ink-faint);
-    }
-
     .proof-role {
+        min-width: 0;
         color: var(--ink-soft);
         font-weight: 500;
     }
 
     .proof-note {
+        grid-area: note;
+        min-width: 0;
         font-size: 0.8125rem;
         color: var(--ink-faint);
         letter-spacing: 0.01em;
+        line-height: 1.6;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 600px) {
         .proof-inner {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 0.5rem;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-areas: "identity" "note";
             padding: 0.75rem 1rem;
         }
 
-        .proof-note {
-            padding-left: calc(0.6875rem * 4);
+        .proof-recent {
+            grid-template-areas: "recency" "identity" "note";
         }
+    }
+
+    .conversation-cta {
+        padding-block: clamp(2rem, 5vh, 3rem);
+    }
+
+    .conversation-cta-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 1.5rem 3rem;
+    }
+
+    .conversation-cta-copy h2 {
+        font-size: clamp(1.5rem, 2.8vw, 2rem);
+        margin: 0;
+    }
+
+    .conversation-cta-copy p {
+        max-width: 60ch;
+        margin: 0.75rem 0 0;
+        color: var(--ink-soft);
+        font-size: 1rem;
+    }
+
+    .conversation-cta-action {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.65rem;
+    }
+
+    .conversation-cta-action .session-note {
+        max-width: 28ch;
     }
 
     /* Section Headers ------------------------------------------------ */
@@ -567,15 +721,6 @@ const rituals = [
         color: var(--ink-faint);
         margin-bottom: 0.75rem;
     }
-
-    .tag-channel {
-        width: 8px;
-        height: 8px;
-    }
-
-    .tag-channel--r { background: var(--r-text); }
-    .tag-channel--g { background: var(--g-text); }
-    .tag-channel--b { background: var(--b-text); }
 
     .section-title {
         font-size: clamp(2.25rem, 5vw, 3.5rem);
@@ -615,34 +760,8 @@ const rituals = [
 
     .project-card:hover {
         transform: translateY(-2px);
+        border-color: var(--ink-faint);
         box-shadow: 0 12px 30px -10px rgb(var(--ink-rgb) / 0.08);
-    }
-
-    .project-card--r:hover { border-color: var(--r-text); }
-    .project-card--g:hover { border-color: var(--g-text); }
-    .project-card--b:hover { border-color: var(--b-text); }
-
-    .card-meta {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-    }
-
-    .card-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.4rem;
-        color: var(--ink-soft);
-    }
-
-    .project-card--r .card-badge .badge-dot { background: var(--r-text); box-shadow: 0 0 6px var(--r-text); }
-    .project-card--g .card-badge .badge-dot { background: var(--g-text); box-shadow: 0 0 6px var(--g-text); }
-    .project-card--b .card-badge .badge-dot { background: var(--b-text); box-shadow: 0 0 6px var(--b-text); }
-
-    .card-tag {
-        color: var(--ink-faint);
     }
 
     .card-title {
@@ -652,43 +771,105 @@ const rituals = [
         margin: 0;
     }
 
-    .card-link {
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-    }
-
-    .link-arrow {
-        transition: transform 0.2s var(--ease);
-    }
-
-    .card-link:hover .link-arrow {
-        transform: translate(2px, -2px);
-    }
-
     .card-desc {
         font-size: 0.9375rem;
         line-height: 1.55;
         color: var(--ink-soft);
         margin: 0;
-        flex: 1 1 auto;
     }
 
-    .card-tech {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        padding-top: 0.75rem;
-        border-top: 1px dashed var(--line);
-    }
-
-    .tech-pill {
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        padding: 0.2rem 0.55rem;
-        background: rgb(var(--ink-rgb) / 0.04);
+    .offer-areas {
+        padding-left: 1.1rem;
+        margin: 0.5rem 0 0;
+        font-size: 0.9375rem;
         color: var(--ink-soft);
+    }
+
+    .offer-areas li + li {
+        margin-top: 0.5rem;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin: 0;
+        border-top: 1px solid var(--line);
+    }
+
+    .stat {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.85rem;
+        padding: clamp(1.5rem, 3vw, 2.5rem) 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .stat:not(:last-child) {
+        padding-right: clamp(1rem, 2vw, 2rem);
+    }
+
+    .stat + .stat {
+        padding-left: clamp(1rem, 2vw, 2rem);
+        border-left: 1px solid var(--line);
+    }
+
+    .stat dt {
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    .stat-value {
+        order: -1;
+        font-family: var(--font-pixel);
+        font-size: clamp(2.5rem, 5vw, 4.5rem);
+        line-height: 1.1;
+        letter-spacing: -0.035em;
+        margin: 0;
+    }
+
+    .stat-detail {
+        max-width: 46ch;
+        font-size: 0.9375rem;
+        color: var(--ink-soft);
+        margin: 0;
+    }
+
+    .milestones {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2rem;
+        margin-top: clamp(2rem, 5vh, 3.5rem);
+    }
+
+    .milestone h3 {
+        font-size: 1.25rem;
+        line-height: 1.25;
+        margin: 0 0 0.75rem;
+    }
+
+    .milestone p {
+        max-width: 48ch;
+        font-size: 0.9375rem;
+        color: var(--ink-soft);
+        margin: 0;
+    }
+
+    @media (max-width: 800px) {
+        .stats-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .stat:nth-child(n) {
+            padding-inline: 0;
+            border-left: 0;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .milestones {
+            grid-template-columns: minmax(0, 1fr);
+        }
     }
 
     /* Rituals Section ------------------------------------------------ */
@@ -712,6 +893,17 @@ const rituals = [
         font-size: 1.05rem;
         color: var(--ink-soft);
         margin: 0 0 clamp(2rem, 5vh, 3.5rem);
+    }
+
+    .about-copy {
+        font-size: 1.05rem;
+        color: var(--ink-soft);
+        margin: 1.5rem 0 1rem;
+    }
+
+    .about-copy,
+    .rituals-sub {
+        max-width: 68ch;
     }
 
     .rituals-grid {
@@ -751,8 +943,32 @@ const rituals = [
 
     /* Contact Section ------------------------------------------------ */
     .contact {
-        padding-block: clamp(5rem, 12vh, 9rem) clamp(2rem, 5vh, 3rem);
-        border-top: 1px solid var(--line);
+        position: relative;
+        isolation: isolate;
+        --paper: var(--contact-background);
+        --ink: #ececea;
+        --ink-rgb: 236 236 234;
+        --ink-soft: #b3b5b9;
+        --ink-faint: #8b8d92;
+        --line: rgb(236 236 234 / 0.12);
+        color-scheme: dark;
+        color: var(--ink);
+        background: var(--paper);
+        padding-block: clamp(5rem, 12vh, 9rem) calc(clamp(2rem, 5vh, 3rem) + var(--pixel-size) * 5);
+    }
+
+    .contact::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0;
+        height: calc(var(--pixel-size) * 5);
+        pointer-events: none;
+        background:
+            linear-gradient(90deg, transparent calc(var(--pixel-size) * 3), rgb(236 236 234 / 0.1) 0 calc(var(--pixel-size) * 4), transparent 0) 0 0 / calc(var(--pixel-size) * 17) var(--pixel-size) repeat-x,
+            linear-gradient(90deg, rgb(236 236 234 / 0.13) var(--pixel-size), transparent 0 calc(var(--pixel-size) * 5), rgb(236 236 234 / 0.1) 0 calc(var(--pixel-size) * 6), transparent 0) var(--pixel-size) var(--pixel-size) / calc(var(--pixel-size) * 13) var(--pixel-size) repeat-x,
+            linear-gradient(90deg, transparent var(--pixel-size), rgb(236 236 234 / 0.17) 0 calc(var(--pixel-size) * 2), transparent 0 calc(var(--pixel-size) * 6), rgb(236 236 234 / 0.14) 0 calc(var(--pixel-size) * 7), transparent 0) 0 calc(var(--pixel-size) * 2) / calc(var(--pixel-size) * 11) var(--pixel-size) repeat-x,
+            linear-gradient(90deg, rgb(236 236 234 / 0.22) var(--pixel-size), transparent 0 calc(var(--pixel-size) * 3), rgb(236 236 234 / 0.17) 0 calc(var(--pixel-size) * 4), transparent 0) calc(var(--pixel-size) * 2) calc(var(--pixel-size) * 3) / calc(var(--pixel-size) * 9) var(--pixel-size) repeat-x,
+            linear-gradient(90deg, rgb(236 236 234 / 0.28) var(--pixel-size), transparent 0 calc(var(--pixel-size) * 2), rgb(236 236 234 / 0.2) 0 calc(var(--pixel-size) * 3), transparent 0) var(--pixel-size) calc(var(--pixel-size) * 4) / calc(var(--pixel-size) * 5) var(--pixel-size) repeat-x;
     }
 
     .contact-box {
@@ -767,27 +983,6 @@ const rituals = [
         margin: 0 0 1rem;
     }
 
-    .misreg {
-        position: relative;
-        display: inline-grid;
-        font-family: var(--font-pixel);
-        font-weight: 500;
-    }
-
-    .misreg-layer {
-        grid-area: 1 / 1;
-        mix-blend-mode: multiply;
-        transition: transform 1.2s var(--ease);
-    }
-
-    .misreg-layer--r { color: rgb(var(--r)); transform: translate(-0.06em, -0.03em); }
-    .misreg-layer--g { color: rgb(var(--g)); transform: translate(0.05em, 0.02em); }
-    .misreg-layer--b { color: rgb(var(--b)); transform: translate(0.02em, 0.06em); }
-
-    .misreg.is-registered .misreg-layer {
-        transform: none;
-    }
-
     .contact-lead {
         font-size: clamp(1.1rem, 1.6vw, 1.35rem);
         color: var(--ink-soft);
@@ -796,45 +991,57 @@ const rituals = [
     }
 
     .contact-action {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.25rem 2rem;
         margin-bottom: clamp(3rem, 8vh, 5rem);
     }
 
-    .contact-email {
-        display: inline-flex;
-        align-items: baseline;
-        gap: 0.75rem;
-        font-size: clamp(1.4rem, 3.2vw, 2.5rem);
-        font-weight: 500;
-        letter-spacing: -0.02em;
-        text-decoration: none;
-        padding-bottom: 0.35rem;
-        background-image:
-            linear-gradient(rgb(var(--r)), rgb(var(--r))),
-            linear-gradient(rgb(var(--g)), rgb(var(--g))),
-            linear-gradient(rgb(var(--b)), rgb(var(--b)));
-        background-repeat: no-repeat;
-        background-size: 100% 2px;
-        background-position:
-            0 calc(100% - 6px),
-            0 calc(100% - 3px),
-            0 100%;
-        transition: background-position 0.35s var(--ease);
+    .session-heading {
+        font-size: 1.125rem;
+        margin: 0 0 1.5rem;
     }
 
-    .contact-email:hover {
-        background-position:
-            0 100%,
-            0 100%,
-            0 100%;
+    .session-topics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2rem;
+        list-style: decimal-leading-zero;
+        padding-left: 1.75rem;
+        margin: 0 0 2.5rem;
     }
 
-    .contact-email-arrow {
-        display: inline-block;
-        transition: transform 0.3s var(--ease);
+    .session-topics li {
+        padding-left: 0.25rem;
     }
 
-    .contact-email:hover .contact-email-arrow {
-        transform: translateX(0.35em);
+    .session-topics li::marker {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--ink-faint);
+    }
+
+    .session-topics h4 {
+        font-size: 1rem;
+        margin: 0 0 0.5rem;
+    }
+
+    .session-topics p,
+    .session-details {
+        font-size: 0.9375rem;
+        color: var(--ink-soft);
+    }
+
+    .session-topics p {
+        margin: 0;
+    }
+
+    .session-details {
+        border-top: 1px solid var(--line);
+        padding-top: 1rem;
+        margin-bottom: 2rem;
+        max-width: 68ch;
     }
 
     .contact-foot {
@@ -862,12 +1069,12 @@ const rituals = [
     }
 
     .contact-social a:hover {
-        color: var(--b-text);
+        text-decoration: underline;
+        text-underline-offset: 0.3em;
     }
 
     @media (prefers-color-scheme: dark) {
-        .brand-px,
-        .misreg-layer {
+        .brand-px {
             mix-blend-mode: screen;
         }
     }
@@ -877,17 +1084,9 @@ const rituals = [
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        .hero-statement {
-            grid-template-columns: 1fr;
-        }
-
-        .hero-pillars {
-            grid-template-columns: 1fr;
-        }
     }
 
     @media (max-width: 767px) {
-        .brand-role,
         .nav-anchor {
             display: none;
         }
@@ -896,8 +1095,40 @@ const rituals = [
             grid-template-columns: 1fr;
         }
 
+        .conversation-cta-inner {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
         .rituals-grid {
             grid-template-columns: 1fr;
+        }
+
+        .session-topics {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .nav {
+            gap: 0.75rem;
+        }
+
+        .brand {
+            gap: 0.5rem;
+        }
+
+        .brand-name {
+            font-size: 0.75rem;
+        }
+
+        .nav-btn {
+            font-size: 0.75rem;
+        }
+
+        .hero-btn {
+            font-size: 0.8125rem;
+            padding-inline: 1rem;
         }
     }
 </style>

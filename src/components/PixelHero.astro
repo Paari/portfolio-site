@@ -6,7 +6,7 @@ interface Props {
 const { name } = Astro.props;
 ---
 
-<div class="pixel-hero" data-pixel-hero>
+<div class="pixel-hero" data-pixel-hero data-name={name}>
     <!-- Canvas handles the high-framerate chromatic aberration & subpixel physics -->
     <div class="hero-canvas-wrap">
         <canvas class="pixel-hero-canvas" aria-hidden="true"></canvas>
@@ -25,14 +25,15 @@ const { name } = Astro.props;
         lerp,
         fitCanvas,
         textBitmap,
+        pixelScatter,
         type Palette,
     } from '../scripts/pixel';
 
     const root = document.querySelector<HTMLElement>('[data-pixel-hero]');
     const canvas = root?.querySelector<HTMLCanvasElement>('canvas');
 
-    if (root && canvas) {
-        const bitmap = textBitmap(['PARITOSH', 'PUNDIR'], 2);
+    if (root && canvas && root.dataset.name) {
+        const bitmap = textBitmap(root.dataset.name.split(/\s+/), 2);
         const PAD_ROWS = 1;
 
         let palette: Palette = readPalette();
@@ -83,7 +84,6 @@ const { name } = Astro.props;
 
             const radius = cell * 5.2;
             const sigma2 = 2 * (radius * 0.55) ** 2;
-            const amp = cell * 0.85 * pointer.on;
 
             // 1. Background Pixel Grid (CRT phosphor subpixels under loupe)
             ctx.globalCompositeOperation = 'source-over';
@@ -126,18 +126,7 @@ const { name } = Astro.props;
 
                 const dx = cx - pointer.x;
                 const dy = cy - pointer.y;
-                const dist = Math.hypot(dx, dy) || 1;
-                const s = Math.exp(-(dist * dist) / sigma2);
-
-                const ux = dx / dist;
-                const uy = dy / dist;
-                const m = amp * s;
-
-                // Loupe channel offsets based on pointer proximity
-                const off0: [number, number] = [ux * m, uy * m];
-                const off1: [number, number] = [-uy * m * 0.35, ux * m * 0.35];
-                const off2: [number, number] = [-ux * m, -uy * m];
-                const offsets = [off0, off1, off2] as const;
+                const { offsets } = pixelScatter(dx, dy, cell, pointer.on);
 
                 for (let k = 0; k < 3; k++) {
                     const ch = palette.channels[k];

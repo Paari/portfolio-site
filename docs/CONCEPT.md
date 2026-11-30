@@ -1,5 +1,9 @@
 # Site Concept — Paritosh Pundir
 
+> Historical concept. The current narrative, monochrome visual constraints,
+> and conversation flow are defined in [CONTENT.md](CONTENT.md). The earlier
+> Hairline proposal below is not the current implementation.
+
 > A personal site for a generalist. Light, quiet, and precise, with just enough
 > motion to feel alive. The whole thing reads like a well-lit workshop: pixels,
 > RGB, and hand-drawn machines that answer the pointer.

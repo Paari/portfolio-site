@@ -1,5 +1,13 @@
 # Handoff — decisions & open tasks
 
+> Historical handoff. Use [CONTENT.md](CONTENT.md) for the current page copy
+> and conversation positioning. The site retains its existing pixel canvases;
+> the Hairline installation and tasks below are not current requirements.
+> Calls are currently free and booked through the Google Calendar link in CONTENT.md.
+> LinkedIn is the secondary contact option; no email address is displayed.
+> Edit the frontmatter of CONTENT.md; the site imports it directly. Build, then
+> run `npm run test:content` to check document-to-site parity.
+
 Context for the next agent picking up the personal site. Read
 [CONCEPT.md](CONCEPT.md) first for the "why"; this file is the "what to do."
 

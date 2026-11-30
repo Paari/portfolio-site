@@ -1,0 +1,242 @@
+<div class="pixel-transition" data-pixel-transition aria-hidden="true">
+    <canvas></canvas>
+</div>
+
+<script>
+    import { clamp, fitCanvas, hash, lerp, measurePointerCell, pixelScatter, POINTER_GRID, readPalette, rgba, smooth, type RGB } from '../scripts/pixel';
+
+    const root = document.querySelector<HTMLElement>('[data-pixel-transition]');
+    const canvas = root?.querySelector<HTMLCanvasElement>('canvas');
+    const pointerFrame = document.querySelector<HTMLElement>('[data-passes] .passes-frame');
+
+    if (root && canvas && pointerFrame) {
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+        let cell = 16;
+        let context: CanvasRenderingContext2D;
+        let width = 0;
+        let height = 0;
+        let visible = false;
+        let frame = 0;
+        let lastTime = 0;
+        let time = 0;
+        const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, on: 0, target: 0, seen: false };
+        let paper: RGB;
+        let dark: RGB;
+        let palette = readPalette();
+
+        const readColor = (value: string): RGB => {
+            const values = value.match(/[\d.]+/g)?.map(Number);
+            const [r, g, b] = values ?? [];
+            if (r === undefined || g === undefined || b === undefined) {
+                throw new Error(`Cannot read pixel transition colour: ${value}`);
+            }
+            return [r, g, b];
+        };
+        const mix = (a: RGB, b: RGB, amount: number): RGB => [
+            lerp(a[0], b[0], amount), lerp(a[1], b[1], amount), lerp(a[2], b[2], amount),
+        ];
+        const readLine = (top: number) => {
+            const margin = Math.min(cell * 6, height / 2 - cell);
+            return motion.matches
+                ? height / 2
+                : clamp(innerHeight * 0.52 - top, margin, height - margin);
+        };
+
+        const draw = () => {
+            if (!width || !height) return;
+            const rect = root.getBoundingClientRect();
+            const line = readLine(rect.top);
+            const displaced: { x: number; y: number; color: RGB }[] = [];
+            const settled = new Path2D();
+            settled.moveTo(0, height);
+            const feather = motion.matches ? cell * 0.5 : cell * 2.5;
+            const spreadAbove = motion.matches ? feather : cell * 10;
+            const spreadBelow = motion.matches ? feather : cell * 5;
+            const colors = [paper, palette.channels[0], dark, palette.channels[1], paper, palette.channels[2], dark];
+            const edgeAt = (column: number) => {
+                const uneven = Math.sin(column * 0.32) * cell * 0.75 + (hash(column + 19) - 0.5) * cell * 1.75;
+                const margin = Math.min(cell * 6, height / 2 - cell);
+                return clamp(line + uneven, margin, height - margin);
+            };
+
+            const columns = Math.ceil(width / cell);
+            context.fillStyle = rgba(paper);
+            context.fillRect(0, 0, width, height);
+
+            for (let column = 0; column < columns; column++) {
+                const x = column * cell;
+                const edge = edgeAt(column);
+                // Include settled rows so entering or leaving the draw range cannot pop a pixel.
+                const first = Math.max(0, Math.floor((edge - spreadAbove) / cell) - 1);
+                const last = Math.min(Math.ceil(height / cell), Math.ceil((edge + spreadBelow) / cell) + 1);
+                let settledTop = Math.min(height, first * cell);
+                for (let row = first; row < last; row++) {
+                    const centre = (row + 0.5) * cell;
+                    const seed = row * 1009 + column + 701;
+                    const scatter = motion.matches ? 0 : (hash(seed + 301) - 0.5) * cell * 2;
+                    const amount = smooth(edge - feather, edge + feather, centre + scatter);
+                    let color = mix(paper, dark, amount);
+                    let colorStrength = 0;
+                    if (!motion.matches && hash(seed) > 0.9) {
+                        const phase = (time / (1.1 + hash(seed + 101) * 0.6) + hash(seed + 201) * colors.length) % colors.length;
+                        const index = Math.floor(phase);
+                        const from = colors[index];
+                        const to = colors[(index + 1) % colors.length];
+                        if (!from || !to) throw new Error('Missing transition pixel colour');
+                        const tint = mix(from, to, smooth(0, 1, phase - index));
+                        const distance = centre - edge;
+                        colorStrength = smooth(-spreadAbove, -cell * 3, distance) *
+                            (1 - smooth(-cell, cell * 2, distance)) * 0.9;
+                        color = mix(color, tint, colorStrength);
+                    }
+                    if (amount !== 1 || colorStrength !== 0) settledTop = Math.min(height, (row + 1) * cell);
+                    if (!motion.matches && pointer.on > 0.002) {
+                        const effect = pixelScatter(
+                            x + cell / 2 - (pointer.x - rect.left),
+                            centre - (pointer.y - rect.top),
+                            cell, pointer.on,
+                        );
+                        const mobility = Math.max(4 * amount * (1 - amount), colorStrength);
+                        if (effect.influence * pointer.on * mobility > 0.002) {
+                            const [dx, dy] = effect.offsets[0];
+                            displaced.push({
+                                x: x + dx * mobility * 2.5,
+                                y: row * cell + dy * mobility * 2.5,
+                                color,
+                            });
+                            continue;
+                        }
+                    }
+                    context.fillStyle = rgba(color);
+                    context.fillRect(x, row * cell, cell, cell);
+                }
+                settled.lineTo(x, settledTop);
+                settled.lineTo(Math.min(width, x + cell), settledTop);
+            }
+
+            // Only immovable dark tiles form the solid footer; gaps between moving tiles stay paper.
+            settled.lineTo(width, height);
+            settled.closePath();
+            context.fillStyle = rgba(dark);
+            context.fill(settled);
+            for (const tile of displaced) {
+                context.fillStyle = rgba(tile.color);
+                context.fillRect(tile.x, tile.y, cell, cell);
+            }
+        };
+
+        const tick = (now: number) => {
+            frame = 0;
+            if (!visible || document.hidden || motion.matches || !width || !height) {
+                lastTime = 0;
+                return;
+            }
+            const elapsed = lastTime ? Math.min(now - lastTime, 50) : 16;
+            lastTime = now;
+            const rect = root.getBoundingClientRect();
+            pointer.target = pointer.seen && pointer.tx >= rect.left && pointer.tx <= rect.right &&
+                pointer.ty >= rect.top && pointer.ty <= rect.bottom ? 1 : 0;
+            const frames = elapsed / (1000 / 60);
+            pointer.on = lerp(pointer.on, pointer.target, 1 - 0.85 ** frames);
+            pointer.x = lerp(pointer.x, pointer.tx, 1 - 0.78 ** frames);
+            pointer.y = lerp(pointer.y, pointer.ty, 1 - 0.78 ** frames);
+            time += elapsed / 1000;
+            draw();
+            frame = requestAnimationFrame(tick);
+        };
+
+        const schedule = () => {
+            if (visible && !document.hidden && !motion.matches && !frame) frame = requestAnimationFrame(tick);
+        };
+
+        const leavePointer = () => {
+            pointer.seen = false;
+            pointer.target = 0;
+            schedule();
+        };
+
+        const measure = () => {
+            const rect = root.getBoundingClientRect();
+            width = rect.width;
+            height = rect.height;
+            if (!width || !height) return;
+            const pointerRect = pointerFrame.getBoundingClientRect();
+            cell = measurePointerCell(pointerRect.width, pointerRect.height) * POINTER_GRID.fill;
+            context = fitCanvas(canvas, width, height);
+            paper = readColor(getComputedStyle(document.documentElement).backgroundColor);
+            dark = readColor(getComputedStyle(root).color);
+            palette = readPalette();
+            if (motion.matches) pointer.on = 0;
+            draw();
+        };
+
+        const resize = new ResizeObserver(measure);
+        resize.observe(root);
+        resize.observe(pointerFrame);
+        new IntersectionObserver(([entry]) => {
+            visible = Boolean(entry?.isIntersecting);
+            if (visible) {
+                draw();
+                schedule();
+            }
+        }).observe(root);
+
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('pointermove', event => {
+            if (event.pointerType === 'touch') {
+                leavePointer();
+                return;
+            }
+            const rect = root.getBoundingClientRect();
+            const inside = event.clientX >= rect.left && event.clientX <= rect.right &&
+                event.clientY >= rect.top && event.clientY <= rect.bottom;
+            if (pointer.target === 0 && inside) {
+                pointer.x = event.clientX;
+                pointer.y = event.clientY;
+            }
+            pointer.tx = event.clientX;
+            pointer.ty = event.clientY;
+            pointer.seen = true;
+            pointer.target = inside ? 1 : 0;
+            schedule();
+        }, { passive: true });
+        document.documentElement.addEventListener('pointerleave', leavePointer);
+        motion.addEventListener('change', measure);
+        motion.addEventListener('change', schedule);
+        scheme.addEventListener('change', measure);
+        document.addEventListener('visibilitychange', () => {
+            lastTime = 0;
+            schedule();
+        });
+    }
+</script>
+
+<style>
+    .pixel-transition {
+        position: relative;
+        height: clamp(18rem, 68svh, 48rem);
+        color: var(--contact-background);
+        pointer-events: none;
+        overflow: hidden;
+        background: linear-gradient(var(--paper) 42%, var(--contact-background) 58%);
+    }
+
+    canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pixel-transition {
+            height: 5rem;
+        }
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .pixel-transition {
+            display: none;
+        }
+    }
+</style>

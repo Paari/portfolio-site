@@ -6,12 +6,28 @@ pixel-and-RGB visual language with interactive line-drawing illustrations from
 
 ## Concept
 
+The current page copy and narrative live in
+[docs/CONTENT.md](docs/CONTENT.md). The concept notes below describe an earlier
+visual proposal.
+
 The site is a curated story, not a résumé: a generalist designer-developer, told
 through a quiet light interface, an RGB accent system, a recurring pixel motif,
 and a few hand-drawn isometric "machines" that answer the pointer.
 
 - Design direction and decisions: [docs/CONCEPT.md](docs/CONCEPT.md)
 - Build plan and open tasks: [docs/HANDOFF.md](docs/HANDOFF.md)
+
+## Updating content
+
+[docs/CONTENT.md](docs/CONTENT.md) is the source of truth for page copy,
+navigation, metadata, accessible labels, profile links, and the booking link.
+Edit its YAML frontmatter and save; Astro imports it directly and updates the
+development preview. No copy/paste or generation step is needed.
+
+Run `npm run build && npm run test:content` before publishing. The build
+validates required fields and animation structure; the tests compare all
+rendered text, metadata, labels, and links against the document. These checks
+also run during deployment. Components own presentation, not copy.
 
 ## Tech
 
@@ -44,6 +60,7 @@ All commands run from the project root:
 | `npm install`     | Install dependencies                         |
 | `npm run dev`     | Start the dev server at `localhost:4321`     |
 | `npm run build`   | Build to `./dist/` (`astro check` runs first) |
+| `npm run test:content` | Check the built page against the content document |
 | `npm run preview` | Preview the production build locally         |
 
 ## Using Hairline

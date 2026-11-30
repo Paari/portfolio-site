@@ -1,55 +1,32 @@
 ---
+import type { SiteContent } from '../site-content';
+
+interface Props {
+    content: SiteContent['method'];
+}
+
+const { content } = Astro.props;
 /**
  * "Three passes, one picture." A pinned pixel figure that is assembled by
  * scroll: the red pass gathers scattered pixels into a shape, the green pass
  * builds it up from the bottom, the blue pass lifts it into place, and then
  * the three channels register into a single ink picture.
  */
-const steps = [
-    {
-        channel: 'r',
-        title: 'Design',
-        body: 'I take something scattered and give it a shape and a story, deciding what to leave out so the rest can breathe.',
-    },
-    {
-        channel: 'g',
-        title: 'Build',
-        body: 'I turn that shape into working software, choosing stacks that scale without over-engineering them.',
-    },
-    {
-        channel: 'b',
-        title: 'Lead',
-        body: 'I grow the team around the work and help people climb past their own doubts, so it reaches further than I could carry alone.',
-    },
-    {
-        channel: 'k',
-        title: 'One picture',
-        body: 'Pull the three passes together and they stop reading as separate. Design, build and reach become the thing a person opens and uses.',
-    },
-] as const;
+const channels = ['r', 'g', 'b', 'k'] as const;
 ---
 
 <section class="passes" aria-labelledby="passes-heading" data-passes>
     <div class="wrap passes-head" data-reveal>
-        <h2 id="passes-heading">Three passes, one picture.</h2>
-        <p class="passes-sub">
-            A screen paints every frame in three passes of light: red, green and blue. I make
-            products the same way.
-        </p>
+        <h2 id="passes-heading">{content.heading}</h2>
+        <p class="passes-sub">{content.intro}</p>
 
         <div class="passes-pillars">
-            <div class="pillar pillar--r">
-                <span class="pillar-key">R. DESIGN</span>
-                <p class="pillar-desc">First, the idea. Finding the silhouette and cutting out noise.</p>
-            </div>
-            <div class="pillar pillar--g">
-                <span class="pillar-key">G. BUILD</span>
-                <p class="pillar-desc">Then, the make. Clean code architectures that scale with dignity.</p>
-            </div>
-            <div class="pillar pillar--b">
-                <span class="pillar-key">B. LEAD</span>
-                <p class="pillar-desc">Then, the rise. Mentoring teams and aligning vision to execute.</p>
-            </div>
+            {content.pillars.map((pillar) => (
+                <div class="pillar">
+                    <span class="pillar-key">{pillar.label}</span>
+                    <p class="pillar-desc">{pillar.body}</p>
+                </div>
+            ))}
         </div>
     </div>
 
@@ -62,8 +39,8 @@ const steps = [
 
         <ol class="passes-steps" data-passes-track>
             {
-                steps.map((s, i) => (
-                    <li class={`step step--${s.channel}`} data-step={i} id={`step-${s.channel}`}>
+                content.steps.map((s, i) => (
+                    <li class={`step step--${channels[i]}`} data-step={i} id={`step-${channels[i]}`}>
                         <h3 class="step-title">{s.title}</h3>
                         <p class="step-body">{s.body}</p>
                     </li>
@@ -85,6 +62,8 @@ const steps = [
         fitCanvas,
         artBitmap,
         prefersReducedMotion,
+        POINTER_GRID,
+        measurePointerCell,
         type Palette,
     } from '../scripts/pixel';
 
@@ -115,8 +94,8 @@ const steps = [
             '.....###....',
             '......##....',
         ]);
-        const COLS = 18;
-        const ROWS = 21;
+        const COLS = POINTER_GRID.cols;
+        const ROWS = POINTER_GRID.rows;
         const OX = 4; // where the art sits inside the frame
         const OY = 2;
         const reduce = prefersReducedMotion();
@@ -141,7 +120,8 @@ const steps = [
 
         const measure = () => {
             const r = frame.getBoundingClientRect();
-            cell = Math.max(8, Math.floor(Math.min(r.width / COLS, r.height / ROWS)));
+            cell = measurePointerCell(r.width, r.height);
+            document.documentElement.style.setProperty('--pixel-size', `${cell * POINTER_GRID.fill}px`);
             size = { w: cell * COLS, h: cell * ROWS };
             ctx = fitCanvas(canvas, size.w, size.h);
         };
@@ -156,7 +136,7 @@ const steps = [
             ctx.clearRect(0, 0, size.w, size.h);
 
             const register = 1 - easeOut(smooth(0.76, 0.92, p));
-            const px = cell * 0.86;
+            const px = cell * POINTER_GRID.fill;
             ctx.globalCompositeOperation = palette.blend;
 
             art.cells.forEach((c, i) => {
@@ -292,19 +272,11 @@ const steps = [
         border-top: 2px solid var(--line);
     }
 
-    .pillar--r { border-top-color: var(--r-text); }
-    .pillar--g { border-top-color: var(--g-text); }
-    .pillar--b { border-top-color: var(--b-text); }
-
     .pillar-key {
         font-family: var(--font-pixel);
         font-size: 0.8125rem;
         letter-spacing: 0.02em;
     }
-
-    .pillar--r .pillar-key { color: var(--r-text); }
-    .pillar--g .pillar-key { color: var(--g-text); }
-    .pillar--b .pillar-key { color: var(--b-text); }
 
     .pillar-desc {
         font-size: 0.875rem;
@@ -332,6 +304,7 @@ const steps = [
         top: 100px;
         height: min(75dvh, 560px);
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         place-items: center;
     }
 
@@ -379,11 +352,6 @@ const steps = [
         text-transform: uppercase;
     }
 
-    .step--r .step-title { color: var(--r-text); }
-    .step--g .step-title { color: var(--g-text); }
-    .step--b .step-title { color: var(--b-text); }
-    .step--k .step-title { color: var(--ink); }
-
     .step-body {
         font-size: clamp(1.1rem, 1.5vw, 1.3rem);
         line-height: 1.55;
@@ -394,7 +362,7 @@ const steps = [
 
     @media (max-width: 767px) {
         .passes-body {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
             gap: 0;
         }
 

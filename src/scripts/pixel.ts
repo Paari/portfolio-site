@@ -47,6 +47,26 @@ export const smooth = (e0: number, e1: number, x: number) => {
 };
 export const easeOut = (t: number) => 1 - Math.pow(1 - clamp(t), 3);
 
+export const POINTER_GRID = { cols: 18, rows: 21, fill: 0.86 } as const;
+export const measurePointerCell = (width: number, height: number) =>
+    Math.max(8, Math.floor(Math.min(width / POINTER_GRID.cols, height / POINTER_GRID.rows)));
+
+export const pixelScatter = (dx: number, dy: number, cell: number, strength: number) => {
+    const distance = Math.hypot(dx, dy) || 1;
+    const influence = Math.exp(-(distance * distance) / (2 * (cell * 5.2 * 0.55) ** 2));
+    const amount = cell * 0.85 * strength * influence;
+    const ux = dx / distance;
+    const uy = dy / distance;
+    return {
+        influence,
+        offsets: [
+            [ux * amount, uy * amount],
+            [-uy * amount * 0.35, ux * amount * 0.35],
+            [-ux * amount, -uy * amount],
+        ] as const,
+    };
+};
+
 export const prefersReducedMotion = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
