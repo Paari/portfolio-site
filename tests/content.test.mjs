@@ -112,7 +112,19 @@ test('metadata and accessible labels come from the document', () => {
         .find(meta => meta.name === 'description');
     assert.equal(description.content, content.meta.description);
     const labels = [...page.matchAll(/aria-label="([^"]*)"/g)].map(([, value]) => decode(value));
-    assert.deepEqual(labels, [content.brand.topLabel, ...Object.values(content.accessibility)]);
+    const { navigation, ...regions } = content.accessibility;
+    assert.deepEqual(labels, [content.brand.topLabel, navigation, content.theme.label, ...Object.values(regions)]);
+});
+
+test('the theme toggle has document-sourced labels and native button semantics', () => {
+    const toggle = page.match(/<button\b[^>]*data-theme-toggle[^>]*>/)?.[0];
+    assert.ok(toggle, 'The header must expose a theme toggle');
+    const button = attributes(toggle);
+    assert.equal(button.type, 'button');
+    assert.equal(button['aria-label'], content.theme.label);
+    assert.equal(button['aria-pressed'], 'false');
+    assert.equal(button['data-dark-hint'], content.theme.darkHint);
+    assert.equal(button['data-light-hint'], content.theme.lightHint);
 });
 
 test('browser and home-screen icon links resolve to real raster assets under the deployment base', async () => {

@@ -190,12 +190,10 @@ const { name } = Astro.props;
         measure();
         new ResizeObserver(() => measure()).observe(root);
 
-        window
-            .matchMedia('(prefers-color-scheme: dark)')
-            .addEventListener('change', () => {
-                palette = readPalette();
-                draw();
-            });
+        document.addEventListener('themechange', () => {
+            palette = readPalette();
+            draw();
+        });
     }
 </script>
 

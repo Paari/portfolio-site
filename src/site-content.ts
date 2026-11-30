@@ -19,6 +19,7 @@ const schema = z.object({
     accessibility: z.object({
         navigation: text, introduction: text, proof: text, profiles: text,
     }).strict(),
+    theme: z.object({ label: text, darkHint: text, lightHint: text }).strict(),
     hero: z.object({
         heading: text, eyebrow: text, lead: text, body: text,
         primary: anchor, secondary: anchor, note: text,

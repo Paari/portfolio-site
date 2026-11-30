@@ -24,7 +24,7 @@ const parseTriplet = (raw: string): RGB => {
 
 export const readPalette = (): Palette => {
     const css = getComputedStyle(document.documentElement);
-    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const dark = css.colorScheme === 'dark';
     return {
         channels: [
             parseTriplet(css.getPropertyValue('--r')),

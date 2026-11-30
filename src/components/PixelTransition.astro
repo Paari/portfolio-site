@@ -11,7 +11,6 @@
 
     if (root && canvas && pointerFrame) {
         const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        const scheme = window.matchMedia('(prefers-color-scheme: dark)');
         let cell = 16;
         let context: CanvasRenderingContext2D;
         let width = 0;
@@ -21,8 +20,8 @@
         let lastTime = 0;
         let time = 0;
         const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, on: 0, target: 0, seen: false };
-        let paper: RGB;
-        let dark: RGB;
+        let pageColor: RGB;
+        let footerColor: RGB;
         let palette = readPalette();
 
         const readColor = (value: string): RGB => {
@@ -53,7 +52,7 @@
             const feather = motion.matches ? cell * 0.5 : cell * 2.5;
             const spreadAbove = motion.matches ? feather : cell * 10;
             const spreadBelow = motion.matches ? feather : cell * 5;
-            const colors = [paper, palette.channels[0], dark, palette.channels[1], paper, palette.channels[2], dark];
+            const colors = [pageColor, palette.channels[0], footerColor, palette.channels[1], pageColor, palette.channels[2], footerColor];
             const edgeAt = (column: number) => {
                 const uneven = Math.sin(column * 0.32) * cell * 0.75 + (hash(column + 19) - 0.5) * cell * 1.75;
                 const margin = Math.min(cell * 6, height / 2 - cell);
@@ -61,7 +60,7 @@
             };
 
             const columns = Math.ceil(width / cell);
-            context.fillStyle = rgba(paper);
+            context.fillStyle = rgba(pageColor);
             context.fillRect(0, 0, width, height);
 
             for (let column = 0; column < columns; column++) {
@@ -76,7 +75,7 @@
                     const seed = row * 1009 + column + 701;
                     const scatter = motion.matches ? 0 : (hash(seed + 301) - 0.5) * cell * 2;
                     const amount = smooth(edge - feather, edge + feather, centre + scatter);
-                    let color = mix(paper, dark, amount);
+                    let color = mix(pageColor, footerColor, amount);
                     let colorStrength = 0;
                     if (!motion.matches && hash(seed) > 0.9) {
                         const phase = (time / (1.1 + hash(seed + 101) * 0.6) + hash(seed + 201) * colors.length) % colors.length;
@@ -115,10 +114,10 @@
                 settled.lineTo(Math.min(width, x + cell), settledTop);
             }
 
-            // Only immovable dark tiles form the solid footer; gaps between moving tiles stay paper.
+            // Only immovable footer tiles form the solid backing; moving tiles expose the page.
             settled.lineTo(width, height);
             settled.closePath();
-            context.fillStyle = rgba(dark);
+            context.fillStyle = rgba(footerColor);
             context.fill(settled);
             for (const tile of displaced) {
                 context.fillStyle = rgba(tile.color);
@@ -164,8 +163,8 @@
             const pointerRect = pointerFrame.getBoundingClientRect();
             cell = measurePointerCell(pointerRect.width, pointerRect.height) * POINTER_GRID.fill;
             context = fitCanvas(canvas, width, height);
-            paper = readColor(getComputedStyle(document.documentElement).backgroundColor);
-            dark = readColor(getComputedStyle(root).color);
+            pageColor = readColor(getComputedStyle(document.documentElement).backgroundColor);
+            footerColor = readColor(getComputedStyle(root).color);
             palette = readPalette();
             if (motion.matches) pointer.on = 0;
             draw();
@@ -204,7 +203,7 @@
         document.documentElement.addEventListener('pointerleave', leavePointer);
         motion.addEventListener('change', measure);
         motion.addEventListener('change', schedule);
-        scheme.addEventListener('change', measure);
+        document.addEventListener('themechange', measure);
         document.addEventListener('visibilitychange', () => {
             lastTime = 0;
             schedule();
@@ -234,9 +233,4 @@
         }
     }
 
-    @media (prefers-color-scheme: dark) {
-        .pixel-transition {
-            display: none;
-        }
-    }
 </style>

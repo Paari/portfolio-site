@@ -31,6 +31,14 @@
 - Keep navigation in normal document flow, not fixed/sticky or compacted on
   scroll. Use the contextual booking invitation before the experience section
   to make connecting available again mid-page.
+- Theme defaults to the OS until explicitly toggled. Apply saved preferences
+  before paint and notify all pixel canvases through `themechange`; derive
+  their blend mode from the effective CSS colour scheme, not the OS alone.
+  Keep the footer opposite to the page in both themes, including transition
+  tiles and bottom texture. Never hide the transition just because it is dark.
+- Use custom monochrome `currentColor` SVGs with square or stepped geometry
+  for interface icons, not platform emoji. Keep decorative SVGs hidden from
+  assistive technology and put accessible labels on their controls.
 - Matching list rows must share grid columns and responsive breakpoints rather
   than wrapping independently with flexbox. Keep inline marks centred with
   their text. Align credibility labels and roles to the row's left content

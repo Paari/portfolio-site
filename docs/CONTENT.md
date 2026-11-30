@@ -17,6 +17,10 @@ accessibility:
   introduction: "Introduction"
   proof: "Experience and credibility"
   profiles: "Profiles"
+theme:
+  label: "Dark mode"
+  darkHint: "Switch to dark mode"
+  lightHint: "Switch to light mode"
 hero:
   heading: "Paritosh Pundir - product thinking, design, engineering and AI"
   eyebrow: "A hands-on product partner for founders & small teams"
@@ -218,13 +222,14 @@ monochrome; colour belongs to the pixel interactions.
    book a free call through Google Calendar, or connect on LinkedIn as a
    secondary option. Keep the scope clear and do not display an email address.
    Introduce the footer with one soft, irregular pixelated dividing line
-   near the viewport centre as the page scrolls normally. Keep light above
-   and dark below. Selected blocks of the transition grid itself smoothly
+   near the viewport centre as the page scrolls normally. Use the opposite
+   footer palette: light to dark in light mode, dark to light in dark mode.
+   Selected blocks of the transition grid itself smoothly
    cycle between light, dark, red, green, and blue. Blend each colour into
    the surrounding edge and fade it to the settled page or footer colour
-   outside that band. Bias the RGB blocks upward into the light area, reaching
+   outside that band. Bias the RGB blocks upward into the page area, reaching
    up to ten cells above the edge, with the strongest colour above the divide
-   rather than lost against the dark footer.
+   rather than lost against the settled footer.
    At rest, keep block positions fixed; do not overlay
    floating particles or snap between colours. Animate gently while the divide
    is visible. Scatter the blocks across a wider, irregular band, using the
@@ -236,15 +241,15 @@ monochrome; colour belongs to the pixel interactions.
    intact, single-colour blocks, then settle them back into the grid when the
    pointer leaves. Keep their colour cycling, but do not split them into RGB
    channels; that effect belongs to the hero name. Moving squares reveal the
-   page's light background, with no gradient or dark backing layer behind them.
-   Form the solid footer from the settled, immovable dark tiles themselves,
+   page's current background, with no gradient or contrasting backing layer behind them.
+   Form the solid footer from the settled, immovable footer-coloured tiles themselves,
    painted as one joined shape to avoid seams between fractional-sized cells.
    Let the blocks alone define the pixelated edge and meet the footer's exact
    background colour, without a separate footer-edge decoration.
    Keep the dividing edge stable;
    do not fade the entire screen at once or pin an empty viewport.
-   Keep the footer's dark palette
-   stable, its pixelated edge visible, and add clearly visible monochrome
+   Keep the footer's opposite palette stable, its pixelated edge visible,
+   and add clearly visible monochrome
    pixel blocks at the very bottom, separated from links and copy. Match
    their square size to the illustrated cursor through `--pixel-size`.
    Keep buttons intact and monochrome. On hover and keyboard focus, smoothly

@@ -19,8 +19,61 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <meta name="description" content={description}/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="color-scheme" content="light dark"/>
-    <meta name="theme-color" content="#f2f2f0" media="(prefers-color-scheme: light)"/>
-    <meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)"/>
+    <meta name="theme-color" content="#f2f2f0"/>
+    <script is:inline>
+        (() => {
+            const key = 'portfolio-theme';
+            const system = window.matchMedia('(prefers-color-scheme: dark)');
+            let preference = null;
+            try {
+                const stored = localStorage.getItem(key);
+                if (stored === 'light' || stored === 'dark') preference = stored;
+                else if (stored !== null) console.warn('Ignoring invalid portfolio theme preference.');
+            } catch (error) {
+                console.warn('Unable to read portfolio theme preference.', error);
+            }
+
+            const apply = () => {
+                const theme = preference ?? (system.matches ? 'dark' : 'light');
+                document.documentElement.dataset.theme = theme;
+                document.querySelector('meta[name="theme-color"]').content =
+                    theme === 'dark' ? '#0e0f11' : '#f2f2f0';
+                document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+                    button.setAttribute('aria-pressed', String(theme === 'dark'));
+                    button.title = theme === 'dark' ? button.dataset.lightHint : button.dataset.darkHint;
+                });
+                document.dispatchEvent(new Event('themechange'));
+            };
+
+            apply();
+            system.addEventListener('change', () => {
+                if (preference === null) apply();
+            });
+            window.addEventListener('storage', event => {
+                if (event.key !== key && event.key !== null) return;
+                if (event.newValue !== null && event.newValue !== 'light' && event.newValue !== 'dark') {
+                    console.warn('Ignoring invalid portfolio theme preference.');
+                    return;
+                }
+                preference = event.newValue;
+                apply();
+            });
+            document.addEventListener('DOMContentLoaded', () => {
+                document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+                    button.addEventListener('click', () => {
+                        preference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+                        try {
+                            localStorage.setItem(key, preference);
+                        } catch (error) {
+                            console.warn('Unable to save portfolio theme preference.', error);
+                        }
+                        apply();
+                    });
+                });
+                apply();
+            });
+        })();
+    </script>
     <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href={`${base}favicon.ico`}/>
     <link rel="icon" type="image/png" sizes="16x16" href={`${base}favicon-16x16.png`}/>
     <link rel="icon" type="image/png" sizes="32x32" href={`${base}favicon-32x32.png`}/>
@@ -77,6 +130,14 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         --b-text: #2f4fd6;
 
         --contact-background: #0e0f11;
+        --contact-ink: #ececea;
+        --contact-ink-rgb: 236 236 234;
+        --contact-ink-soft: #b3b5b9;
+        --contact-ink-faint: #8b8d92;
+        --contact-line: rgb(236 236 234 / 0.12);
+        --contact-scheme: dark;
+        --pixel-blend: multiply;
+        color-scheme: light;
         --paper: #f2f2f0;
         --ink: #111214;
         --ink-rgb: 17 18 20;
@@ -93,8 +154,34 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
+    :root[data-theme="dark"] {
+        --r: 255 70 62;
+        --g: 52 222 118;
+        --b: 76 118 255;
+        --r-text: #ff6b62;
+        --g-text: #4bd889;
+        --b-text: #8aa2ff;
+        --paper: #0e0f11;
+        --ink: #ececea;
+        --ink-rgb: 236 236 234;
+        --ink-soft: #b3b5b9;
+        --ink-faint: #8b8d92;
+        --line: rgb(236 236 234 / 0.12);
+        --dot-color: rgb(236 236 234 / 0.12);
+        --contact-background: #f2f2f0;
+        --contact-ink: #111214;
+        --contact-ink-rgb: 17 18 20;
+        --contact-ink-soft: #46484c;
+        --contact-ink-faint: #6b6d72;
+        --contact-line: rgb(17 18 20 / 0.1);
+        --contact-scheme: light;
+        --pixel-blend: screen;
+        color-scheme: dark;
+    }
+
+    /* Preserve the system palette when JavaScript is unavailable. */
     @media (prefers-color-scheme: dark) {
-        :root {
+        :root:not([data-theme]) {
             --r: 255 70 62;
             --g: 52 222 118;
             --b: 76 118 255;
@@ -110,6 +197,15 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
             --ink-faint: #8b8d92;
             --line: rgb(236 236 234 / 0.12);
             --dot-color: rgb(236 236 234 / 0.12);
+            --contact-background: #f2f2f0;
+            --contact-ink: #111214;
+            --contact-ink-rgb: 17 18 20;
+            --contact-ink-soft: #46484c;
+            --contact-ink-faint: #6b6d72;
+            --contact-line: rgb(17 18 20 / 0.1);
+            --contact-scheme: light;
+            --pixel-blend: screen;
+            color-scheme: dark;
         }
     }
 

@@ -222,12 +222,10 @@ const channels = ['r', 'g', 'b', 'k'] as const;
             draw(progress);
         }).observe(frame);
 
-        window
-            .matchMedia('(prefers-color-scheme: dark)')
-            .addEventListener('change', () => {
-                palette = readPalette();
-                draw(progress);
-            });
+        document.addEventListener('themechange', () => {
+            palette = readPalette();
+            draw(progress);
+        });
     }
 </script>
 
