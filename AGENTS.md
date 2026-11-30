@@ -16,6 +16,10 @@
 
 ## Learnings
 
+- Commit using the verified human contributor's Git identity. Never use an AI
+  agent as author, committer, or co-author; omit agent attribution trailers.
+  Check `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT` before
+  committing.
 - Keep buttons calm and intact: monochrome fill inversion with shared easing
   and a small arrow nudge on hover and keyboard focus. Use a sparse perimeter
   of tiny RGB/monochrome pixels that repel locally from the actual pointer,

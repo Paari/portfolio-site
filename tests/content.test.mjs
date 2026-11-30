@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import sharp from 'sharp';
 import { parse } from 'yaml';
 
 const document = readFileSync(new URL('../docs/CONTENT.md', import.meta.url), 'utf8');
@@ -21,6 +22,8 @@ const decode = (value) => value.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|n
 });
 const normalize = (value) => value.replace(/\s+/g, ' ').trim();
 const text = (markup) => normalize(decode(markup.replace(/<[^>]*>/g, ' ')));
+const attributes = (tag) => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)]
+    .map(([, name, value]) => [name, decode(value)]));
 const page = html.match(/<header\b[\s\S]*?<\/main>/)?.[0];
 assert.ok(page, 'Build the site before checking its content');
 
@@ -103,8 +106,6 @@ test('the free-call flow exposes neither email contact nor payment copy', () => 
 });
 
 test('metadata and accessible labels come from the document', () => {
-    const attributes = (tag) => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)]
-        .map(([, name, value]) => [name, decode(value)]));
     assert.equal(text(html.match(/<title>([\s\S]*?)<\/title>/)[1]), content.meta.title);
     const description = [...html.matchAll(/<meta\b[^>]*>/g)]
         .map(([tag]) => attributes(tag))
@@ -112,6 +113,53 @@ test('metadata and accessible labels come from the document', () => {
     assert.equal(description.content, content.meta.description);
     const labels = [...page.matchAll(/aria-label="([^"]*)"/g)].map(([, value]) => decode(value));
     assert.deepEqual(labels, [content.brand.topLabel, ...Object.values(content.accessibility)]);
+});
+
+test('browser and home-screen icon links resolve to real raster assets under the deployment base', async () => {
+    const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag));
+    const base = links.find(link => link.rel === 'preload').href.split('_astro/')[0];
+    const asset = (href) => {
+        assert.ok(href.startsWith(base), `${href} must use the deployment base`);
+        return readFileSync(new URL(`../dist/${href.slice(base.length)}`, import.meta.url));
+    };
+    const icoLink = links.find(link => link.rel === 'icon' && link.type === 'image/x-icon');
+    assert.ok(icoLink, 'Legacy browsers need an ICO fallback');
+    const ico = asset(icoLink.href);
+    assert.equal(ico.readUInt16LE(0), 0);
+    assert.equal(ico.readUInt16LE(2), 1);
+    const frames = Array.from({ length: ico.readUInt16LE(4) }, (_, index) => {
+        const offset = 6 + index * 16;
+        const width = ico[offset] || 256;
+        assert.equal(ico[offset + 1] || 256, width);
+        assert.ok(ico.readUInt32LE(offset + 12) + ico.readUInt32LE(offset + 8) <= ico.length);
+        return `${width}x${width}`;
+    });
+    assert.deepEqual(frames, ['16x16', '32x32', '48x48']);
+    assert.equal(icoLink.sizes, frames.join(' '));
+    for (const [rel, size] of [['icon', 16], ['icon', 32], ['apple-touch-icon', 180]]) {
+        const link = links.find(link => link.rel === rel && link.sizes === `${size}x${size}`);
+        assert.ok(link, `Missing ${rel} at ${size}px`);
+        const metadata = await sharp(asset(link.href)).metadata();
+        assert.equal(metadata.format, 'png');
+        assert.equal(metadata.width, size);
+        assert.equal(metadata.height, size);
+        if (rel === 'apple-touch-icon') assert.equal(metadata.hasAlpha, false);
+    }
+    const manifestLink = links.find(link => link.rel === 'manifest');
+    assert.ok(manifestLink, 'Android icons need a linked manifest');
+    const manifest = JSON.parse(asset(manifestLink.href));
+    assert.equal(manifest.name, content.meta.title);
+    assert.equal(manifest.short_name, content.brand.name);
+    assert.equal(manifest.start_url, base);
+    assert.equal(manifest.scope, base);
+    assert.deepEqual(manifest.icons.map(icon => icon.sizes), ['192x192', '512x512']);
+    for (const icon of manifest.icons) {
+        const metadata = await sharp(asset(icon.src)).metadata();
+        assert.equal(icon.type, 'image/png');
+        assert.equal(metadata.format, 'png');
+        assert.equal(`${metadata.width}x${metadata.height}`, icon.sizes);
+        assert.equal(metadata.hasAlpha, false);
+    }
 });
 
 test('navigation, booking and profiles match the document', () => {

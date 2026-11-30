@@ -29,6 +29,20 @@ validates required fields and animation structure; the tests compare all
 rendered text, metadata, labels, and links against the document. These checks
 also run during deployment. Components own presentation, not copy.
 
+## Browser icons
+
+[public/favicon-arrow.svg](public/favicon-arrow.svg) is the source artwork.
+After editing it, run `npm run icons:generate` and include the generated assets
+in the same commit. Tabs have a multi-resolution ICO (16/32/48px), 16/32px PNG
+fallbacks, and SVG for browsers that support it. Apple uses a 180px touch icon;
+the web manifest supplies 192/512px Android icons. Home-screen icons have an
+opaque paper background and padding; the arrow keeps hard pixel edges.
+
+All icon URLs respect Astro's deployment base path. The manifest is generated
+from the content document during the build, so its name stays in sync without
+duplicating page copy. It opens the normal browser experience, not a standalone
+app.
+
 ## Tech
 
 - **Astro** — static site, zero-JS by default.
@@ -60,6 +74,7 @@ All commands run from the project root:
 | `npm install`     | Install dependencies                         |
 | `npm run dev`     | Start the dev server at `localhost:4321`     |
 | `npm run build`   | Build to `./dist/` (`astro check` runs first) |
+| `npm run icons:generate` | Regenerate raster icons from the SVG artwork |
 | `npm run test:content` | Check the built page against the content document |
 | `npm run preview` | Preview the production build locally         |
 

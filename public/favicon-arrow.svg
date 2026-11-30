@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <title>RGB pixel arrow</title>
+  <path fill="#e83830" d="M6 2h2v2h2v2h2v20h-2v2H8v2H6Z"/>
+  <path fill="#22a05a" d="M12 8h2v2h2v2h2v16h-2v-2h-2v-2h-2Z"/>
+  <path fill="#3454e6" d="M18 14h2v2h2v2h2v2h2v2h-8ZM18 24h2v2h2v4h-4Z"/>
+</svg>

@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro check && astro build",
+    "icons:generate": "node scripts/generate-icons.mjs",
     "test:content": "node --test tests/content.test.mjs",
     "preview": "astro preview",
     "astro": "astro"
@@ -16,6 +17,8 @@
     "typescript": "^5.5.4"
   },
   "devDependencies": {
+    "png-to-ico": "^3.0.2",
+    "sharp": "^0.33.5",
     "yaml": "^2.8.1"
   }
 }
