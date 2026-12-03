@@ -2,35 +2,16 @@
 import type { SiteContent } from '../site-content';
 
 interface Props {
-    content: SiteContent['method'];
+    content: SiteContent['portfolio']['craft'];
 }
 
 const { content } = Astro.props;
-/**
- * "Three passes, one picture." A pinned pixel figure that is assembled by
- * scroll: the red pass gathers scattered pixels into a shape, the green pass
- * builds it up from the bottom, the blue pass lifts it into place, and then
- * the three channels register into a single ink picture.
- */
 const channels = ['r', 'g', 'b', 'k'] as const;
 ---
 
 <section class="passes" aria-labelledby="passes-heading" data-passes>
-    <div class="wrap passes-head" data-reveal>
-        <h2 id="passes-heading">{content.heading}</h2>
-        <p class="passes-sub">{content.intro}</p>
-
-        <div class="passes-pillars">
-            {content.pillars.map((pillar) => (
-                <div class="pillar">
-                    <span class="pillar-key">{pillar.label}</span>
-                    <p class="pillar-desc">{pillar.body}</p>
-                </div>
-            ))}
-        </div>
-    </div>
-
-    <div class="wrap passes-body">
+    <h2 id="passes-heading" class="visually-hidden">{content.heading}</h2>
+    <div class="container passes-body">
         <div class="passes-stage">
             <div class="passes-frame">
                 <canvas class="passes-canvas" aria-hidden="true"></canvas>
@@ -61,7 +42,6 @@ const channels = ['r', 'g', 'b', 'k'] as const;
         hash,
         fitCanvas,
         artBitmap,
-        prefersReducedMotion,
         POINTER_GRID,
         measurePointerCell,
         type Palette,
@@ -98,7 +78,7 @@ const channels = ['r', 'g', 'b', 'k'] as const;
         const ROWS = POINTER_GRID.rows;
         const OX = 4; // where the art sits inside the frame
         const OY = 2;
-        const reduce = prefersReducedMotion();
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
         let palette: Palette = readPalette();
         let ctx: CanvasRenderingContext2D;
@@ -164,14 +144,14 @@ const channels = ['r', 'g', 'b', 'k'] as const;
                         y = lerp(size.h / 2 + sy, y, t);
                         a = lerp(0.35, 1, t);
                     } else if (k === 1) {
-                        // Build: laid down row by row from the bottom up.
+                        // Code: laid down row by row from the bottom up.
                         const rowFromBottom = 1 - c.y / art.rows;
                         const start = 0.27 + rowFromBottom * 0.15;
                         const t = smooth(start, start + 0.04, p);
                         y -= (1 - easeOut(t)) * cell * 1.5;
                         a = t;
                     } else {
-                        // Lead: blue arrow enters lifted into place from the right.
+                        // Words: blue enters lifted into place from the right.
                         const start = 0.52 + (c.x / art.cols) * 0.1;
                         const t = easeOut(smooth(start, start + 0.08, p));
                         x += (1 - t) * cell * 2.5;
@@ -195,120 +175,91 @@ const channels = ['r', 'g', 'b', 'k'] as const;
         };
 
         const tick = () => {
+            raf = 0;
+            if (!visible || document.hidden || motion.matches) return;
             const target = readProgress();
-            progress = reduce ? target : lerp(progress, target, 0.14);
+            progress = lerp(progress, target, 0.14);
             if (Math.abs(progress - target) < 0.0005) progress = target;
             setActive(target);
             if (progress !== lastDrawn) {
                 draw(progress);
                 lastDrawn = progress;
             }
-            raf = visible || progress !== target ? requestAnimationFrame(tick) : 0;
+            raf = requestAnimationFrame(tick);
         };
 
+        const schedule = () => {
+            if (visible && !document.hidden && !motion.matches && !raf) raf = requestAnimationFrame(tick);
+        };
+        const refresh = () => {
+            progress = readProgress();
+            setActive(progress);
+            draw(motion.matches ? 1 : progress);
+            lastDrawn = motion.matches ? 1 : progress;
+            schedule();
+        };
+
+        section.dataset.enhanced = '';
         measure();
-        progress = readProgress();
-        setActive(progress);
-        draw(progress);
+        refresh();
 
         // Only animate while the section is on screen; no scroll listeners.
         new IntersectionObserver(([entry]) => {
             visible = Boolean(entry?.isIntersecting);
-            if (visible && !raf) raf = requestAnimationFrame(tick);
+            if (!visible && raf) {
+                cancelAnimationFrame(raf);
+                raf = 0;
+            }
+            if (visible) refresh();
         }).observe(section);
 
         new ResizeObserver(() => {
             measure();
-            draw(progress);
+            refresh();
         }).observe(frame);
 
         document.addEventListener('themechange', () => {
             palette = readPalette();
-            draw(progress);
+            refresh();
+        });
+        motion.addEventListener('change', () => {
+            if (raf) cancelAnimationFrame(raf);
+            raf = 0;
+            refresh();
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (raf) cancelAnimationFrame(raf);
+            raf = 0;
+            if (!document.hidden) refresh();
         });
     }
 </script>
 
 <style>
     .passes {
-        padding-block: clamp(5rem, 14vh, 9rem) clamp(3rem, 8vh, 6rem);
-    }
-
-    .passes-head {
-        max-width: 62rem;
-    }
-
-    .passes-head h2 {
-        font-size: clamp(2.25rem, 5vw, 4rem);
-        font-weight: 600;
-        letter-spacing: -0.035em;
-        line-height: 1.02;
-        margin: 0 0 1.25rem;
-    }
-
-    .passes-head p {
-        font-size: clamp(1.05rem, 1.4vw, 1.25rem);
-        color: var(--ink-soft);
-        max-width: 46ch;
-        margin: 0;
-    }
-
-    .passes-pillars {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1.5rem;
-        margin-top: clamp(2rem, 4vh, 3rem);
-        padding-top: 1.5rem;
-        border-top: 1px solid var(--line);
-    }
-
-    .pillar {
-        display: flex;
-        flex-direction: column;
-        gap: 0.4rem;
-        padding-top: 0.75rem;
-        border-top: 2px solid var(--line);
-    }
-
-    .pillar-key {
-        font-family: var(--font-pixel);
-        font-size: 0.8125rem;
-        letter-spacing: 0.02em;
-    }
-
-    .pillar-desc {
-        font-size: 0.875rem;
-        line-height: 1.45;
-        color: var(--ink-soft);
-        margin: 0;
-    }
-
-    @media (max-width: 767px) {
-        .passes-pillars {
-            grid-template-columns: 1fr;
-            gap: 1rem;
-        }
+        padding-block: 40px;
     }
 
     .passes-body {
         display: grid;
         grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
         gap: clamp(2rem, 6vw, 6rem);
-        margin-top: clamp(3rem, 8vh, 5rem);
     }
 
     .passes-stage {
         position: sticky;
-        top: 100px;
-        height: min(75dvh, 560px);
-        display: grid;
+        top: 15svh;
+        height: min(70svh, 560px);
+        display: none;
         grid-template-columns: minmax(0, 1fr);
         place-items: center;
     }
 
+    .passes[data-enhanced] .passes-stage { display: grid; }
+
     .passes-frame {
         width: 100%;
-        height: min(65dvh, 480px);
+        height: min(60svh, 480px);
         display: grid;
         place-items: center;
     }
@@ -324,21 +275,15 @@ const channels = ['r', 'g', 'b', 'k'] as const;
     }
 
     .step {
-        min-height: clamp(280px, 42dvh, 440px);
+        min-height: clamp(280px, 42svh, 440px);
         display: flex;
         flex-direction: column;
         justify-content: center;
-        opacity: 0.28;
-        transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .step:first-child {
-        min-height: clamp(220px, 35dvh, 360px);
-    }
-
-    .step.is-active {
-        opacity: 1;
-    }
+    .step--r.is-active .step-title { color: var(--r-text); }
+    .step--g.is-active .step-title { color: var(--g-text); }
+    .step--b.is-active .step-title { color: var(--b-text); }
 
     .step-title {
         font-family: var(--font-pixel);
@@ -351,7 +296,7 @@ const channels = ['r', 'g', 'b', 'k'] as const;
     }
 
     .step-body {
-        font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+        font-size: clamp(1rem, 1.5vw, 1.2rem);
         line-height: 1.55;
         color: var(--ink-soft);
         max-width: 34ch;
@@ -373,12 +318,16 @@ const channels = ['r', 'g', 'b', 'k'] as const;
         }
 
         .passes-frame {
-            height: 42dvh;
+            height: 38svh;
         }
 
-        .step,
-        .step:first-child {
-            min-height: 60dvh;
+        .step {
+            min-height: 60svh;
         }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .passes-stage { position: static; }
+        .step { min-height: auto; padding-block: 40px; }
     }
 </style>

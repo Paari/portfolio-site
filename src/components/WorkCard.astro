@@ -1,0 +1,27 @@
+---
+import TimeIllustration from './TimeIllustration.astro';
+import { content } from '../site-content';
+interface Props { project: typeof content.portfolio.projects[number]; }
+const { project } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<article class="work-card">
+    <a href={`${base}work/${project.slug}/`}>
+        <div class="work-image" data-interactive-preview>
+            <div class="preview-surface">
+                <TimeIllustration kind={project.kind}/>
+            </div>
+            <span class="work-number" aria-hidden="true">{project.number}</span><span class="work-open" aria-hidden="true">↗</span>
+            <span class="preview-reticle" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="currentColor" focusable="false"><path d="M4 3h13v13h-3V9h-3v3H8v3H5v3H2v-3h3v-3h3V9h3V6H4Z"/></svg>
+                <i></i><i></i><i></i>
+            </span>
+        </div>
+        <div class="work-card-copy">
+            <div class="work-meta"><span>{project.category}</span><span>{project.status}</span></div>
+            <h3>{project.title}</h3>
+            <p>{project.summary}</p>
+            <span class="work-read">{content.portfolio.labels.read}<span aria-hidden="true"> ↗</span></span>
+        </div>
+    </a>
+</article>

@@ -1,5 +1,17 @@
 # Paritosh Pundir - Personal Site
 
+**Version 2 draft:** a multi-page personal portfolio about helping people
+through design, code, and words: everything is pixels. Explore Present, Past,
+Future, and four selected work summaries. See the
+[recorded plan](docs/VERSION-2-PLAN.md) before changing direction.
+The stable v1 site is preserved by the `v1.1.0` Git tag.
+
+Employer recordings play only in local development from ignored review
+copies, never in the production build. See
+[the handoff](docs/HANDOFF.md#local-media-and-remaining-editorial-work).
+
+## Version 1 background
+
 A founder-focused portfolio about AI product planning, design, engineering,
 and improving workflows. Built with Astro, TypeScript, local Geist fonts,
 and interactive pixel/RGB canvases. Light and dark themes share the same

@@ -5,6 +5,52 @@ Read this file before changing the repository. Then use
 [docs/CONTENT.md](docs/CONTENT.md) for approved copy and narrative.
 Change the product direction only when the user explicitly requests it.
 
+## Version 2 scope
+
+The user explicitly requested a different, multi-page personal portfolio.
+On `version-2`, follow [the recorded plan](docs/VERSION-2-PLAN.md): Present,
+Past, Future, and work-detail pages with hiring and collaboration contact.
+The `portfolio` frontmatter in `docs/CONTENT.md` owns this iteration.
+The current home narrative is a continuous Present -> Past -> Future scroll.
+The user explicitly requested a persistent header/name anchor and a visually
+inverted Past archive. Native wheel/touch direction is retained; enhancement
+is bounded to suitable desktop viewports and has native small-screen,
+no-JavaScript, and reduced-motion fallbacks. Keep Future reachable at all times.
+Past stays monochrome except interaction accents; Future introduces RGB.
+The v1 single-page hierarchy, hero effect, button choreography, shared cursor
+geometry, and footer-transition requirements below describe the tagged
+`v1.1.0` implementation; do not reintroduce them into v2 automatically.
+Keep attribution, content validation, honest claims, theme persistence,
+accessibility, and responsive verification rules in force.
+
+The user has explicitly restored the v1 scroll-built cursor and footer pixel
+transition in v2. Keep their shared geometry, opposite-theme palettes, joined
+footer silhouette, pointer repulsion, and reduced-motion/visibility behavior.
+Use the short `portfolio.craft` narrative, not the old service-section copy.
+
+The pixel name is also explicitly restored. Keep the Escape-dismissible, every-reload
+pixel opening (longer first visit, faster repeats) and the brief Present-to-Past
+starfield intentional and bounded. Reveal the already-rendered page once via
+random, stationary pixel patches with a top bias and a smaller side bias.
+Randomness dominates, with a new stable pattern per run and no moving edge.
+Opening squares match the name's filled pixels via `--hero-pixel-size`,
+not the cursor/footer size. Start sparse and slow, then accelerate smoothly;
+keep their dimensions fixed during the reveal.
+There is no visible opening skip button; retain Escape and reduced-motion bypass.
+Keep the authorized monochrome pixel portrait in the staggered editorial
+name composition (above the name on small screens), and decode it before
+the reveal. No outward wave, fill-then-peel sequence,
+or additional page/name fade or zoom. Suppress native transition snapshots
+only while the opening is active.
+The later scroll-driven name docking is intentional; it is not an entrance.
+Reduced motion skips both. Preserve native links, focus/scroll cleanup, the
+semantic name fallback, and source-driven `portfolio.motion` labels.
+
+Employer recordings are local review material only, kept in ignored `.local/`.
+The development-only media plugin serves an explicit file allowlist; never
+copy these recordings or their posters into `public/` or production output
+without publication clearance.
+
 ## 1. Work and commit safely
 
 - Inspect the branch, worktree, and relevant code first. Preserve existing

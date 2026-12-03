@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
+import ts from 'typescript';
 import sharp from 'sharp';
 import { parse } from 'yaml';
 
@@ -8,129 +10,380 @@ const document = readFileSync(new URL('../docs/CONTENT.md', import.meta.url), 'u
 const frontmatter = document.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
 assert.ok(frontmatter, 'CONTENT.md must contain YAML frontmatter');
 const content = parse(frontmatter[1]);
-const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
-const entities = {
-    amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rarr: '\u2192', darr: '\u2193', nearr: '\u2197',
-};
-const decode = (value) => value.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|rarr|darr|nearr);/gi, (_, entity) => {
-    if (entity.startsWith('#')) {
-        return String.fromCodePoint(entity[1].toLowerCase() === 'x'
-            ? Number.parseInt(entity.slice(2), 16)
-            : Number.parseInt(entity.slice(1), 10));
-    }
+const p = content.portfolio;
+const read = path => readFileSync(new URL(`../dist/${path}`, import.meta.url), 'utf8');
+const html = read('index.html');
+const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rarr: '→', darr: '↓', nearr: '↗' };
+const decode = value => value.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|rarr|darr|nearr);/gi, (_, entity) => {
+    if (entity.startsWith('#')) return String.fromCodePoint(entity[1].toLowerCase() === 'x'
+        ? Number.parseInt(entity.slice(2), 16) : Number.parseInt(entity.slice(1), 10));
     return entities[entity.toLowerCase()];
 });
-const normalize = (value) => value.replace(/\s+/g, ' ').trim();
-const text = (markup) => normalize(decode(markup.replace(/<[^>]*>/g, ' ')));
-const attributes = (tag) => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)]
+const normalize = value => value.replace(/\s+/g, ' ').trim();
+const text = markup => normalize(decode(markup.replace(/<[^>]*>/g, ' ')));
+const attributes = tag => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)]
     .map(([, name, value]) => [name, decode(value)]));
-const page = html.match(/<header\b[\s\S]*?<\/main>/)?.[0];
-assert.ok(page, 'Build the site before checking its content');
+const pages = [
+    { path: 'index.html', title: content.meta.title, era: 'present' },
+    { path: 'past/index.html', title: p.past.metaTitle, era: 'past' },
+    { path: 'future/index.html', title: p.future.metaTitle, era: 'future' },
+    ...p.projects.map(project => ({ path: `work/${project.slug}/index.html`, title: `${project.title} | Paritosh Pundir`, era: 'past' })),
+].map(page => ({ ...page, html: read(page.path) }));
+const base = attributes(html.match(/<link\b[^>]*rel="manifest"[^>]*>/)[0]).href.replace(/site\.webmanifest$/, '');
+const main = markup => markup.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+const cardCopy = project => [
+    project.number, '↗', project.category, project.status, project.title, project.summary, p.labels.read, '↗',
+];
+const futureCopy = () => [
+    p.future.eyebrow, p.future.title, p.future.introduction, p.future.body,
+    ...p.future.experiments.flatMap(item => [
+        item.number, '/', p.future.status, item.title, item.question, item.body, item.principle,
+    ]),
+];
+const loadScript = (path, imports = {}) => {
+    const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+    const compiled = ts.transpileModule(source, {
+        compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    }).outputText;
+    const exports = {};
+    runInNewContext(compiled, {
+        exports,
+        require: name => {
+            assert.ok(Object.hasOwn(imports, name), `Unexpected renderer import: ${name}`);
+            return imports[name];
+        },
+    });
+    return exports;
+};
 
-test('all rendered page copy matches the content document in order', () => {
-    const { brand, navigation, hero, proof, help, method, conversationPrompt, work, about, contact } = content;
-    const expected = [
-        brand.name, ...navigation.map(link => link.label),
-        hero.heading, hero.eyebrow, hero.lead, hero.body,
-        hero.primary.label, '\u2192', hero.secondary.label, '\u2193', hero.note,
-        ...proof.flatMap(row => [row.recentLabel, row.name, row.role, row.note].filter(Boolean)),
-        help.heading, help.intro,
-        ...help.offers.flatMap(offer => [offer.label, offer.title, offer.body, ...offer.areas]),
-        method.heading, method.intro,
-        ...method.pillars.flatMap(pillar => [pillar.label, pillar.body]),
-        ...method.steps.flatMap(step => [step.title, step.body]),
-        conversationPrompt.heading, conversationPrompt.body,
-        contact.cta.label, '\u2192', conversationPrompt.note,
-        work.heading, work.intro,
-        ...work.stats.flatMap(stat => [stat.label, stat.value, stat.detail]),
-        ...work.milestones.flatMap(milestone => [milestone.title, milestone.body]),
-        about.heading, ...about.paragraphs,
-        ...about.details.flatMap(detail => [detail.label, detail.title, detail.note]),
-        contact.eyebrow, contact.heading, contact.lead,
-        contact.topicsHeading,
-        ...contact.topics.flatMap(topic => [topic.title, topic.body]),
-        contact.scope, contact.booking, contact.cta.label, '\u2192',
-        contact.linkedin.label, '\u2197', contact.footer,
-        ...contact.profiles.map(profile => profile.label),
-    ];
-    const withoutFallback = page.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/g, '');
-    assert.equal(text(withoutFallback), normalize(expected.join(' ')));
-    assert.equal(text(page.match(/<noscript\b[^>]*>([\s\S]*?)<\/noscript>/)[1]), brand.name);
+test('the continuous home story matches the content document in narrative order', () => {
+    const h = p.home;
+    const s = p.story;
+    assert.equal(text(main(html)), normalize([
+        h.eyebrow, content.brand.name, h.firstLine, h.lastLine, h.introduction, s.pastPrompt, '↑',
+        p.past.eyebrow, s.past, s.pastNote, s.futureShortcut, '↗', s.history, '↗',
+        s.position, '1 /', p.projects.length, s.previous, s.next,
+        ...p.projects.flatMap(project => [
+            project.collection === 'microsoft' ? p.past.microsoft.title : p.past.clients.title,
+            ...cardCopy(project),
+        ]),
+        s.pivotLabel, s.pivotTitle, s.pivotBody, s.futurePrompt, '↓',
+        ...futureCopy(),
+        p.craft.heading, ...p.craft.steps.flatMap(step => [step.title, step.body]),
+    ].join(' ')));
 });
 
-test('credibility is presented without identifying project names', () => {
-    assert.doesNotMatch(text(page), /\b(?:e-hallpass|scrappi|ism)\b/i);
+test('the rewind is progressive enhancement with native chapter and project navigation', () => {
+    const home = main(html);
+    const order = ['id="present"', 'data-rewind', 'class="story-pivot', 'id="future"', 'data-passes'];
+    for (let i = 1; i < order.length; i++) assert.ok(home.indexOf(order[i - 1]) < home.indexOf(order[i]));
+    assert.doesNotMatch(home, /data-rewind-enhanced|class="time-portals"/);
+    const slugs = [...home.matchAll(/class="work-card"[\s\S]*?<a href="[^"]*\/work\/([^/]+)\//g)].map(([, slug]) => slug);
+    assert.deepEqual(slugs, p.projects.map(project => project.slug));
+    const controls = [...home.matchAll(/<button\b[^>]*data-rewind-(?:previous|next)[^>]*>/g)].map(([tag]) => attributes(tag));
+    assert.equal(controls.length, 2);
+    assert.ok(controls.every(button => button.type === 'button'));
+    assert.match(home, /href="#future"/);
+    assert.match(home, /href="[^"]*past\/#journey"/);
 });
 
-test('recent experience receives a distinct row treatment', () => {
-    const proof = page.match(/<ul class="proof-list"[^>]*>([\s\S]*?)<\/ul>/)?.[1];
-    assert.ok(proof, 'The experience list must be rendered');
-    const highlighted = [...proof.matchAll(/<li\b[^>]*class="[^"]*\bproof-recent\b[^"]*"[^>]*>([\s\S]*?)<\/li>/g)];
-    const recent = content.proof.filter(row => row.recentLabel);
-    assert.equal(highlighted.length, recent.length);
-    assert.ok(highlighted.length > 0, 'Recent experience must be highlighted');
-    assert.deepEqual(highlighted.map(([, markup]) => text(markup)),
-        recent.map(row => normalize(`${row.recentLabel} ${row.name} ${row.role} ${row.note}`)));
-});
-
-test('a contextual calendar invitation sits immediately before the experience section', () => {
-    const prompt = page.match(/<section\b[^>]*class="conversation-cta wrap"[^>]*>[\s\S]*?<\/section>/)?.[0];
-    assert.ok(prompt, 'The mid-page conversation invitation must be rendered');
-    assert.match(page.slice(page.indexOf(prompt) + prompt.length), /^\s*<section\b[^>]*id="work"/);
-    const booking = prompt.match(/<a\b([^>]*)>([\s\S]*?)<\/a>/);
-    assert.ok(booking, 'The invitation must offer calendar booking');
-    assert.ok(decode(booking[1]).includes(`href="${content.contact.cta.href}"`));
-    assert.match(booking[1], /target="_blank"/);
-    assert.match(booking[1], /rel="noopener noreferrer"/);
-    assert.equal(text(booking[2]), `${content.contact.cta.label} \u2192`);
-});
-
-test('calendar booking is primary and LinkedIn is secondary in the same action group', () => {
-    const actions = page.match(/<div class="contact-action"[^>]*>([\s\S]*?)<\/div>/)?.[1];
-    assert.ok(actions, 'The conversation section must have one action group');
-    const links = [...actions.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
-    assert.equal(links.length, 2);
-    for (const [index, link] of links.entries()) {
-        const expected = index === 0 ? content.contact.cta : content.contact.linkedin;
-        assert.ok(decode(link[1]).includes(`href="${expected.href}"`));
-        assert.match(link[1], index === 0 ? /hero-btn--primary/ : /hero-btn--secondary/);
-        assert.match(link[1], /target="_blank"/);
-        assert.match(link[1], /rel="noopener noreferrer"/);
+test('work-preview effects remain decorative and retain a single native project link', () => {
+    const cards = [...main(html).matchAll(/<article class="work-card"[\s\S]*?<\/article>/g)].map(([card]) => card);
+    assert.equal(cards.length, p.projects.length);
+    for (const card of cards) {
+        assert.equal((card.match(/<a\b/g) ?? []).length, 1);
+        assert.match(card, /data-interactive-preview/);
+        assert.match(card, /class="preview-reticle" aria-hidden="true"/);
+        assert.match(card, /<svg\b[^>]*focusable="false"/);
+        assert.doesNotMatch(card, /data-preview-active|<button\b|tabindex=/);
     }
 });
 
-test('the free-call flow exposes neither email contact nor payment copy', () => {
-    assert.doesNotMatch(html, /mailto:|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i);
-    assert.doesNotMatch(text(page), /\b(?:paid|payment|fees?|pricing)\b/i);
-    assert.match(text(page), /\bfree\b/i);
+test('opening has keyboard guidance instead of a visible skip button, while travel retains its control', () => {
+    const journey = html.match(/<div\b[^>]*data-pixel-journey[^>]*>[\s\S]*?<\/div>/)?.[0];
+    assert.ok(journey);
+    const openingTag = attributes(journey.match(/^<div[^>]*>/)[0]);
+    assert.match(journey.match(/^<div[^>]*>/)[0], /\bhidden\b/);
+    assert.equal(openingTag.role, 'dialog');
+    assert.equal(openingTag['aria-modal'], 'true');
+    assert.equal(openingTag['data-opening'], p.motion.opening);
+    assert.equal(openingTag['data-travelling'], p.motion.travelling);
+    assert.equal(openingTag.tabindex, '-1');
+    assert.equal(openingTag['aria-describedby'], 'pixel-journey-hint');
+    assert.equal(openingTag['data-skip-opening'], undefined);
+    assert.equal(openingTag['data-skip-travel'], p.motion.skipTravel);
+    const skip = journey.match(/<button[^>]*>([\s\S]*?)<\/button>/);
+    assert.match(skip[0].match(/^<button[^>]*>/)[0], /\bhidden\b/);
+    assert.equal(text(skip[1]), p.motion.skipTravel);
+    assert.equal(text(journey.match(/<p\b[^>]*id="pixel-journey-hint"[^>]*>([\s\S]*?)<\/p>/)[1]), p.motion.escapeHint);
+    assert.equal(text(main(html).match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1]), content.brand.name);
+    assert.match(main(html), /data-pixel-hero/);
+    assert.doesNotMatch(main(html), /time-art--hourglass/);
 });
 
-test('metadata and accessible labels come from the document', () => {
-    assert.equal(text(html.match(/<title>([\s\S]*?)<\/title>/)[1]), content.meta.title);
-    const description = [...html.matchAll(/<meta\b[^>]*>/g)]
-        .map(([tag]) => attributes(tag))
-        .find(meta => meta.name === 'description');
-    assert.equal(description.content, content.meta.description);
-    const labels = [...page.matchAll(/aria-label="([^"]*)"/g)].map(([, value]) => decode(value));
-    const { navigation, ...regions } = content.accessibility;
-    assert.deepEqual(labels, [content.brand.topLabel, navigation, content.theme.label, ...Object.values(regions)]);
+test('the hero portrait is base-aware, accessible, and retains hard monochrome pixel blocks', async () => {
+    const tag = main(html).match(/<img\b[^>]*data-pixel-portrait[^>]*>/)?.[0];
+    assert.ok(tag);
+    const image = attributes(tag);
+    assert.equal(image.alt, p.home.portraitAlt);
+    assert.equal(image.loading, 'eager');
+    assert.ok(image.src.startsWith(base), 'The portrait must resolve under the deployment base');
+    const buffer = readFileSync(new URL(`../dist/${image.src.slice(base.length)}`, import.meta.url));
+    const { data, info } = await sharp(buffer).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.equal(info.width / info.height, 3 / 4);
+    const shades = new Set();
+    for (let y = 0; y < info.height; y++) {
+        for (let x = 0; x < info.width; x++) {
+            const index = (y * info.width + x) * info.channels;
+            const block = ((y - y % 6) * info.width + x - x % 6) * info.channels;
+            assert.equal(data[index], data[index + 1], 'The portrait must remain monochrome');
+            assert.equal(data[index], data[index + 2], 'The portrait must remain monochrome');
+            assert.equal(data[index], data[block], 'Nearest-neighbour pixels must not be smoothed or dithered');
+            shades.add(data[index]);
+        }
+    }
+    assert.ok(shades.size > 4 && shades.size <= 16, 'Keep a small tonal palette without losing the expression');
 });
 
-test('the theme toggle has document-sourced labels and native button semantics', () => {
-    const toggle = page.match(/<button\b[^>]*data-theme-toggle[^>]*>/)?.[0];
-    assert.ok(toggle, 'The header must expose a theme toggle');
-    const button = attributes(toggle);
-    assert.equal(button.type, 'button');
-    assert.equal(button['aria-label'], content.theme.label);
-    assert.equal(button['aria-pressed'], 'false');
-    assert.equal(button['data-dark-hint'], content.theme.darkHint);
-    assert.equal(button['data-light-hint'], content.theme.lightHint);
+test('the editorial name staggers complete glyphs without clipping or changing the semantic name', () => {
+    assert.match(main(html), /data-pixel-hero\b[^>]*data-staggered/);
+    const { textBitmap } = loadScript('../src/scripts/pixel.ts');
+    const words = content.brand.name.split(/\s+/);
+    const plain = textBitmap(words, 2);
+    const lines = words.map(word => textBitmap([word]));
+    for (const overhang of [0, 12]) {
+        const indents = lines.map((line, index) => index ? plain.cols + overhang - line.cols : 0);
+        const composed = textBitmap(words, 2, indents);
+        assert.equal(composed.cells.length, plain.cells.length, 'Keep every name pixel');
+        assert.equal(composed.rows, plain.rows, 'Stagger horizontally, not with another vertical transition');
+        assert.equal(composed.cols, plain.cols + overhang, 'Canvas bounds must include the indented last line');
+        for (const [index, line] of lines.entries()) {
+            const top = index * (line.rows + 2);
+            const actual = composed.cells.filter(cell => cell.y >= top && cell.y < top + line.rows);
+            assert.deepEqual(
+                Array.from(actual, cell => [cell.x, cell.y]),
+                Array.from(line.cells, cell => [cell.x + indents[index], cell.y + top]),
+            );
+        }
+        assert.ok(composed.cells.every(cell => cell.x >= 0 && cell.x < composed.cols));
+    }
+});
+
+test('opening setup runs on every reload, even after a prior visit or at an anchor', () => {
+    const setup = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
+        .map(([, script]) => script).find(script => script.includes("dataset.pixelIntro = 'pending'"));
+    assert.ok(setup, 'The opening must be prepared before paint');
+    const prepare = ({ seen, hash = '', type = 'reload', reduced = false }) => {
+        const dataset = {};
+        runInNewContext(setup, {
+            document: { documentElement: { dataset } },
+            location: { hash },
+            performance: { getEntriesByType: () => [{ type }] },
+            matchMedia: () => ({ matches: reduced }),
+            sessionStorage: { getItem: () => seen ? 'true' : null },
+            setTimeout: () => 0,
+        });
+        return dataset.pixelIntro;
+    };
+    assert.equal(prepare({ seen: false }), 'pending');
+    assert.equal(prepare({ seen: true }), 'pending');
+    assert.equal(prepare({ seen: true, hash: '#past' }), 'pending');
+    assert.equal(prepare({ seen: true, type: 'navigate' }), 'pending');
+    assert.equal(prepare({ seen: true, hash: '#past', type: 'navigate' }), undefined);
+    assert.equal(prepare({ seen: true, reduced: true }), undefined);
+});
+
+test('opening patches stay random and stationary, with a top bias and a weaker side bias', () => {
+    const pixel = loadScript('../src/scripts/pixel.ts');
+    const { paintOpening, OPENING_TIMINGS } = loadScript('../src/scripts/journey.ts', { './pixel': pixel });
+    const width = 480;
+    const height = 300;
+    const palette = { paper: [242, 242, 240], ink: [17, 18, 20], channels: [[232, 56, 48], [34, 160, 90], [52, 84, 230]] };
+    const render = (elapsed, timing, seed = 701, size = 12) => {
+        const fills = [];
+        const context = {
+            fillStyle: '',
+            clearRect() { fills.length = 0; },
+            getTransform: () => ({ a: 1 }),
+            fillRect(x, y, w, h) {
+                if (x + w > 0 && y + h > 0 && x < width && y < height) {
+                    fills.push({ x, y, w, h, color: this.fillStyle });
+                }
+            },
+        };
+        paintOpening(context, width, height, size, palette, elapsed, timing, seed);
+        return fills;
+    };
+    const key = patch => `${patch.x},${patch.y},${patch.w},${patch.h}`;
+    for (const timing of Object.values(OPENING_TIMINGS)) {
+        const full = render(timing.blink, timing);
+        const early = render(timing.blink + timing.reveal * .25, timing);
+        const middle = render(timing.blink + timing.reveal * .5, timing);
+        const late = render(timing.blink + timing.reveal * .75, timing);
+        const fullKeys = new Set(full.map(key));
+        const earlyKeys = new Set(early.map(key));
+        assert.ok(full.length > 100 && early.length < full.length && late.length < early.length && late.length > 0);
+        const seed = render(0, timing).at(-1);
+        assert.ok(full.every(patch => patch.w === seed.w && patch.h === seed.h), 'Mask squares must match the blinking name-sized pixel, without a second spacing multiplier');
+        const earlyGain = full.length - early.length;
+        assert.ok(earlyGain / full.length < .03, 'Start with sparse, slow patches');
+        assert.ok(middle.length - late.length > earlyGain * 8, 'Smoothly accelerate into the later reveal');
+        assert.ok(early.every(patch => fullKeys.has(key(patch))));
+        assert.ok(late.every(patch => earlyKeys.has(key(patch))), 'A revealed patch must never be covered again');
+        assert.ok([...full, ...early, ...middle, ...late].every(patch => patch.color === 'rgba(17, 18, 20, 1)'), 'No wave or alpha fade');
+        assert.deepEqual(render(timing.blink + timing.reveal * .5, timing), middle, 'A run must keep its pattern between frames');
+        assert.notDeepEqual(render(timing.blink + timing.reveal * .5, timing, 4093), middle, 'A new seed must change the reveal pattern');
+        assert.deepEqual(render(timing.blink + timing.reveal, timing), []);
+        const waiting = render(timing.blink + timing.reveal * .5, timing, 701, null);
+        assert.deepEqual(waiting, [{ x: 0, y: 0, w: width, h: height, color: 'rgba(17, 18, 20, 1)' }], 'Keep the page covered until the name geometry is ready');
+    }
+    const regions = {
+        top: patch => patch.y + patch.h <= height * .25,
+        bottom: patch => patch.y >= height * .75,
+        left: patch => patch.x + patch.w <= width * .25,
+        right: patch => patch.x >= width * .75,
+        centre: patch => patch.x >= width * .375 && patch.x + patch.w <= width * .625,
+    };
+    const seeds = [11, 107, 701, 1879, 4093, 9001, 65537, 99991];
+    const rates = Object.fromEntries(Object.keys(regions).map(region => [region, 0]));
+    for (const seed of seeds) {
+        const timing = OPENING_TIMINGS.first;
+        const full = render(timing.blink, timing, seed);
+        const remaining = new Set(render(timing.blink + timing.reveal * .6, timing, seed).map(key));
+        for (const [region, contains] of Object.entries(regions)) {
+            const patches = full.filter(contains);
+            rates[region] += patches.filter(patch => !remaining.has(key(patch))).length / patches.length / seeds.length;
+        }
+    }
+    assert.ok(rates.top > rates.bottom + .15, 'More patches must start near the top');
+    assert.ok(rates.centre > .2 && rates.centre < .6, 'The centre must reveal randomly, not wait for a moving edge');
+    for (const side of ['left', 'right']) {
+        assert.ok(rates[side] > rates.centre + .02, 'Both sides must retain a small reveal bias');
+        assert.ok(rates[side] - rates.centre < rates.top - rates.bottom, 'Top bias must remain stronger than side bias');
+    }
+});
+
+test('the v1 cursor supports the story and every page transitions directly into its footer', () => {
+    const cursor = main(html).match(/<section\b[^>]*data-passes[^>]*>([\s\S]*?)<\/section>/)?.[1];
+    assert.ok(cursor, 'The homepage must retain the scroll-assembled cursor');
+    assert.match(cursor, /class="passes-frame"/);
+    assert.equal((cursor.match(/data-step="/g) ?? []).length, p.craft.steps.length);
+    assert.ok(main(html).indexOf('id="future"') < main(html).indexOf('data-passes'));
+    for (const page of pages) {
+        assert.match(page.html, /data-pixel-transition\b[^>]*aria-hidden="true"[^>]*>\s*<canvas\b[\s\S]*?<\/canvas>\s*<\/div>\s*<footer\b[^>]*id="contact"/);
+        assert.equal((page.html.match(/data-pixel-transition\b/g) ?? []).length, 1);
+        if (page.era !== 'present') assert.doesNotMatch(main(page.html), /data-passes\b/);
+    }
+});
+
+test('archive renders every work card and the full source-backed timeline', () => {
+    const archive = pages.find(page => page.path === 'past/index.html');
+    assert.equal(text(main(archive.html)), normalize([
+        p.past.eyebrow, p.past.title, p.past.introduction, p.past.body,
+        p.past.microsoft.title, '↓', p.past.clients.title, '↓',
+        ...['microsoft', 'client'].flatMap(collection => {
+            const chapter = collection === 'microsoft' ? p.past.microsoft : p.past.clients;
+            return [chapter.title, chapter.description,
+                ...p.projects.filter(project => project.collection === collection).flatMap(cardCopy)];
+        }),
+        p.past.journey, p.past.journeyIntro,
+        ...p.past.timeline.flatMap(job => [job.period, job.company, job.role, job.description]),
+    ].join(' ')));
+});
+
+test('future distinguishes independent questions from delivered product work', () => {
+    const future = pages.find(page => page.path === 'future/index.html');
+    assert.equal(text(main(future.html)), normalize(futureCopy().join(' ')));
+    assert.match(text(main(future.html)), /Concepts, not client work/);
+});
+
+test('Microsoft and client work are distinct chapters, never mixed with independent concepts', () => {
+    const archive = read('past/index.html');
+    for (const [collection, id] of [['microsoft', 'microsoft'], ['client', 'clients']]) {
+        const chapter = archive.match(new RegExp(`<section\\b[^>]*id="${id}"[^>]*>([\\s\\S]*?)<\\/section>`))?.[1];
+        assert.ok(chapter, `Missing ${collection} chapter`);
+        const slugs = [...chapter.matchAll(/href="[^"]*\/work\/([^/]+)\//g)].map(([, slug]) => slug);
+        assert.deepEqual(slugs, p.projects.filter(project => project.collection === collection).map(project => project.slug));
+    }
+    const future = read('future/index.html');
+    assert.doesNotMatch(main(future), /\/work\//, 'Future is concepts, not the client/employer archive');
+});
+
+test('concept rationale and career history are readable without opening disclosures', () => {
+    for (const route of ['future/index.html', 'past/index.html']) {
+        assert.doesNotMatch(main(read(route)), /<details\b/);
+    }
+});
+
+test('every work detail contains its contribution, approach, outcome, and evidence caveat', () => {
+    for (const project of p.projects) {
+        const page = pages.find(page => page.path === `work/${project.slug}/index.html`);
+        const markup = text(main(page.html));
+        for (const value of [
+            project.title, project.category, project.role, project.status, project.summary,
+            project.context, project.contribution, ...project.approach.flatMap(step => [step.title, step.body]),
+            project.outcome, project.evidence,
+        ]) assert.ok(markup.includes(normalize(value)), `${project.slug}: missing ${value}`);
+        assert.match(page.html, /class="next-project"/);
+    }
+});
+
+test('every page has source-driven metadata, navigation, hiring contact, and theme controls', () => {
+    for (const page of pages) {
+        assert.equal(text(page.html.match(/<title>([\s\S]*?)<\/title>/)[1]), page.title);
+        assert.equal([...main(page.html).matchAll(/<h1\b/g)].length, 1, page.path);
+        const nav = page.html.match(/<nav\b[\s\S]*?<\/nav>/)[0];
+        const menu = page.html.match(/<details\b[^>]*class="chapter-menu"[^>]*>/)?.[0];
+        assert.ok(menu, 'Navigation must be available on demand');
+        assert.doesNotMatch(menu, /\bopen\b/, 'Chapter navigation must start collapsed');
+        assert.deepEqual([...nav.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, tag, label]) => ({
+            label: text(label), href: attributes(tag).href,
+        })), p.navigation.map((link, index) => ({
+            label: link.label,
+            href: page.era === 'present' ? ['#present', '#past', '#future'][index] : `${base}${link.href}`,
+        })));
+        assert.equal((nav.match(/aria-current="page"/g) ?? []).length, 1);
+        assert.ok(nav.includes(`href="${page.era === 'present' ? '#present' : `${base}${page.era}/`}" aria-current="page"`));
+        const button = attributes(page.html.match(/<button\b[^>]*data-theme-toggle[^>]*>/)[0]);
+        assert.equal(button.type, 'button');
+        assert.equal(button['aria-label'], content.theme.label);
+        assert.equal(button['data-dark-hint'], content.theme.darkHint);
+        assert.equal(button['data-light-hint'], content.theme.lightHint);
+        const footer = page.html.match(/<footer\b[\s\S]*?<\/footer>/)[0];
+        assert.equal(text(footer), normalize([
+            p.contact.eyebrow, p.contact.title, p.contact.body,
+            content.contact.cta.label, '↗', content.contact.linkedin.label, '↗',
+            p.contact.bookingNote, p.contact.footer, content.brand.name, '↑',
+        ].join(' ')));
+    }
+});
+
+test('internal links resolve to built routes or existing anchors under the deployment base', () => {
+    for (const page of pages) {
+        for (const [, value] of page.html.matchAll(/<a\b[^>]*href="([^"]*)"/g)) {
+            const href = decode(value);
+            if (href.startsWith('https://')) continue;
+            const [path, anchor] = href.split('#');
+            assert.ok(!path || path.startsWith(base), `${page.path}: ${href} ignores base`);
+            const target = path ? `${path.slice(base.length)}${path.endsWith('/') ? 'index.html' : ''}` : page.path;
+            assert.ok(existsSync(new URL(`../dist/${target}`, import.meta.url)), `${page.path}: missing ${href}`);
+            if (anchor) assert.ok(read(target).includes(`id="${anchor}"`), `${page.path}: missing anchor ${href}`);
+        }
+    }
+});
+
+test('employer recordings and private source material cannot leak into the production build', () => {
+    for (const page of pages) {
+        assert.doesNotMatch(page.html, /<video\b|review-media\/|mailto:|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i);
+        assert.doesNotMatch(text(main(page.html)), /\b(?:e-hallpass|scrappi|ism)\b/i);
+    }
+    const files = readdirSync(new URL('../dist/', import.meta.url), { recursive: true });
+    assert.ok(!files.some(file => /\.(mp4|mov|pdf)$/i.test(file) || file.startsWith('review-media/')));
 });
 
 test('browser and home-screen icon links resolve to real raster assets under the deployment base', async () => {
     const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag));
-    const base = links.find(link => link.rel === 'preload').href.split('_astro/')[0];
-    const asset = (href) => {
+    const asset = href => {
         assert.ok(href.startsWith(base), `${href} must use the deployment base`);
         return readFileSync(new URL(`../dist/${href.slice(base.length)}`, import.meta.url));
     };
@@ -158,7 +411,6 @@ test('browser and home-screen icon links resolve to real raster assets under the
         if (rel === 'apple-touch-icon') assert.equal(metadata.hasAlpha, false);
     }
     const manifestLink = links.find(link => link.rel === 'manifest');
-    assert.ok(manifestLink, 'Android icons need a linked manifest');
     const manifest = JSON.parse(asset(manifestLink.href));
     assert.equal(manifest.name, content.meta.title);
     assert.equal(manifest.short_name, content.brand.name);
@@ -172,20 +424,4 @@ test('browser and home-screen icon links resolve to real raster assets under the
         assert.equal(`${metadata.width}x${metadata.height}`, icon.sizes);
         assert.equal(metadata.hasAlpha, false);
     }
-});
-
-test('navigation, booking and profiles match the document', () => {
-    const actual = [...page.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)]
-        .map(([, href, markup]) => ({ href: decode(href), label: text(markup) }));
-    const { brand, navigation, hero, contact } = content;
-    assert.deepEqual(actual, [
-        { href: '#top', label: brand.name },
-        ...navigation,
-        { href: hero.primary.href, label: `${hero.primary.label} \u2192` },
-        { href: hero.secondary.href, label: `${hero.secondary.label} \u2193` },
-        { href: contact.cta.href, label: `${contact.cta.label} \u2192` },
-        { href: contact.cta.href, label: `${contact.cta.label} \u2192` },
-        { href: contact.linkedin.href, label: `${contact.linkedin.label} \u2197` },
-        ...contact.profiles,
-    ]);
 });

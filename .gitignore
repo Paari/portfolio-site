@@ -22,3 +22,5 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+# Employer recordings are local review material, not publication-cleared assets.
+/.local/

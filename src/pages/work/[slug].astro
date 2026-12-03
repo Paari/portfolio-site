@@ -1,0 +1,37 @@
+---
+import Portfolio from '../../layouts/Portfolio.astro';
+import TimeIllustration from '../../components/TimeIllustration.astro';
+import { content } from '../../site-content';
+export function getStaticPaths() {
+    return content.portfolio.projects.map(project => ({ params: { slug: project.slug }, props: { project } }));
+}
+type Props = { project: typeof content.portfolio.projects[number] };
+const { project } = Astro.props;
+const { labels } = content.portfolio;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const next = content.portfolio.projects[(content.portfolio.projects.findIndex(item => item.slug === project.slug) + 1) % content.portfolio.projects.length];
+if (!next) throw new Error('The portfolio must have a next project.');
+---
+<Portfolio era="past" title={`${project.title} | Paritosh Pundir`} description={project.summary}>
+    <article class="case-study container">
+        <a class="back-link eyebrow" href={`${base}past/`}><span aria-hidden="true">← </span>{labels.back}</a>
+        <header class="case-heading"><span class="eyebrow">{project.category} / {project.status}</span><h1>{project.title}</h1><p class="standfirst">{project.summary}</p><p class="case-role eyebrow">{project.role}</p></header>
+        <figure class="case-visual"><TimeIllustration kind={project.kind}/><figcaption>{labels.diagram}</figcaption></figure>
+        <div class="case-sections">
+            <section><h2>{labels.context}</h2><p>{project.context}</p></section>
+            <section><h2>{labels.contribution}</h2><p>{project.contribution}</p></section>
+            <section><h2>{labels.approach}</h2><div>{project.approach.map(step => <div class="approach-step"><h3>{step.title}</h3><p>{step.body}</p></div>)}</div></section>
+            <section><h2>{labels.outcome}</h2><p>{project.outcome}</p></section>
+        </div>
+        {project.video && import.meta.env.DEV && <section class="recording">
+            <div class="section-heading"><h2>{labels.media}</h2></div>
+            <video controls playsinline preload="none" poster={`${base}review-media/${project.video}.jpg`} aria-label={project.videoAlt}>
+                <source src={`${base}review-media/${project.video}.mp4`} type="video/mp4"/>
+                <a href={`${base}review-media/${project.video}.mp4`}>{labels.mediaFallback}</a>
+            </video>
+            <p class="media-notice">{labels.review}</p>
+        </section>}
+        <aside class="evidence"><h2 class="eyebrow">{labels.evidence}</h2><p>{project.evidence}</p></aside>
+        <a class="next-project" href={`${base}work/${next.slug}/`}><span class="eyebrow">{labels.next}</span><span>{next.title}<span aria-hidden="true"> ↗</span></span></a>
+    </article>
+</Portfolio>

@@ -1,21 +1,17 @@
 ---
 interface Props {
     name: string;
+    staggered?: boolean;
 }
 
-const { name } = Astro.props;
+const { name, staggered = false } = Astro.props;
 ---
 
-<div class="pixel-hero" data-pixel-hero data-name={name}>
-    <!-- Canvas handles the high-framerate chromatic aberration & subpixel physics -->
-    <div class="hero-canvas-wrap">
+<div class="pixel-hero" data-pixel-hero data-name={name} data-staggered={staggered || undefined}>
+    <h1 class="pixel-hero-fallback">{staggered ? name.replace(/\s+/g, '\n') : name}</h1>
+    <div class="hero-canvas-wrap" hidden>
         <canvas class="pixel-hero-canvas" aria-hidden="true"></canvas>
     </div>
-
-    <!-- Accessible DOM text in Geist Pixel, always visible if JS is disabled -->
-    <noscript>
-        <h1 class="pixel-hero-fallback">{name}</h1>
-    </noscript>
 </div>
 
 <script>
@@ -27,14 +23,31 @@ const { name } = Astro.props;
         textBitmap,
         pixelScatter,
         type Palette,
+        clamp,
     } from '../scripts/pixel';
+    import { REWIND_MEDIA } from '../scripts/story';
 
     const root = document.querySelector<HTMLElement>('[data-pixel-hero]');
     const canvas = root?.querySelector<HTMLCanvasElement>('canvas');
+    const wrap = root?.querySelector<HTMLElement>('.hero-canvas-wrap');
 
-    if (root && canvas && root.dataset.name) {
-        const bitmap = textBitmap(root.dataset.name.split(/\s+/), 2);
+    if (root && canvas && wrap && root.dataset.name) {
+        const words = root.dataset.name.split(/\s+/);
+        const plain = textBitmap(words, 2);
+        const widths = words.map(word => textBitmap([word]).cols);
+        const stagger = (overhang: number) => textBitmap(words, 2,
+            widths.map((lineWidth, index) => index ? plain.cols + overhang - lineWidth : 0));
+        const expanded = stagger(12);
+        const compact = stagger(0);
+        const staggered = root.hasAttribute('data-staggered');
+        let bitmap = plain;
         const PAD_ROWS = 1;
+        const PIXEL_FILL = .88;
+        const motion = matchMedia('(prefers-reduced-motion: reduce)');
+        const layout = matchMedia(REWIND_MEDIA);
+        const anchor = document.querySelector<HTMLElement>('[data-pixel-name-anchor]');
+        const hero = root.closest<HTMLElement>('.present-hero');
+        let dockFrame = 0;
 
         let palette: Palette = readPalette();
         let ctx: CanvasRenderingContext2D;
@@ -45,9 +58,9 @@ const { name } = Astro.props;
         let originY = 0;
         let gridCols = 0;
         let gridRows = 0;
+        let visible = false;
 
         const lit = new Set<string>();
-        bitmap.cells.forEach((c) => lit.add(`${c.x},${c.y}`));
 
         const pointer = {
             x: -9999,
@@ -62,21 +75,29 @@ const { name } = Astro.props;
 
         const measure = () => {
             const wrap = root.getBoundingClientRect();
+            bitmap = staggered ? (innerWidth <= 700 ? compact : expanded) : plain;
+            lit.clear();
+            bitmap.cells.forEach(c => lit.add(`${c.x},${c.y}`));
             // Calculate cell size based on available container width
-            cell = Math.max(7, Math.min(19, Math.floor((wrap.width - 48) / bitmap.cols)));
-            width = Math.max(320, wrap.width);
+            cell = Math.max(1, Math.min(staggered ? 26 : 22, Math.floor((wrap.width - 24) / bitmap.cols)));
+            root.style.setProperty('--hero-pixel-size', `${cell * PIXEL_FILL}px`);
+            width = wrap.width;
             height = (bitmap.rows + PAD_ROWS * 2) * cell;
 
             // Center the wordmark horizontally within the hero
             const wordmarkW = bitmap.cols * cell;
-            originX = Math.max(0, Math.floor((width - wordmarkW) / 2));
+            originX = Math.max(0, Math.floor((width - wordmarkW) * .05));
             originY = PAD_ROWS * cell;
 
             gridCols = Math.ceil(width / cell) + 1;
             gridRows = bitmap.rows + PAD_ROWS * 2;
 
             ctx = fitCanvas(canvas, width, height);
+            const holder = root.querySelector<HTMLElement>('.hero-canvas-wrap');
+            if (holder) holder.style.height = `${height}px`;
             draw();
+            updateDock();
+            root.dispatchEvent(new Event('pixelheromeasure'));
         };
 
         const draw = () => {
@@ -118,7 +139,7 @@ const { name } = Astro.props;
 
             // 2. Wordmark Lit Pixels: Three RGB channel passes composited together
             ctx.globalCompositeOperation = palette.blend;
-            const size = cell * 0.88;
+            const size = cell * PIXEL_FILL;
 
             for (const c of bitmap.cells) {
                 const cx = originX + c.x * cell + cell / 2;
@@ -145,6 +166,8 @@ const { name } = Astro.props;
         };
 
         const tick = () => {
+            raf = 0;
+            if (!visible || document.hidden || motion.matches) return;
             pointer.on = lerp(pointer.on, pointer.target, 0.15);
             pointer.x = lerp(pointer.x, pointer.tx, 0.22);
             pointer.y = lerp(pointer.y, pointer.ty, 0.22);
@@ -160,10 +183,48 @@ const { name } = Astro.props;
         };
 
         const wake = () => {
-            if (!raf) raf = requestAnimationFrame(tick);
+            if (visible && !document.hidden && !motion.matches && !raf) raf = requestAnimationFrame(tick);
         };
 
+        const updateDock = () => {
+            dockFrame = 0;
+            if (!anchor || !hero || wrap.hidden) return;
+            const progress = motion.matches || !layout.matches ? 0 : clamp(scrollY / (hero.offsetHeight * .75));
+            anchor.style.opacity = progress ? String(1 - progress) : '';
+            if (!progress) {
+                delete root.dataset.docking;
+                for (const property of ['position', 'left', 'top', 'transform', 'transform-origin', 'z-index', 'pointer-events']) {
+                    canvas.style.removeProperty(property);
+                }
+                return;
+            }
+            root.dataset.docking = '';
+            if (pointer.on || pointer.target) {
+                pointer.on = 0;
+                pointer.target = 0;
+                draw();
+            }
+            const start = wrap.getBoundingClientRect();
+            const target = anchor.getBoundingClientRect();
+            const scale = Math.min(target.width / width, target.height / height);
+            const x = lerp(start.left, target.left + (target.width - width * scale) / 2, progress);
+            const y = lerp(start.top, target.top + (target.height - height * scale) / 2, progress);
+            canvas.style.position = 'fixed';
+            canvas.style.left = '0';
+            canvas.style.top = '0';
+            canvas.style.transformOrigin = '0 0';
+            canvas.style.transform = `translate(${x}px, ${y}px) scale(${lerp(1, scale, progress)})`;
+            canvas.style.zIndex = '41';
+            canvas.style.pointerEvents = 'none';
+        };
+        window.addEventListener('scroll', () => {
+            if (document.hidden) updateDock();
+            else if (!dockFrame) dockFrame = requestAnimationFrame(updateDock);
+        }, { passive: true });
+        layout.addEventListener('change', updateDock);
+
         const onMove = (e: PointerEvent) => {
+            if (motion.matches || e.pointerType === 'touch') return;
             const rect = canvas.getBoundingClientRect();
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
@@ -186,14 +247,40 @@ const { name } = Astro.props;
 
         canvas.addEventListener('pointermove', onMove, { passive: true });
         canvas.addEventListener('pointerleave', onLeave);
+        canvas.addEventListener('pointercancel', onLeave);
 
         measure();
+        root.dataset.enhanced = '';
+        wrap.hidden = false;
+        updateDock();
         new ResizeObserver(() => measure()).observe(root);
+        new IntersectionObserver(([entry]) => {
+            visible = Boolean(entry?.isIntersecting);
+            if (visible) wake();
+            else {
+                cancelAnimationFrame(raf);
+                raf = 0;
+            }
+        }).observe(root);
+
+        const settle = () => {
+            cancelAnimationFrame(raf);
+            raf = 0;
+            pointer.on = 0;
+            pointer.target = 0;
+            draw();
+        };
+        motion.addEventListener('change', () => { settle(); updateDock(); });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) settle();
+            else { updateDock(); wake(); }
+        });
 
         document.addEventListener('themechange', () => {
             palette = readPalette();
             draw();
         });
+        root.dispatchEvent(new Event('pixelheroready'));
     }
 </script>
 
@@ -212,6 +299,19 @@ const { name } = Astro.props;
         background: transparent;
     }
 
+    .hero-canvas-wrap[hidden] { display: none; }
+    .pixel-hero[data-docking] .hero-canvas-wrap { overflow: visible; }
+
+    .pixel-hero[data-enhanced] .pixel-hero-fallback {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
     .pixel-hero-canvas {
         display: block;
         width: 100%;
@@ -226,5 +326,6 @@ const { name } = Astro.props;
         letter-spacing: -0.02em;
         margin: 0;
         text-transform: uppercase;
+        white-space: pre-line;
     }
 </style>

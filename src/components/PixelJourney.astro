@@ -1,0 +1,276 @@
+---
+import { content } from '../site-content';
+const { motion } = content.portfolio;
+---
+<div class="pixel-journey" data-pixel-journey hidden role="dialog" aria-modal="true"
+    aria-labelledby="pixel-journey-label" aria-describedby="pixel-journey-hint" tabindex="-1"
+    data-opening={motion.opening} data-travelling={motion.travelling}
+    data-skip-travel={motion.skipTravel}>
+    <canvas aria-hidden="true"></canvas>
+    <p id="pixel-journey-label" class="journey-label">{motion.opening}</p>
+    <p id="pixel-journey-hint" class="visually-hidden">{motion.escapeHint}</p>
+    <button class="journey-skip" type="button" hidden>{motion.skipTravel}</button>
+</div>
+<script>
+    import { fitCanvas, measurePointerCell, POINTER_GRID } from '../scripts/pixel';
+    import { OPENING_TIMINGS, TRAVEL_DURATION, paintOpening, paintTravel, readJourneyPalette, type JourneyPalette, type OpeningTiming } from '../scripts/journey';
+
+    const overlay = document.querySelector<HTMLElement>('[data-pixel-journey]');
+    const canvas = overlay?.querySelector('canvas');
+    const label = overlay?.querySelector<HTMLElement>('.journey-label');
+    const skip = overlay?.querySelector<HTMLButtonElement>('.journey-skip');
+    const shell = document.querySelector<HTMLElement>('.portfolio');
+    const skipLink = document.querySelector<HTMLElement>('.skip-link');
+    if (overlay && canvas && label && skip && shell) {
+        const motion = matchMedia('(prefers-reduced-motion: reduce)');
+        const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+        let mode: 'idle' | 'opening' | 'travel' = 'idle';
+        let context: CanvasRenderingContext2D;
+        let palette: JourneyPalette;
+        let width = 0;
+        let height = 0;
+        let pixel = 12;
+        let openingPixel: number | null = null;
+        let frame = 0;
+        let deadline = 0;
+        let started = 0;
+        let destination: URL | undefined;
+        let previousOverflow = '';
+        let queuedOpening = false;
+        let timing: OpeningTiming = OPENING_TIMINGS.first;
+        let revealDelay: number | null = null;
+        let openingRun = 0;
+        let randomSeed = 0;
+        const hero = shell.querySelector<HTMLElement>('[data-pixel-hero]');
+        const heroReady = new Promise<void>(resolve => {
+            if (!hero || hero.hasAttribute('data-enhanced')) resolve();
+            else hero.addEventListener('pixelheroready', () => resolve(), { once: true });
+        });
+        const portrait = shell.querySelector<HTMLImageElement>('[data-pixel-portrait]');
+
+        const measure = () => {
+            width = innerWidth;
+            height = innerHeight;
+            const reference = document.querySelector('.passes-frame')?.getBoundingClientRect();
+            pixel = reference
+                ? measurePointerCell(reference.width, reference.height) * POINTER_GRID.fill
+                : Number.parseFloat(getComputedStyle(overlay).fontSize);
+            if (mode === 'opening') {
+                openingPixel = null;
+                if (!hero) throw new Error('The pixel opening requires the hero name.');
+                if (hero.hasAttribute('data-enhanced')) {
+                    const measured = Number.parseFloat(getComputedStyle(hero).getPropertyValue('--hero-pixel-size'));
+                    if (!Number.isFinite(measured) || measured <= 0) throw new Error('Cannot read the hero pixel size.');
+                    openingPixel = measured;
+                }
+            }
+            context = fitCanvas(canvas, width, height);
+            palette = readJourneyPalette();
+        };
+        const reset = () => {
+            cancelAnimationFrame(frame);
+            clearTimeout(deadline);
+            frame = 0;
+            overlay.hidden = true;
+            delete overlay.dataset.mode;
+            delete overlay.dataset.pace;
+            delete document.documentElement.dataset.pixelIntro;
+            document.documentElement.style.overflow = previousOverflow;
+            shell.inert = false;
+            if (skipLink) skipLink.inert = false;
+            mode = 'idle';
+        };
+        const finishOpening = () => {
+            if (mode !== 'opening') return;
+            reset();
+            try {
+                sessionStorage.setItem('portfolio-intro-seen', 'true');
+            } catch (error) {
+                console.warn('Unable to save pixel introduction preference.', error);
+            }
+            document.querySelector<HTMLElement>('#main')?.focus({ preventScroll: true });
+        };
+        const navigate = () => {
+            if (mode !== 'travel' || !destination) return;
+            cancelAnimationFrame(frame);
+            clearTimeout(deadline);
+            if (destination.pathname === location.pathname && destination.hash === '#past') {
+                const target = document.getElementById('past');
+                if (!target) throw new Error('The Past chapter is missing.');
+                reset();
+                location.hash = 'past';
+                target.scrollIntoView({ block: 'start' });
+                target.dispatchEvent(new Event('rewindenter'));
+                target.focus({ preventScroll: true });
+                return;
+            }
+            deadline = window.setTimeout(reset, 3000);
+            location.assign(destination.href);
+        };
+        const paint = (elapsed: number) => {
+            if (mode === 'opening') {
+                const time = revealDelay === null
+                    ? Math.min(elapsed, timing.blink - 1)
+                    : elapsed - revealDelay;
+                paintOpening(context, width, height, openingPixel, palette, time, timing, randomSeed);
+                label.style.opacity = openingPixel !== null && time >= 250 && time < timing.blink ? '1' : '0';
+            } else if (mode === 'travel') {
+                paintTravel(context, width, height, pixel, palette, elapsed);
+                label.style.opacity = '1';
+            }
+        };
+        const tick = (now: number) => {
+            frame = 0;
+            if (mode === 'idle' || document.hidden) return;
+            paint(now - started);
+            frame = requestAnimationFrame(tick);
+        };
+        const begin = (next: 'opening' | 'travel') => {
+            if (mode !== 'idle') return;
+            queuedOpening = false;
+            previousOverflow = document.documentElement.style.overflow;
+            mode = next;
+            const run = ++openingRun;
+            overlay.hidden = false;
+            overlay.dataset.mode = next;
+            label.textContent = next === 'opening' ? overlay.dataset.opening! : overlay.dataset.travelling!;
+            skip.hidden = next === 'opening';
+            label.style.opacity = '1';
+            shell.inert = true;
+            if (skipLink) skipLink.inert = true;
+            document.documentElement.style.overflow = 'hidden';
+            if (next === 'opening') {
+                let seen = false;
+                try {
+                    seen = sessionStorage.getItem('portfolio-intro-seen') === 'true';
+                } catch (error) {
+                    console.warn('Unable to read pixel introduction preference.', error);
+                }
+                timing = seen ? OPENING_TIMINGS.repeat : OPENING_TIMINGS.first;
+                overlay.dataset.pace = seen ? 'repeat' : 'first';
+                revealDelay = null;
+                randomSeed = Math.floor(Math.random() * 1_000_000);
+                document.documentElement.dataset.pixelIntro = 'active';
+                deadline = window.setTimeout(() => {
+                    if (mode !== 'opening' || run !== openingRun) return;
+                    console.warn('Pixel opening reached its readiness deadline; revealing the page.');
+                    finishOpening();
+                }, timing.blink + timing.reveal + 1500);
+            } else deadline = window.setTimeout(navigate, TRAVEL_DURATION);
+            measure();
+            started = performance.now();
+            paint(0);
+            (next === 'opening' ? overlay : skip).focus({ preventScroll: true });
+            frame = requestAnimationFrame(tick);
+            if (next === 'opening') {
+                void heroReady.then(async () => {
+                    if (mode !== 'opening' || run !== openingRun) return;
+                    const waitingForGeometry = openingPixel === null;
+                    measure();
+                    if (waitingForGeometry) started = performance.now();
+                    paint(performance.now() - started);
+                    await Promise.all([document.fonts.ready, portrait?.decode() ?? Promise.resolve()]);
+                    if (mode !== 'opening' || run !== openingRun) return;
+                    revealDelay = Math.max(0, performance.now() - started - timing.blink);
+                    clearTimeout(deadline);
+                    deadline = window.setTimeout(finishOpening,
+                        Math.max(0, timing.blink + timing.reveal + revealDelay - (performance.now() - started)));
+                }).catch(error => {
+                    if (mode !== 'opening' || run !== openingRun) return;
+                    console.error('Unable to prepare the pixel opening assets.', error);
+                    finishOpening();
+                });
+            }
+        };
+        skip.addEventListener('click', navigate);
+        overlay.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                if (mode === 'opening') finishOpening();
+                else navigate();
+            }
+            if (event.key === 'Tab') {
+                event.preventDefault();
+                (mode === 'opening' ? overlay : skip).focus();
+            }
+        });
+        const replay = document.querySelector<HTMLButtonElement>('[data-replay-opening]');
+        replay?.addEventListener('click', () => {
+            const menu = document.querySelector<HTMLDetailsElement>('.chapter-menu');
+            if (menu) menu.open = false;
+            if (!motion.matches) begin('opening');
+        });
+        if (replay) replay.hidden = false;
+        document.addEventListener('click', event => {
+            if (shell.dataset.era !== 'present' || motion.matches || event.defaultPrevented ||
+                event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            const link = event.target instanceof Element ? event.target.closest('a') : null;
+            if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+            const url = new URL(link.href);
+            const inlinePast = url.pathname === location.pathname && url.hash === '#past';
+            if (url.origin !== location.origin || (url.pathname !== `${base}past/` && !inlinePast)) return;
+            event.preventDefault();
+            if (mode !== 'idle') return;
+            destination = url;
+            begin('travel');
+        });
+        motion.addEventListener('change', () => {
+            if (!motion.matches) return;
+            queuedOpening = false;
+            if (mode === 'opening') finishOpening();
+            else if (mode === 'travel') navigate();
+        });
+        window.addEventListener('resize', () => {
+            if (mode === 'idle') return;
+            measure();
+            paint(performance.now() - started);
+        });
+        hero?.addEventListener('pixelheromeasure', () => {
+            if (mode !== 'opening') return;
+            measure();
+            paint(performance.now() - started);
+        });
+        document.addEventListener('themechange', () => {
+            if (mode === 'idle') return;
+            measure();
+            paint(performance.now() - started);
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                cancelAnimationFrame(frame);
+                frame = 0;
+                return;
+            }
+            if (queuedOpening && mode === 'idle' && !motion.matches) {
+                begin('opening');
+                return;
+            }
+            if (mode === 'idle' || frame) return;
+            frame = requestAnimationFrame(tick);
+        });
+        window.addEventListener('pagehide', () => {
+            queuedOpening = false;
+            if (mode !== 'idle') reset();
+        });
+        if (document.documentElement.dataset.pixelIntro === 'pending') {
+            if (motion.matches || document.hidden) {
+                queuedOpening = !motion.matches;
+                delete document.documentElement.dataset.pixelIntro;
+            } else begin('opening');
+        }
+    }
+</script>
+<style is:global>
+    html[data-pixel-intro="pending"] { background: #0e0f11; }
+    html[data-pixel-intro="pending"] .portfolio { visibility: hidden; }
+    html[data-pixel-intro]::view-transition { display: none; }
+    .pixel-journey { position: fixed; inset: 0; z-index: 100; font-size: var(--pixel-size); color: var(--ink); }
+    .pixel-journey[hidden] { display: none; }
+    .pixel-journey:focus { outline: none; }
+    .pixel-journey[data-mode="opening"] { color: #ececea; --paper: #0e0f11; --ink: #ececea; --line: rgb(236 236 234 / .2); }
+    .pixel-journey canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .journey-label { position: absolute; top: calc(50% + 28px); left: 20px; right: 20px; margin: 0; text-align: center; font: .75rem/1.6 var(--font-mono); }
+    .pixel-journey[data-mode="travel"] .journey-label { top: auto; bottom: 12%; }
+    .journey-skip { position: absolute; top: 24px; right: 24px; padding: 12px 16px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: .7rem/1.5 var(--font-mono); cursor: pointer; }
+    [data-replay-opening] { margin-top: 20px; padding: 0; border: 0; background: none; color: var(--ink-soft); font: .7rem/1.6 var(--font-mono); cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) { [data-replay-opening] { display: none; } }
+</style>

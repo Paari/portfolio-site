@@ -113,11 +113,11 @@ export interface Bitmap {
 }
 
 /** Lay out lines of text as a set of lit grid cells. */
-export const textBitmap = (lines: string[], lineGap = 2): Bitmap => {
+export const textBitmap = (lines: string[], lineGap = 2, lineIndents: number[] = []): Bitmap => {
     const cells: Bitmap['cells'] = [];
     let cols = 0;
     lines.forEach((line, li) => {
-        let x = 0;
+        let x = lineIndents[li] ?? 0;
         const top = li * (7 + lineGap);
         [...line.toUpperCase()].forEach((ch, ci) => {
             const glyph = GLYPHS[ch];

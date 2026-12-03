@@ -1,0 +1,91 @@
+---
+interface Props {
+    kind: 'hourglass' | 'spatial' | 'intent' | 'archive' | 'making';
+}
+const { kind } = Astro.props;
+const cells = Array.from({ length: 19 * 23 }, (_, i) => {
+    const x = i % 19;
+    const y = Math.floor(i / 19);
+    const edge = y < 11 ? 9 - Math.floor(y * .72) : 2 + Math.floor((y - 11) * .64);
+    const filled = y === 0 || y === 22 || (Math.abs(x - 9) === edge) ||
+        (y > 14 && Math.abs(x - 9) < edge - 1) ||
+        (y > 3 && y < 8 && Math.abs(x - 9) < edge - 1);
+    return { x, y, filled };
+}).filter(cell => cell.filled);
+---
+<div class:list={['time-art', `time-art--${kind}`]} aria-hidden="true">
+    <div class="art-grid"></div>
+    {kind === 'hourglass' ? (
+        <svg class="hourglass" viewBox="0 0 280 340" fill="currentColor" focusable="false">
+            {cells.map(({x, y}) => <rect x={26 + x * 12} y={28 + y * 12} width="9" height="9"
+                class:list={{ 'sand': y > 3 && y < 8, 'rgb-pixel': y > 14 && (x + y) % 7 === 0 }}
+                style={`--delay:${(x + y) % 5 * -.4}s`}/>)}
+            <rect class="falling-grain" x="134" y="146" width="9" height="9"/>
+            <rect class="falling-grain grain-two" x="134" y="171" width="9" height="9"/>
+        </svg>
+    ) : (
+        <div class="diagram">
+            <svg class="diagram-connectors" viewBox="0 0 300 200" fill="none" aria-hidden="true" focusable="false">
+                {kind === 'intent'
+                    ? <path pathLength="1" d="M150 40v60H45v65m105-65h105v65M45 160h20m180 0h20"/>
+                    : kind === 'making'
+                        ? <path pathLength="1" d="M25 35h95v65h155M10 150h60v35h160"/>
+                        : <path pathLength="1" d="M25 100V20h120m130 80v80H155"/>}
+            </svg>
+            <div class="diagram-window window-one"><i></i><i></i><i></i><b></b><span></span><span></span></div>
+            <div class="diagram-window window-two"><i></i><i></i><i></i><b></b><span></span><span></span></div>
+            <div class="diagram-window window-three"><i></i><i></i><i></i><b></b><span></span><span></span></div>
+            <div class="diagram-pixel pixel-r"></div><div class="diagram-pixel pixel-g"></div><div class="diagram-pixel pixel-b"></div>
+            <svg class="diagram-cursor" viewBox="0 0 20 24" fill="currentColor" focusable="false"><path d="M0 0h4v4h4v4h4v4h4v4h-8v8H4V12H0Z"/></svg>
+        </div>
+    )}
+</div>
+<style>
+    .time-art { position: relative; isolation: isolate; overflow: hidden; width: 100%; height: 100%; min-height: 260px; color: var(--ink); background: var(--art-paper, rgb(var(--ink-rgb) / .025)); }
+    .art-grid { position: absolute; inset: 0; opacity: .35; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 32px 32px; mask-image: radial-gradient(ellipse, black, transparent 75%); }
+    .hourglass { position: absolute; width: 80%; height: 90%; inset: 5% 10%; }
+    .rgb-pixel { fill: rgb(var(--b)); }
+    .rgb-pixel:nth-child(3n) { fill: rgb(var(--r)); }
+    .rgb-pixel:nth-child(3n + 1) { fill: rgb(var(--g)); }
+    .falling-grain { fill: rgb(var(--r)); }
+    .grain-two { fill: rgb(var(--b)); }
+    .diagram { position: absolute; inset: 14% 12%; }
+    .diagram-connectors { position: absolute; inset: -10%; width: 120%; height: 120%; color: var(--art-accent, var(--ink)); opacity: .4; }
+    .diagram-connectors path { stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: .55; transition: stroke-dashoffset .6s var(--ease); }
+    :global([data-preview-active]) .diagram-connectors path { stroke-dashoffset: 0; }
+    .diagram-window { position: absolute; width: 54%; height: 56%; background: var(--paper); border: 1px solid currentColor; padding: 5%; box-shadow: 8px 8px 0 var(--art-shadow, rgb(var(--ink-rgb) / .07)); translate: calc(var(--preview-x, 0px) * var(--depth, 0)) calc(var(--preview-y, 0px) * var(--depth, 0)); transition: translate .3s var(--ease); }
+    .diagram-window i { display: inline-block; vertical-align: top; width: 4px; height: 4px; margin-right: 3px; background: currentColor; opacity: .4; }
+    .diagram-window b { display: block; width: 38%; height: 19%; margin: 8% 0; background: var(--art-accent, rgb(var(--ink-rgb) / .8)); }
+    .diagram-window span { display: block; height: 3px; margin-top: 7%; background: var(--line); }
+    .window-one { --depth: -.45; left: 0; top: 0; transform: rotate(-7deg); }
+    .window-two { --depth: .7; right: 0; top: 22%; transform: rotate(6deg); }
+    .window-three { --depth: 1.1; left: 13%; bottom: -3%; transform: rotate(-2deg); }
+    .diagram-pixel { position: absolute; width: 12px; height: 12px; }
+    .pixel-r { top: 4%; right: 12%; background: rgb(var(--r)); }
+    .pixel-g { bottom: 10%; right: 0; background: rgb(var(--g)); }
+    .pixel-b { bottom: -5%; left: -5%; background: rgb(var(--b)); }
+    .diagram-cursor { position: absolute; width: 30px; height: 36px; right: 8%; bottom: 2%; }
+    .time-art--intent .window-one { transform: none; width: 80%; height: 32%; top: 12%; left: 10%; }
+    .time-art--intent .window-two { transform: none; top: 52%; width: 42%; height: 42%; }
+    .time-art--intent .window-three { transform: none; bottom: 6%; left: 0; width: 42%; height: 42%; }
+    .time-art--archive .diagram-window { transform: none; width: 38%; height: 65%; }
+    .time-art--archive .window-one { top: 10%; }
+    .time-art--archive .window-two { top: 22%; left: 32%; }
+    .time-art--archive .window-three { top: 2%; left: 62%; }
+    .time-art--making .window-one { width: 65%; height: 68%; transform: rotate(-4deg); }
+    .time-art--making .window-two { width: 55%; height: 55%; top: 43%; transform: rotate(4deg); }
+    .time-art--making .window-three { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+        :global([data-illustration-ready]) .falling-grain { animation: falling 2.4s steps(6) infinite; }
+        :global([data-illustration-ready]) .grain-two { animation-delay: -1.2s; }
+        :global([data-illustration-ready]) .sand { animation: shimmer 3s ease-in-out infinite alternate; animation-delay: var(--delay); }
+        @keyframes falling { from { transform: translateY(-12px); opacity: 0; } 20%, 80% { opacity: 1; } to { transform: translateY(36px); opacity: 0; } }
+        @keyframes shimmer { to { opacity: .4; } }
+    }
+    :global([data-motion-paused]) .time-art * { animation-play-state: paused; }
+    :global([data-art-suspended]) .time-art * { animation-play-state: paused; }
+    @media (prefers-reduced-motion: reduce) {
+        .diagram-window { translate: none; }
+        .diagram-connectors path { stroke-dashoffset: 0; transition: none; }
+    }
+</style>

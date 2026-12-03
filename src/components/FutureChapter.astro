@@ -1,0 +1,58 @@
+---
+import TimeIllustration from './TimeIllustration.astro';
+import { content } from '../site-content';
+interface Props { embedded?: boolean; }
+const { embedded = false } = Astro.props;
+const { future } = content.portfolio;
+const Heading = embedded ? 'h2' : 'h1';
+const ConceptHeading = embedded ? 'h3' : 'h2';
+---
+<section id="future" class="future-chapter" tabindex="-1" aria-labelledby="future-heading">
+    <header class="page-intro container future-intro">
+        <span class="eyebrow">{future.eyebrow}</span>
+        <Heading id="future-heading">{future.title}</Heading>
+        <div class="intro-columns"><p class="standfirst">{future.introduction}</p><p>{future.body}</p></div>
+    </header>
+    <div class="container future-notebook">
+        {future.experiments.map(experiment => <section class="experiment">
+            <div class="experiment-art" data-interactive-preview role="img" aria-label={future.illustration}>
+                <div class="preview-surface"><TimeIllustration kind={experiment.kind}/></div>
+            </div>
+            <div class="experiment-copy">
+                <span class="eyebrow">{experiment.number} / {future.status}</span>
+                <ConceptHeading>{experiment.title}</ConceptHeading><p class="question">{experiment.question}</p>
+                <p>{experiment.body}</p><p class="principle">{experiment.principle}</p>
+            </div>
+        </section>)}
+    </div>
+</section>
+<script>
+    import { pixelScatter } from '../scripts/pixel';
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    document.querySelectorAll<HTMLElement>('.future-chapter .experiment').forEach(card => {
+        const pixels = [...card.querySelectorAll<HTMLElement>('.diagram-pixel')];
+        const reset = () => pixels.forEach(pixel => { pixel.style.transform = ''; });
+        card.addEventListener('pointermove', event => {
+            if (motion.matches || event.pointerType === 'touch') {
+                reset();
+                return;
+            }
+            pixels.forEach(pixel => {
+                const parent = pixel.offsetParent?.getBoundingClientRect();
+                if (!parent) return;
+                const effect = pixelScatter(parent.left + pixel.offsetLeft + pixel.offsetWidth / 2 - event.clientX,
+                    parent.top + pixel.offsetTop + pixel.offsetHeight / 2 - event.clientY, pixel.offsetWidth, 1);
+                const [x, y] = effect.offsets[0];
+                pixel.style.transform = `translate(${x * 3}px, ${y * 3}px)`;
+            });
+        }, { passive: true });
+        card.addEventListener('pointerleave', reset);
+        card.addEventListener('pointercancel', reset);
+        card.addEventListener('pointerdown', event => { if (event.pointerType === 'touch') reset(); });
+        card.addEventListener('focusout', reset);
+        window.addEventListener('blur', reset);
+        window.addEventListener('scroll', reset, { passive: true });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+        motion.addEventListener('change', reset);
+    });
+</script>

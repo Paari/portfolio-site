@@ -1,0 +1,9 @@
+---
+import Portfolio from '../layouts/Portfolio.astro';
+import FutureChapter from '../components/FutureChapter.astro';
+import { content } from '../site-content';
+const { future } = content.portfolio;
+---
+<Portfolio era="future" title={future.metaTitle} description={future.body}>
+    <FutureChapter/>
+</Portfolio>

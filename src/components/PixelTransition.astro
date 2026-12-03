@@ -9,7 +9,7 @@
     const canvas = root?.querySelector<HTMLCanvasElement>('canvas');
     const pointerFrame = document.querySelector<HTMLElement>('[data-passes] .passes-frame');
 
-    if (root && canvas && pointerFrame) {
+    if (root && canvas) {
         const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
         let cell = 16;
         let context: CanvasRenderingContext2D;
@@ -160,8 +160,13 @@
             width = rect.width;
             height = rect.height;
             if (!width || !height) return;
-            const pointerRect = pointerFrame.getBoundingClientRect();
-            cell = measurePointerCell(pointerRect.width, pointerRect.height) * POINTER_GRID.fill;
+            if (pointerFrame) {
+                const pointerRect = pointerFrame.getBoundingClientRect();
+                cell = measurePointerCell(pointerRect.width, pointerRect.height) * POINTER_GRID.fill;
+            } else {
+                // Other routes have no cursor scene; resolve the same CSS token to pixels.
+                cell = Number.parseFloat(getComputedStyle(root).fontSize);
+            }
             context = fitCanvas(canvas, width, height);
             pageColor = readColor(getComputedStyle(document.documentElement).backgroundColor);
             footerColor = readColor(getComputedStyle(root).color);
@@ -172,7 +177,7 @@
 
         const resize = new ResizeObserver(measure);
         resize.observe(root);
-        resize.observe(pointerFrame);
+        if (pointerFrame) resize.observe(pointerFrame);
         new IntersectionObserver(([entry]) => {
             visible = Boolean(entry?.isIntersecting);
             if (visible) {
@@ -216,6 +221,7 @@
         position: relative;
         height: clamp(18rem, 68svh, 48rem);
         color: var(--contact-background);
+        font-size: var(--pixel-size);
         pointer-events: none;
         overflow: hidden;
         background: linear-gradient(var(--paper) 42%, var(--contact-background) 58%);

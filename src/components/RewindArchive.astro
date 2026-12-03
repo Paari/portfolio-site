@@ -1,0 +1,38 @@
+---
+import WorkCard from './WorkCard.astro';
+import { content } from '../site-content';
+const { story, projects, past } = content.portfolio;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<section id="past" class="rewind-archive" data-rewind tabindex="-1" aria-labelledby="rewind-heading"
+    style={`--rewind-count:${projects.length}`}>
+    <div class="rewind-stage container">
+        <aside class="rewind-rail">
+            <span class="eyebrow">{past.eyebrow}</span>
+            <h2 id="rewind-heading">{story.past}</h2>
+            <p>{story.pastNote}</p>
+            <a class="text-link" href="#future">{story.futureShortcut}<span aria-hidden="true"> ↗</span></a>
+            <a class="rewind-history" href={`${base}past/#journey`}>{story.history}<span aria-hidden="true"> ↗</span></a>
+            <div class="rewind-controls" hidden>
+                <p class="eyebrow" aria-live="polite" aria-atomic="true">{story.position} <span data-rewind-current>1</span> / {projects.length}</p>
+                <div class="rewind-progress" aria-hidden="true"><span></span></div>
+                <button type="button" data-rewind-previous>{story.previous}</button>
+                <button type="button" data-rewind-next>{story.next}</button>
+            </div>
+        </aside>
+        <div class="rewind-window">
+            <canvas class="rewind-stars" aria-hidden="true"></canvas>
+            <div class="rewind-track" role="list">
+                {projects.map(project => <div class="rewind-panel" role="listitem" data-rewind-panel>
+                    <p class="rewind-collection eyebrow">{project.collection === 'microsoft' ? past.microsoft.title : past.clients.title}</p>
+                    <WorkCard project={project}/>
+                </div>)}
+            </div>
+        </div>
+    </div>
+</section>
+<script>
+    import { mountRewind } from '../scripts/story';
+    const root = document.querySelector<HTMLElement>('[data-rewind]');
+    if (root) mountRewind(root);
+</script>

@@ -6,9 +6,10 @@ import geistPixel from '../fonts/GeistPixel-Square.woff2?url';
 interface Props {
     title: string;
     description: string;
+    intro?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, intro = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
@@ -74,6 +75,18 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
             });
         })();
     </script>
+    {intro && <script is:inline>
+        (() => {
+            const navigation = performance.getEntriesByType('navigation')[0];
+            if ((location.hash && navigation?.type !== 'reload') ||
+                matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            document.documentElement.dataset.pixelIntro = 'pending';
+            setTimeout(() => {
+                if (document.documentElement.dataset.pixelIntro !== 'pending') return;
+                delete document.documentElement.dataset.pixelIntro;
+            }, 4000);
+        })();
+    </script>}
     <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href={`${base}favicon.ico`}/>
     <link rel="icon" type="image/png" sizes="16x16" href={`${base}favicon-16x16.png`}/>
     <link rel="icon" type="image/png" sizes="32x32" href={`${base}favicon-32x32.png`}/>
