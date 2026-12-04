@@ -23,9 +23,7 @@ const { name, staggered = false } = Astro.props;
         textBitmap,
         pixelScatter,
         type Palette,
-        clamp,
     } from '../scripts/pixel';
-    import { REWIND_MEDIA } from '../scripts/story';
 
     const root = document.querySelector<HTMLElement>('[data-pixel-hero]');
     const canvas = root?.querySelector<HTMLCanvasElement>('canvas');
@@ -44,10 +42,6 @@ const { name, staggered = false } = Astro.props;
         const PAD_ROWS = 1;
         const PIXEL_FILL = .88;
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
-        const layout = matchMedia(REWIND_MEDIA);
-        const anchor = document.querySelector<HTMLElement>('[data-pixel-name-anchor]');
-        const hero = root.closest<HTMLElement>('.present-hero');
-        let dockFrame = 0;
 
         let palette: Palette = readPalette();
         let ctx: CanvasRenderingContext2D;
@@ -96,7 +90,6 @@ const { name, staggered = false } = Astro.props;
             const holder = root.querySelector<HTMLElement>('.hero-canvas-wrap');
             if (holder) holder.style.height = `${height}px`;
             draw();
-            updateDock();
             root.dispatchEvent(new Event('pixelheromeasure'));
         };
 
@@ -186,43 +179,6 @@ const { name, staggered = false } = Astro.props;
             if (visible && !document.hidden && !motion.matches && !raf) raf = requestAnimationFrame(tick);
         };
 
-        const updateDock = () => {
-            dockFrame = 0;
-            if (!anchor || !hero || wrap.hidden) return;
-            const progress = motion.matches || !layout.matches ? 0 : clamp(scrollY / (hero.offsetHeight * .75));
-            anchor.style.opacity = progress ? String(1 - progress) : '';
-            if (!progress) {
-                delete root.dataset.docking;
-                for (const property of ['position', 'left', 'top', 'transform', 'transform-origin', 'z-index', 'pointer-events']) {
-                    canvas.style.removeProperty(property);
-                }
-                return;
-            }
-            root.dataset.docking = '';
-            if (pointer.on || pointer.target) {
-                pointer.on = 0;
-                pointer.target = 0;
-                draw();
-            }
-            const start = wrap.getBoundingClientRect();
-            const target = anchor.getBoundingClientRect();
-            const scale = Math.min(target.width / width, target.height / height);
-            const x = lerp(start.left, target.left + (target.width - width * scale) / 2, progress);
-            const y = lerp(start.top, target.top + (target.height - height * scale) / 2, progress);
-            canvas.style.position = 'fixed';
-            canvas.style.left = '0';
-            canvas.style.top = '0';
-            canvas.style.transformOrigin = '0 0';
-            canvas.style.transform = `translate(${x}px, ${y}px) scale(${lerp(1, scale, progress)})`;
-            canvas.style.zIndex = '41';
-            canvas.style.pointerEvents = 'none';
-        };
-        window.addEventListener('scroll', () => {
-            if (document.hidden) updateDock();
-            else if (!dockFrame) dockFrame = requestAnimationFrame(updateDock);
-        }, { passive: true });
-        layout.addEventListener('change', updateDock);
-
         const onMove = (e: PointerEvent) => {
             if (motion.matches || e.pointerType === 'touch') return;
             const rect = canvas.getBoundingClientRect();
@@ -252,7 +208,20 @@ const { name, staggered = false } = Astro.props;
         measure();
         root.dataset.enhanced = '';
         wrap.hidden = false;
-        updateDock();
+        // The opening draws the name exactly where this canvas does: filled squares in viewport pixels, in
+        // bitmap order, so the first square is the first pixel of the name.
+        Object.assign(root, {
+            pixelGeometry: () => {
+                const rect = canvas.getBoundingClientRect();
+                return {
+                    size: cell * PIXEL_FILL,
+                    cells: bitmap.cells.map(c => ({
+                        x: rect.left + originX + c.x * cell + cell / 2,
+                        y: rect.top + originY + c.y * cell + cell / 2,
+                    })),
+                };
+            },
+        });
         new ResizeObserver(() => measure()).observe(root);
         new IntersectionObserver(([entry]) => {
             visible = Boolean(entry?.isIntersecting);
@@ -270,10 +239,10 @@ const { name, staggered = false } = Astro.props;
             pointer.target = 0;
             draw();
         };
-        motion.addEventListener('change', () => { settle(); updateDock(); });
+        motion.addEventListener('change', settle);
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) settle();
-            else { updateDock(); wake(); }
+            else wake();
         });
 
         document.addEventListener('themechange', () => {
@@ -300,7 +269,7 @@ const { name, staggered = false } = Astro.props;
     }
 
     .hero-canvas-wrap[hidden] { display: none; }
-    .pixel-hero[data-docking] .hero-canvas-wrap { overflow: visible; }
+    .pixel-hero[data-flipping] .pixel-hero-canvas { visibility: hidden; }
 
     .pixel-hero[data-enhanced] .pixel-hero-fallback {
         position: absolute;

@@ -31,16 +31,50 @@ requested a personal portfolio organized around Present / Past / Future,
 with work detail pages and a hiring/collaboration path. The sections below
 this update document the tagged v1 implementation, not v2's page structure.
 
-- `src/pages/index.astro`: continuous Present -> rewind archive -> pivot ->
-  Future -> cursor craft sign-off. The former two-portal screen is superseded.
+- `src/pages/index.astro`: continuous Present -> About -> cursor bridge ->
+  rewind archive -> pivot -> Future.
+- Pixel flips (`src/scripts/flip.ts`, `src/scripts/flip-scenes.ts`): a scene is
+  a tall section with a sticky stage; scrolling through it moves every filled
+  square of one pixel phrase to a square of the next, each turning over (RGB
+  back) on its own random delay with a gentle left-to-right sweep. The hero
+  scene (`[data-hero-flip]`) uses the name's own geometry from
+  `pixelGeometry()` and flips into `portfolio.about.flip` while the rest of the
+  hero fades. Phrases use the wordmark glyphs in `pixel.ts` (`PIXEL_CHARACTERS`);
+  the schema checks they spell their sentence. Reduced motion, no JavaScript,
+  or a stage that does not fit keep plain text in normal flow.
+- `src/components/AboutMe.astro`: `portfolio.about` cards with pixel-art SVG
+  drawings defined as character grids, hover micro-animations (steam, key
+  wave, click, blink and tail wag, books lift, checklist ticks), and
+  scroll-arrival where supported. The heading is visually hidden after the hero
+  flip, which already shows it.
 - `src/components/RewindArchive.astro`, `src/scripts/story.ts`: bounded desktop
-  visual rewind with native scroll and Previous/Next controls. The wheel is
+  visual rewind with native scroll and Previous/Next controls. The scroll is a
+  sequence of one-stage steps (`rewindSteps`/`rewindState`): each group starts
+  with an intro step where `.rewind-intro` shows its title large in the middle,
+  then moves and scales it onto the rail's group title before the group's
+  first card fades in; each project then holds a step. Projects stack
+  downwards and the track rises as you scroll (`trackOffset`); a group's cards
+  drift up as they leave and the next group rises in. The wheel is
   never intercepted. Small/short/reduced-motion screens get normal document flow.
 - `src/components/FutureChapter.astro`: shared concepts on home and the
   dedicated Future route, with RGB accents and pointer-local pixel scattering.
-- `src/pages/past.astro`: "At Microsoft" and "Before Microsoft" chapters
+- `src/pages/past.astro`: "At Microsoft." and "Before that." chapters
   (explicit project `collection`) and a visible career timeline.
-- `src/pages/future.astro`: independent concepts with visible rationale.
+- `src/pages/future.astro`: independent concepts with visible rationale; each
+  card links to its concept page.
+- `src/pages/future/[slug].astro` + `src/styles/concept.css`: one page per
+  concept (`portfolio.future.experiments[].concept`) with the case-study type
+  scale: an interactive sketch (`illustration`), the problem, the ambition,
+  an optional "In practice" chapter (`practice.cases` drawn with
+  `Vignette.astro`, or NoDesign's `practice.examples` in
+  `NoDesignExamples.astro`), how it could work (opened by an optional
+  `secondary` sketch), and open questions. `ConceptSketch.astro` renders any
+  sketch type from `src/components/concepts/`: `desk` (pick up, carry, put
+  back; `desk-sketch.ts`), `multitasking` and `nodesign` (phases on native
+  radios read by CSS `:has()`, with a meter from `concept-sketch.ts`; NoDesign
+  booking in `nodesign-sketch.ts`), and `fabric` (devices composing a task;
+  `fabric-sketch.ts`). Controls that need scripts start disabled. Sketch copy,
+  including labels inside the stage, lives in CONTENT.md.
 - `src/pages/work/[slug].astro` + `src/styles/case-study.css` +
   `src/scripts/case-study.ts`: nine project pages. A `stage: "case-study"`
   page has a pixel-type project name, facts, and a "What changed" figure strip,
@@ -83,7 +117,7 @@ this update document the tagged v1 implementation, not v2's page structure.
 - Rewind grouping: each group starts with a `.rewind-group-start` heading
   (large in normal flow, visually hidden when pinned). When pinned, the rail's
   decorative `.rewind-group` shows the current group, its count, and one
-  half-cell dot per project; crossing groups decodes and slides the title.
+  half-cell dot per project; each group's title arrives through its intro step.
 - `src/layouts/Portfolio.astro`, `src/styles/portfolio.css`: shared shell,
   navigation, contact, responsive editorial layout and native page transitions.
 - `src/components/TimeIllustration.astro`, `WorkCard.astro`: original
@@ -97,12 +131,12 @@ this update document the tagged v1 implementation, not v2's page structure.
   v1 YAML fields/components remain for reference and do not drive v2's layout.
 - Shared `Layout.astro` still owns fonts, icons, and the before-paint theme.
 
-### Pixel opening and time travel
+### Pixel opening
 
 The user explicitly restored the v1 pointer-reactive `PixelHero.astro` name.
 It replaces the hourglass on home, keeps one real text `h1`, and fits even
-320px layouts. Reduced motion disables pointer movement. The complete name
-is painted before any opening patch is revealed; there is no second assembly phase.
+320px layouts. Reduced motion disables pointer movement. The opening assembles
+the name pixel by pixel on the page colour before the rest of the page appears.
 The user-authorized photo is a local monochrome derivative at
 `src/assets/paritosh-pixels.png`: a 96x128 grid enlarged with nearest-neighbour
 sampling, sixteen greys, no dithering. Only the derivative is tracked, not
@@ -111,55 +145,61 @@ staggered name lines, a portrait tucked into the upper-right negative space,
 and two small captions below. On mobile the portrait moves above the name
 and the surname uses a tighter right alignment. No-JavaScript layout keeps
 the portrait in flow. `textBitmap` accepts optional line indents; the existing
-unindented callers retain their geometry. Name docking uses the same canvas,
-not a second copy, and neither captions nor photo animate separately.
+unindented callers retain their geometry. The hero flip paints its own canvas
+over the hidden name canvas while it runs.
 
-`PixelJourney.astro` owns the bounded opening and Present-to-Past travel;
-`src/scripts/journey.ts` paints their deterministic frames.
+`PixelJourney.astro` owns the bounded opening;
+`src/scripts/journey.ts` paints its deterministic frames.
 `portfolio.motion` owns labels. The opening runs on every homepage load:
-4 seconds initially and 2.4 seconds on repeats. `portfolio-intro-seen`
-selects the pace, never suppresses the opening. The seed blinks for 1.8/1
-seconds, then stationary patches reveal in a random-dominant pattern with
-a top bias and a smaller bias from both sides. A new seed is chosen once
-per run; the reveal has no straight moving edge. There is no outward wave,
-fill-then-peel phase, global fade, zoom, or separate text reveal.
-The reveal starts slowly and accelerates continuously toward the previous
-finishing pace. Both the seed and mask tiles use the name's filled square:
-`PixelHero.astro` publishes `--hero-pixel-size` and `pixelheromeasure`.
+5.1 seconds initially and 2.7 seconds on repeats. `portfolio-intro-seen`
+selects the pace, never suppresses the opening. It starts on the page colour
+of the active theme with a single pixel at the first pixel of the "P"
+(`blink`: 1.5/0.7 seconds, blinking briefly, labelled just above it). The
+rest of the name then lights pixel by pixel in a seeded random order,
+sparse and slow, then accelerating (`name`: 2.1/1.1 seconds). Finally the
+page draws itself: stationary patches reveal in a random-dominant pattern with
+a top bias and a smaller bias from both sides (`reveal`: 1.5/0.9 seconds),
+while the finished name stays on top, exactly over the hero's own canvas.
+A new seed is chosen once per run; the reveal has no straight moving edge.
+There is no outward wave, fill-then-peel phase, global fade, zoom, or separate
+text reveal. Name pixels and mask tiles use the name's filled square:
+`PixelHero.astro` exposes `pixelGeometry()` (filled squares in viewport
+pixels, in bitmap order, so the first is the first pixel of the name),
+`--hero-pixel-size`, and `pixelheromeasure`.
 Mask pitch equals that size, with device-pixel snapping to avoid seams;
 it does not divide by the cursor fill factor. While the name is unmeasured,
-keep an opaque cover rather than displaying a wrongly sized seed.
-Resize measurements update the opening, but docking does not shrink its grid.
-Cursor, travel, and footer geometry retain their shared `--pixel-size`.
+keep a blank page-colour cover rather than displaying a wrongly placed pixel.
+If the page is scrolled when the opening begins (a restored reload), it plays
+at the top and the scroll position returns afterwards.
+Resize measurements update the opening.
+Cursor and footer geometry retain their shared `--pixel-size`.
 Historical button perimeter accents derive from that token if reused; they
 are not mounted by the active v2 shell.
 Fonts, `pixelheroready`, and portrait decoding settle before any
-patch opens, with a bounded readiness deadline. Native transition snapshots
+patch opens (the finished name holds until then), with a bounded readiness
+deadline. Native transition snapshots
 are suppressed while the opening flag is present; internal transitions are
 unchanged once it clears.
 
 There is no visible opening skip button. Escape dismisses it, with
-screen-reader guidance and focus on the dialog itself; travel retains its
-visible direct-to-work button. It is replayable from Chapters; hidden initial tabs defer it.
+screen-reader guidance and focus on the dialog itself. It is replayable from Chapters; hidden initial tabs defer it.
 Reduced motion and direct anchor navigation bypass it, but a reload at an
 anchor still plays it. A head watchdog reveals the site if initialization
 fails; no-JavaScript visitors see the semantic page.
 
-Only ordinary, same-tab links from Present to Past get the 1.25-second pixel
-starfield. Other links, modifier keys, and reduced motion navigate normally.
-Skip/Escape can go straight to work. A timer—not animation-frame delivery—
-controls completion, and delayed navigation releases the overlay after a
-grace period. Background content is inert only while the dialog is active.
+The user removed the Present-to-Past starfield travel: links to the Past are
+ordinary links. Background content is inert only while the opening is active.
 Keep cleanup on pagehide for back/forward-cache restoration.
 
 The user explicitly requested a persistent header in the revised architecture.
-On suitable viewports `PixelHero.astro` docks the full, already-painted canvas
-into the header anchor during scroll. Header controls stay above content;
-the moving canvas does not capture clicks. Reduced motion keeps a static name.
+The header shows the brand name as text; the hero name no longer docks into it.
 
 The user subsequently requested the v1 cursor and footer animation back:
-`Passes.astro` now renders a concise Design / Code / Words / People passage
-on home, after Future, using `portfolio.craft`.
+`Passes.astro` is the bridge between About and the archive: `portfolio.journey.from`
+("That's me.") and the `portfolio.craft` heading, the Design / Code / Words /
+People passage with the cursor assembling beside it, then `journey.title` with
+a nudging pixel arrow. Both journey lines are editorial type with read-along
+words; the user found pixel lettering too heavy for sentences.
 Its RGB assembly and measurement helper are retained. The shared portfolio
 shell renders `PixelTransition.astro` directly before the footer on every
 route. It uses the cursor frame when present; standalone routes resolve the
@@ -173,9 +213,8 @@ Do not hide rationale/history or insert full-screen gaps to reduce copy.
 Chapter navigation remains collapsed, with a visible Future shortcut.
 No scroll lock or mandatory snapping is added.
 The first Past card is visible as soon as the archive enters the viewport.
-There is no starfield-only scroll hold: wheel-entry stars blend over the work
-during the hero's upward departure and have finished before archive pinning.
-Previous/Next positions and the scene height contain only the work panels.
+Previous/Next jump to a project's own step, past any group intro; the scene
+height is one stage per step.
 Future is not a second archive of employer work. Past explicitly identifies
 Microsoft contributions while retaining exploration/shipping caveats.
 
@@ -205,8 +244,8 @@ Microsoft contributions while retaining exploration/shipping caveats.
 The pre-Microsoft case studies come from the `Final` page of the Figma
 portfolio, read through the Figma MCP server; see
 [projects/README.md](projects/README.md) for sources, grouping, and status.
-Future entries are placeholders until the user adds details; every Microsoft
-project is now a case study.
+Every Microsoft project is now a case study, and every Future concept has its
+own page and interactive sketch.
 Tool availability and authentication can change, so check the current Figma
 connection when a task requires it. The supplied local PDF and profile informed
 the Microsoft summaries. The user authorized naming the pre-Microsoft projects.
@@ -228,18 +267,22 @@ builds render an evidence notice instead of video. The Vite plugin in
 with byte ranges for seeking. It returns explicit 404s if copies are absent.
 
 Work cards show a project's Figma-derived `cover` when it has one, greyscale
-until hover or focus; otherwise they use the explanatory diagrams. Private
+until hover or focus. Microsoft work without a publishable cover uses `art`
+(`ProjectArt.astro`): a project-specific vector scene (canvas, home, usage, or
+terminal) whose screens show the local screenshots named in `art.local` on the
+development server only, and a vector rendering of the same screens in
+production. Anything else uses the explanatory diagrams. Private
 recordings/posters stay on the development-only review pages; do not promote
 incidental employer screens into public thumbnails.
 
 To reproduce locally on another machine, obtain cleared review copies and
 place matching `.mp4` and `.jpg` files in `.local/review/`; do not commit them.
-The page content describes the recording's purpose; review copies are silent,
-with native controls, no autoplay, and no eager video download.
+The page content describes the recording's purpose; review copies keep their
+sound, with native controls, no autoplay, and no eager video download.
 
-Next editorial iteration: answer `docs/projects/QUESTIONS.md`, then fill in
-the Microsoft and Future placeholders and adjust case-study copy.
-Future notebook propositions are draft copy, not newly attributed past work.
+Next editorial iteration: answer the remaining `docs/projects/QUESTIONS.md`
+items and adjust case-study copy. Future concepts are independent ideas, not
+newly attributed past work, and must not link to `/work/` pages.
 Do not treat this iteration as a public launch or commit/push it unasked.
 
 Validation remains `npm run build && npm run test:content`, then browser

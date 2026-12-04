@@ -1,0 +1,81 @@
+/* Future concept pages: the case-study type scale in the concept's RGB channel, and a shared frame for sketches. */
+
+.concept-study { --concept-rgb: var(--b); --concept-color: var(--b-text); }
+.concept-study[data-channel="r"] { --concept-rgb: var(--r); --concept-color: var(--r-text); }
+.concept-study[data-channel="g"] { --concept-rgb: var(--g); --concept-color: var(--g-text); }
+.concept-study .case-index { color: var(--concept-color); }
+.concept-study .case-progress span::after { background: rgb(var(--concept-rgb)); }
+
+.concept-study .concept-problem { max-width: 32ch; margin: 0; font-size: clamp(1.6rem, 3.2vw, 3.1rem); line-height: 1.12; letter-spacing: -.045em; color: var(--ink); }
+.concept-study .concept-ambition { margin: 0; }
+.concept-study .concept-ambition p { max-width: 22ch; }
+.concept-study .concept-ambition::before { content: ''; display: block; width: var(--cell); height: var(--cell); margin-bottom: 22px; background: rgb(var(--concept-rgb)); }
+.concept-questions { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: question; }
+.concept-questions li {
+    counter-increment: question; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: baseline; padding-block: 22px;
+    border-top: 1px solid var(--line); font-size: var(--type-title); line-height: 1.2; letter-spacing: -.04em; color: var(--ink);
+}
+.concept-questions li::before { content: counter(question, decimal-leading-zero); font-family: var(--font-pixel); font-size: 1.1rem; letter-spacing: 0; color: var(--concept-color); }
+
+/* In practice: everyday cases, each with a small row of devices. */
+.concept-study .concept-practice-intro { margin: 0 0 clamp(40px, 5vw, 64px); }
+.concept-cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 4vw, 56px) var(--gutter); margin: 0; padding: 0; list-style: none; counter-reset: case; }
+.concept-cases li { counter-increment: case; display: grid; align-content: start; gap: 14px; }
+.concept-study .concept-cases h3 { margin-top: 8px; font-size: clamp(1.2rem, 1.7vw, 1.5rem); line-height: 1.15; letter-spacing: -.035em; color: var(--ink); }
+.concept-study .concept-cases h3::before { content: counter(case, decimal-leading-zero) ' '; font-family: var(--font-pixel); font-size: .8em; color: var(--concept-color); }
+.concept-study .concept-cases p { margin: 0; font-size: .95rem; line-height: 1.65; }
+.concept-secondary { margin: 0 0 clamp(56px, 7vw, 96px); }
+.concept-secondary .sketch { margin-top: 0; }
+.concept-study .concept-principle {
+    margin-top: clamp(40px, 5vw, 64px); padding: 18px 22px; border-left: calc(var(--cell) * .5) solid rgb(var(--concept-rgb));
+    background: rgb(var(--concept-rgb) / .07); font-family: var(--font-mono); font-size: .78rem; line-height: 1.6; color: var(--ink);
+}
+
+/* Sketch frame, shared by every concept illustration. */
+.sketch { --cell: var(--pixel-size, 8px); margin: clamp(48px, 6vw, 80px) 0 0; }
+.sketch-stage {
+    position: relative; overflow: hidden; aspect-ratio: 16 / 9; container-type: inline-size; color: var(--ink);
+    border: 1px solid var(--ink); background-color: var(--paper);
+    background-image: radial-gradient(circle at center, rgb(var(--ink-rgb) / .14) 1px, transparent 1.5px);
+    background-size: calc(var(--cell) * 3) calc(var(--cell) * 3);
+}
+.sketch-controls { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.sketch-controls--top { margin: 0 0 12px; }
+.sketch-phases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 1 26rem; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.sketch-phases legend, .sketch-options legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sketch-choice { position: relative; display: grid; gap: 4px; padding: 12px; border: 1px solid var(--line); background: var(--paper); cursor: pointer; transition: border-color .2s var(--ease), box-shadow .2s var(--ease); }
+.sketch-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sketch-choice:hover { border-color: var(--ink); }
+.sketch-choice:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sketch-choice:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 calc(var(--cell) * -.5) 0 rgb(var(--concept-rgb)); }
+.sketch-choice:has(input:disabled) { cursor: default; opacity: .5; }
+.sketch-choice span { font-family: var(--font-pixel); font-size: .85rem; color: var(--ink-faint); }
+.sketch-choice strong { font-size: .95rem; font-weight: 500; line-height: 1.2; letter-spacing: -.02em; color: var(--ink); }
+.sketch-meter { display: grid; align-content: center; gap: 2px; min-width: 9rem; margin: 0; padding: 10px 14px; border: 1px solid var(--line); }
+.sketch-meter span { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+.sketch-meter strong { font-family: var(--font-pixel); font-size: 2rem; font-weight: 500; line-height: 1; color: var(--ink); }
+.sketch-meter[hidden] { display: none; }
+.sketch-status { min-height: 3.2em; margin-top: 16px; }
+.sketch-status p { display: none; max-width: 62ch; margin: 0; font-size: 1rem; line-height: 1.5; color: var(--ink-soft); }
+.sketch-status p strong { font-weight: 500; color: var(--ink); }
+.sketch:has([data-p="0"]:checked) .sketch-status [data-copy="0"],
+.sketch:has([data-p="1"]:checked) .sketch-status [data-copy="1"],
+.sketch:has([data-p="2"]:checked) .sketch-status [data-copy="2"] { display: block; }
+.sketch figcaption { margin-top: 10px; font-family: var(--font-mono); font-size: .6rem; color: var(--ink-faint); }
+.sketch figcaption span { color: var(--ink-soft); }
+/* A small square label for things inside a stage. */
+.sketch-tag { position: absolute; display: flex; align-items: center; gap: .5em; font-family: var(--font-mono); font-size: max(9px, 1.05cqi); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; color: var(--ink-soft); }
+.sketch-tag::before { content: ''; width: .6em; height: .6em; background: currentColor; }
+
+@media (max-width: 760px) {
+    .concept-cases { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+    .sketch-stage { aspect-ratio: 4 / 5; }
+    .sketch-choice { padding: 10px; }
+    .sketch-choice strong { font-size: .82rem; }
+    .concept-questions li { grid-template-columns: 3rem minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sketch *, .sketch *::before, .sketch *::after { transition-duration: 0s !important; animation: none !important; }
+}

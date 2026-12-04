@@ -3,6 +3,7 @@ import Portfolio from '../layouts/Portfolio.astro';
 import PixelHero from '../components/PixelHero.astro';
 import Passes from '../components/Passes.astro';
 import RewindArchive from '../components/RewindArchive.astro';
+import AboutMe from '../components/AboutMe.astro';
 import FutureChapter from '../components/FutureChapter.astro';
 import Words from '../components/Words.astro';
 import portrait from '../assets/paritosh-pixels.png';
@@ -11,7 +12,8 @@ const { portfolio: p, brand } = content;
 const { home } = p;
 ---
 <Portfolio era="present">
-    <section id="present" class="present-hero container">
+    <section id="present" class="present-scene" data-hero-flip data-flip={JSON.stringify(p.about.flip)}>
+    <div class="present-hero container">
         <div class="hero-coordinate eyebrow"><span class="live-pixel" aria-hidden="true"></span>{home.eyebrow}</div>
         <div class="hero-identity">
             <div class="hero-name-row">
@@ -27,7 +29,11 @@ const { home } = p;
             </div>
             <a class="text-link chapter-invitation" href="#past">{p.story.pastPrompt}<span aria-hidden="true"> ↑</span></a>
         </div>
+        <canvas class="hero-flip-canvas" aria-hidden="true"></canvas>
+    </div>
     </section>
+    <AboutMe/>
+    <Passes content={p.craft} journey={p.journey}/>
     <RewindArchive/>
     <section class="story-pivot container" data-kinetic-type data-pixel-host>
         <span class="eyebrow" data-scramble>{p.story.pivotLabel}</span>
@@ -36,5 +42,9 @@ const { home } = p;
         <a class="text-link" href="#future">{p.story.futurePrompt}<span aria-hidden="true"> ↓</span></a>
     </section>
     <FutureChapter embedded/>
-    <Passes content={p.craft}/>
 </Portfolio>
+<script>
+    import { mountHeroFlip } from '../scripts/flip-scenes';
+    const scene = document.querySelector<HTMLElement>('[data-hero-flip]');
+    if (scene) mountHeroFlip(scene);
+</script>

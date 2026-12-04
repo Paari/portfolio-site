@@ -5,6 +5,7 @@ import { content } from '../site-content';
 interface Props { embedded?: boolean; }
 const { embedded = false } = Astro.props;
 const { future } = content.portfolio;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const Heading = embedded ? 'h2' : 'h1';
 const ConceptHeading = embedded ? 'h3' : 'h2';
 ---
@@ -23,6 +24,7 @@ const ConceptHeading = embedded ? 'h3' : 'h2';
                 <span class="eyebrow" data-scramble>{experiment.number} / {future.status}{experiment.draft && <> / {content.portfolio.labels.draft}</>}</span>
                 <ConceptHeading data-pixel-trace>{experiment.title}</ConceptHeading><p class="question" data-read-along><Words text={experiment.question}/></p>
                 <p>{experiment.body}</p><p class="principle">{experiment.principle}</p>
+                <a class="experiment-link" href={`${base}future/${experiment.slug}/`}>{content.portfolio.labels.explore}<span aria-hidden="true"> ↗</span></a>
             </div>
         </section>)}
     </div>

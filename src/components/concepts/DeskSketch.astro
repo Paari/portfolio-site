@@ -1,0 +1,148 @@
+---
+// The desk: work as objects you pick up, carry to another surface, keep working on, and put back where they
+// were. The empty spot on the desk remembers. Places are native radios that CSS reads, so the surfaces change
+// without scripts; picking up and putting back need them.
+import type { content } from '../../site-content';
+type Sketch = Extract<typeof content.portfolio.future.experiments[number]['concept']['illustration'], { type: 'desk' }>;
+interface Props { sketch: Sketch; note: string }
+const { sketch, note } = Astro.props;
+const kinds = ['phone', 'screen', 'headset'] as const;
+const messages = JSON.stringify({
+    objects: sketch.objects.map(object => object.toLowerCase()),
+    devices: sketch.places.map(place => place.device),
+    picked: sketch.picked, moved: sketch.moved, worked: sketch.worked, returned: sketch.returned,
+});
+---
+<figure class="sketch sketch--desk" data-sketch data-desk data-messages={messages}>
+    <div class="sketch-stage dk-stage" role="group" aria-label={sketch.label}>
+        <span class="sketch-tag dk-desk-tag" aria-hidden="true">{sketch.desk}</span>
+        <div class="dk-laptop">
+            <div class="dk-canvas">
+                {sketch.objects.map((object, index) => <div class="dk-slot" data-slot={index}>
+                    <span class="dk-spot" aria-hidden="true">{sketch.spot}</span>
+                    <button type="button" class="dk-object" data-object={index} aria-label={`${sketch.pick}: ${object}`} disabled>
+                        <span class="dk-card" aria-hidden="true">
+                            <strong>{object}</strong>
+                            <i></i><i></i><i></i>
+                            <span class="dk-changes"></span>
+                            <em class="dk-badge"></em>
+                        </span>
+                    </button>
+                </div>)}
+            </div>
+            <span class="dk-base" aria-hidden="true"></span>
+        </div>
+        <span class="sketch-tag dk-away-tag" aria-hidden="true">{sketch.away}</span>
+        <div class="dk-surface" aria-hidden="true">
+            {sketch.places.map((place, index) => <span class="dk-surface-name" data-place={index}>{place.name} / {place.device}</span>)}
+            <div class="dk-hand" data-hand></div>
+            <span class="dk-empty">{sketch.hand}</span>
+        </div>
+    </div>
+    <div class="sketch-controls dk-controls">
+        <fieldset class="sketch-phases dk-places">
+            <legend>{sketch.where}</legend>
+            {sketch.places.map((place, index) => <label class="sketch-choice">
+                <input type="radio" name="desk-place" value={index} data-place-input={kinds[index]} checked={index === 0}/>
+                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><strong>{place.name}</strong>
+            </label>)}
+        </fieldset>
+        <div class="dk-actions">
+            <button type="button" data-work disabled>{sketch.work}</button>
+            <button type="button" data-back disabled>{sketch.back}</button>
+        </div>
+    </div>
+    <div class="sketch-status" aria-live="polite"><p class="dk-status" data-status>{sketch.ready}</p></div>
+    <figcaption><span>{note}</span> {sketch.caption}</figcaption>
+</figure>
+<script>
+    import { mountDeskSketch } from '../../scripts/desk-sketch';
+    mountDeskSketch();
+</script>
+<style>
+    .dk-stage { font-size: max(8px, 1.15cqi); }
+    .dk-desk-tag { top: 4%; left: 3%; color: var(--ink); }
+    .dk-away-tag { top: 4%; left: 64%; color: var(--ink); }
+    .dk-laptop { position: absolute; left: 3%; top: 11%; width: 57%; height: 80%; display: flex; flex-direction: column; }
+    .dk-canvas {
+        position: relative; flex: 1; margin: 0 3%; border: 2px solid var(--ink); background-color: var(--paper);
+        background-image: radial-gradient(circle at center, rgb(var(--ink-rgb) / .14) 1px, transparent 1.5px); background-size: 1.6em 1.6em;
+    }
+    .dk-base { height: 1em; border: 1px solid var(--ink); border-top: 0; background: rgb(var(--ink-rgb) / .08); }
+    .dk-slot { position: absolute; }
+    .dk-slot[data-slot="0"] { left: 5%; top: 9%; width: 42%; height: 40%; }
+    .dk-slot[data-slot="1"] { left: 54%; top: 6%; width: 40%; height: 36%; }
+    .dk-slot[data-slot="2"] { left: 28%; top: 55%; width: 42%; height: 38%; }
+    /* The empty spot keeps the shape of what was there. */
+    .dk-spot {
+        position: absolute; inset: 0; display: grid; place-items: center; border: 1px dashed rgb(var(--ink-rgb) / .45);
+        font-family: var(--font-mono); font-size: .9em; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint); opacity: 0; transition: opacity .3s var(--ease);
+    }
+    .dk-slot:not(:has(.dk-object)) .dk-spot { opacity: 1; }
+    .dk-object { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: grab; }
+    .dk-object:disabled { cursor: default; }
+    .dk-object:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .dk-card {
+        position: relative; display: flex; flex-direction: column; gap: .6em; width: 100%; height: 100%; overflow: hidden; padding: .8em .9em;
+        border: 1px solid var(--ink); background: var(--paper); box-shadow: .5em .5em 0 rgb(var(--ink-rgb) / .08); transition: box-shadow .25s var(--ease), translate .25s var(--ease);
+    }
+    .dk-object:not(:disabled):hover .dk-card { translate: -.2em -.3em; box-shadow: .8em .9em 0 rgb(var(--concept-rgb) / .25); }
+    .dk-card strong { font-size: 1.15em; font-weight: 500; letter-spacing: -.02em; color: var(--ink); }
+    .dk-card > i { display: block; flex: none; height: .55em; background: rgb(var(--ink-rgb) / .14); }
+    .dk-card > i:nth-of-type(2) { width: 78%; }
+    .dk-card > i:nth-of-type(3) { width: 56%; }
+    .dk-changes { display: grid; gap: .6em; }
+    .dk-changes i { display: block; height: .55em; width: 64%; background: rgb(var(--concept-rgb)); }
+    .dk-badge { position: absolute; top: .6em; right: .6em; padding: .1em .5em; background: rgb(var(--concept-rgb)); color: #fff; font-family: var(--font-pixel); font-size: .95em; font-style: normal; }
+    .dk-badge:empty { display: none; }
+
+    /* The surface you carry the work to: a phone, a meeting-room screen, or a headset's view. */
+    .dk-surface {
+        position: absolute; left: 72%; top: 13%; width: 15%; height: 76%; border: 2px solid var(--ink); background: var(--paper);
+        transition: left .6s var(--ease), top .6s var(--ease), width .6s var(--ease), height .6s var(--ease), border-color .3s var(--ease);
+    }
+    .sketch--desk:has([data-place-input="screen"]:checked) .dk-surface { left: 63%; top: 22%; width: 34%; height: 52%; }
+    .sketch--desk:has([data-place-input="headset"]:checked) .dk-surface {
+        left: 63%; top: 13%; width: 34%; height: 76%; border-color: transparent;
+        --c: calc(var(--cell) * 1.5);
+        background:
+            linear-gradient(var(--ink), var(--ink)) top left / var(--c) 2px no-repeat, linear-gradient(var(--ink), var(--ink)) top left / 2px var(--c) no-repeat,
+            linear-gradient(var(--ink), var(--ink)) top right / var(--c) 2px no-repeat, linear-gradient(var(--ink), var(--ink)) top right / 2px var(--c) no-repeat,
+            linear-gradient(var(--ink), var(--ink)) bottom left / var(--c) 2px no-repeat, linear-gradient(var(--ink), var(--ink)) bottom left / 2px var(--c) no-repeat,
+            linear-gradient(var(--ink), var(--ink)) bottom right / var(--c) 2px no-repeat, linear-gradient(var(--ink), var(--ink)) bottom right / 2px var(--c) no-repeat,
+            rgb(var(--concept-rgb) / .06);
+    }
+    .dk-surface-name {
+        position: absolute; left: 0; bottom: calc(100% + .5em); display: none; white-space: nowrap;
+        font-family: var(--font-mono); font-size: .9em; letter-spacing: .05em; text-transform: uppercase; color: var(--concept-color);
+    }
+    .sketch--desk:has([data-place-input="phone"]:checked) [data-place="0"],
+    .sketch--desk:has([data-place-input="screen"]:checked) [data-place="1"],
+    .sketch--desk:has([data-place-input="headset"]:checked) [data-place="2"] { display: block; }
+    .dk-hand { position: absolute; inset: 8%; }
+    .dk-hand .dk-object { cursor: default; }
+    .dk-hand .dk-card { box-shadow: .6em .6em 0 rgb(var(--concept-rgb) / .25); }
+    .sketch--desk:has([data-place-input="headset"]:checked) .dk-hand { inset: 12% 10%; transform: perspective(40em) rotateY(-12deg); }
+    .dk-empty { position: absolute; inset: 8%; display: grid; place-items: center; text-align: center; font-size: .95em; line-height: 1.4; color: var(--ink-faint); }
+    .dk-surface:has(.dk-object) .dk-empty { display: none; }
+
+    .dk-controls { margin: 12px 0 0; }
+    .dk-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dk-actions button {
+        padding: 12px 18px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); font: inherit; font-family: var(--font-mono); font-size: .75rem; cursor: pointer;
+    }
+    .dk-actions [data-back] { background: var(--ink); color: var(--paper); }
+    .dk-actions button:disabled { cursor: default; opacity: .35; }
+    .dk-actions button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .sketch--desk .dk-status { display: block; }
+
+    @media (max-width: 640px) {
+        .dk-stage { font-size: max(8px, 1.9cqi); }
+        .dk-away-tag { top: 55%; left: 4%; }
+        .dk-laptop { left: 4%; top: 8%; width: 92%; height: 44%; }
+        .dk-surface { left: 36%; top: 61%; width: 28%; height: 36%; }
+        .sketch--desk:has([data-place-input="screen"]:checked) .dk-surface { left: 8%; top: 64%; width: 84%; height: 30%; }
+        .sketch--desk:has([data-place-input="headset"]:checked) .dk-surface { left: 6%; top: 61%; width: 88%; height: 36%; }
+        .dk-surface-name { visibility: hidden; }
+    }
+</style>

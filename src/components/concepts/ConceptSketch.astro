@@ -1,0 +1,15 @@
+---
+// Renders whichever interactive sketch a concept names; the copy for each lives in docs/CONTENT.md.
+import DeskSketch from './DeskSketch.astro';
+import MultitaskingSketch from './MultitaskingSketch.astro';
+import NoDesignSketch from './NoDesignSketch.astro';
+import FabricSketch from './FabricSketch.astro';
+import type { content } from '../../site-content';
+type Sketch = typeof content.portfolio.future.experiments[number]['concept']['illustration'];
+interface Props { sketch: Sketch; note: string }
+const { sketch, note } = Astro.props;
+---
+{sketch.type === 'desk' && <DeskSketch sketch={sketch} note={note}/>}
+{sketch.type === 'multitasking' && <MultitaskingSketch sketch={sketch} note={note}/>}
+{sketch.type === 'nodesign' && <NoDesignSketch sketch={sketch} note={note}/>}
+{sketch.type === 'fabric' && <FabricSketch sketch={sketch} note={note}/>}

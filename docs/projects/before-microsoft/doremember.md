@@ -13,7 +13,7 @@
 | Skills | Product vision, user-centred design, privacy-first architecture, iterative development, rapid prototyping |
 | Tools | Sketch, XD, Origami Studio, pen and paper, React Native, Hangouts, Google Forms |
 | Index tagline | "Micro-journaling for you" |
-| Related | Seed of the Future concept [Decentralized file sync](../future/decentralized-file-sync.md) |
+| Related | Seed of the Future concept [Fluid continuity](../future/fluid-continuity.md) |
 
 ## The challenge
 

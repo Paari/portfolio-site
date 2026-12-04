@@ -9,6 +9,7 @@ const startsGroup = (index: number) => index === 0 || projects[index - 1]?.colle
 <section id="past" class="rewind-archive" data-rewind tabindex="-1" aria-labelledby="rewind-heading"
     style={`--rewind-count:${projects.length}`}>
     <div class="rewind-stage container">
+        <p class="rewind-intro" data-rewind-intro aria-hidden="true" hidden></p>
         <aside class="rewind-rail">
             <span class="eyebrow" data-scramble>{past.eyebrow}</span>
             <h2 id="rewind-heading" data-pixel-trace data-pixel-host>{story.past}</h2>
@@ -29,7 +30,6 @@ const startsGroup = (index: number) => index === 0 || projects[index - 1]?.colle
             </div>
         </aside>
         <div class="rewind-window">
-            <canvas class="rewind-stars" aria-hidden="true"></canvas>
             <div class="rewind-track" role="list">
                 {projects.map((project, index) => <div class="rewind-panel" role="listitem" data-rewind-panel
                     data-collection={project.collection} data-collection-title={groupTitle(project)}>

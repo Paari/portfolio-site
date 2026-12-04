@@ -130,15 +130,17 @@ answers into the project notes and the site copy.
 
 24. **Future of multitasking vs Canvas desktop.** How should your independent idea differ
     from the Microsoft canvas work, so the Future chapter stays clearly personal?
-    Answer:
+    Answer: it starts from the desk: work as objects you pick up, carry to any
+    device, headset, or voice, and put back where they were (see the note).
 
 25. **NoDesign design system.** What is it? A one-line description, the problem it
     tackles, and whether anything is built yet would be enough to start.
-    Answer:
+    Answer: supplied as the local NoDesign repository (rulebook, tokens, reference canvas).
 
 26. **Decentralized file sync.** Is this the Wi-Fi Direct sync from DoRemember's vision,
     or a broader idea? Is anything prototyped?
-    Answer:
+    Answer: broader. It is now "Fluid continuity": devices composing one task, work
+    that sticks to people and places, local-first. Anything prototyped is still open.
 
 ## Story timelines
 

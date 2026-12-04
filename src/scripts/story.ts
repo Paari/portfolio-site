@@ -1,14 +1,52 @@
-import { clamp, fitCanvas, measurePointerCell, POINTER_GRID, smooth } from './pixel';
-import { paintTravel, readJourneyPalette, TRAVEL_DURATION } from './journey';
-import { scrambleTo } from './kinetic';
+import { clamp, lerp, smooth } from './pixel';
 
 export const REWIND_MEDIA = '(min-width: 1000px) and (min-height: 720px)';
+
+// The archive's scroll is a sequence of steps, each one stage high. A group starts with an intro step: its title
+// appears large in the middle of the stage, then travels into the rail as the group's first card fades in.
+// Each project then holds a step; the track slides up to the next project within a group, moving with the scroll.
+type Step =
+    | { kind: 'intro'; title: string; from: number; to: number; first: boolean }
+    | { kind: 'panel'; index: number; moves: boolean };
+
+export function rewindSteps(collections: string[], titles: string[]): Step[] {
+    const steps: Step[] = [];
+    collections.forEach((collection, index) => {
+        if (index === 0 || collections[index - 1] !== collection) {
+            steps.push({ kind: 'intro', title: titles[index] ?? '', from: Math.max(0, index - 1), to: index, first: index === 0 });
+        }
+        steps.push({ kind: 'panel', index, moves: collections[index + 1] === collection });
+    });
+    return steps;
+}
+
+// The track's offset: projects stack downwards and the track rises as you scroll, like the rest of the page.
+export function trackOffset(track: number, lift: number, height: number) {
+    return (-track + lift * .18) * height;
+}
+
+// Where the archive is at a scroll position measured in steps.
+export function rewindState(steps: Step[], position: number) {
+    const at = clamp(position, 0, steps.length - .0001);
+    const step = steps[Math.floor(at)]!;
+    const u = at - Math.floor(at);
+    if (step.kind === 'panel') {
+        return { track: step.index + (step.moves ? u : 0), title: '', titleIn: 0, move: 1, cards: 1, lift: 0 };
+    }
+    const titleIn = step.first ? 1 : smooth(0, .3, u);
+    const cards = step.first ? smooth(.82, 1, u) : clamp(1 - smooth(0, .25, u) + smooth(.82, 1, u));
+    // Cards leave upwards and the next group rises in from below, so everything keeps moving with the scroll.
+    const lift = (step.first || u >= .5 ? 1 : -1) * (1 - cards);
+    return {
+        track: lerp(step.from, step.to, smooth(.3, .6, u)),
+        title: step.title, titleIn, move: smooth(.55, .95, u), cards, lift,
+    };
+}
 
 export function mountRewind(root: HTMLElement) {
     const stage = root.querySelector<HTMLElement>('.rewind-stage');
     const viewport = root.querySelector<HTMLElement>('.rewind-window');
     const track = root.querySelector<HTMLElement>('.rewind-track');
-    const canvas = root.querySelector<HTMLCanvasElement>('.rewind-stars');
     const panels = [...root.querySelectorAll<HTMLElement>('[data-rewind-panel]')];
     const controls = root.querySelector<HTMLElement>('.rewind-controls');
     const counter = root.querySelector<HTMLElement>('[data-rewind-current]');
@@ -18,62 +56,70 @@ export function mountRewind(root: HTMLElement) {
     const group = root.querySelector<HTMLElement>('.rewind-group');
     const groupTitle = root.querySelector<HTMLElement>('[data-rewind-group-title]');
     const groupCount = root.querySelector<HTMLElement>('[data-rewind-group-count]');
+    const intro = root.querySelector<HTMLElement>('[data-rewind-intro]');
     const dots = [...root.querySelectorAll<HTMLElement>('.rewind-dots li')];
-    if (!stage || !viewport || !track || !canvas || !controls || !counter || !previous || !next || !header || !group || !groupTitle || !groupCount || !panels.length) {
+    if (!stage || !viewport || !track || !controls || !counter || !previous || !next || !header || !group || !groupTitle || !groupCount || !intro || !panels.length) {
         throw new Error('The rewind archive is missing a required element.');
     }
     const layout = matchMedia(REWIND_MEDIA);
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const steps = rewindSteps(panels.map(panel => panel.dataset.collection ?? ''), panels.map(panel => panel.dataset.collectionTitle ?? ''));
     let enabled = false;
     let height = 1;
     let active = -2;
     let frame = 0;
-    let context: CanvasRenderingContext2D;
-    let palette = readJourneyPalette();
-    let pixel = 12;
-    let shownGroup = '';
+    let shownTitle = '';
 
-    // The rail names the current group; crossing into another group decodes and slides the heading.
-    const showGroup = (index: number, from: number) => {
+    const showGroup = (index: number) => {
         const panel = panels[index]!;
         const members = panels.filter(item => item.dataset.collection === panel.dataset.collection);
         const pad = (value: number) => String(value).padStart(2, '0');
         groupCount.textContent = `${pad(members.indexOf(panel) + 1)} / ${pad(members.length)}`;
         dots.forEach((dot, i) => { dot.dataset.state = i < index ? 'past' : i === index ? 'active' : 'ahead'; });
-        const title = panel.dataset.collectionTitle ?? '';
-        if (title === shownGroup) return;
-        const first = !shownGroup;
-        shownGroup = title;
-        if (first) {
-            groupTitle.textContent = title;
-            return;
-        }
-        const rise = index > from ? 1 : -1;
-        groupTitle.animate([
-            { transform: `translateY(${rise * 60}%)`, opacity: 0 },
-            { transform: 'translateY(0)', opacity: 1 },
-        ], { duration: 520, easing: 'cubic-bezier(.16, 1, .3, 1)' });
-        scrambleTo(groupTitle, title);
+    };
+    // The large title is laid out with the rail title's line breaks, then moved and scaled onto it.
+    const placeIntro = (title: string, move: number, shown: number) => {
+        if (groupTitle.textContent !== title) groupTitle.textContent = title;
+        if (intro.textContent !== title) intro.textContent = title;
+        const big = Number.parseFloat(getComputedStyle(intro).fontSize);
+        const small = Number.parseFloat(getComputedStyle(groupTitle).fontSize);
+        const ratio = small / big;
+        intro.style.width = `${groupTitle.clientWidth / ratio}px`;
+        const box = stage.getBoundingClientRect();
+        const target = groupTitle.getBoundingClientRect();
+        const startX = (box.width - intro.offsetWidth) / 2;
+        const startY = (box.height - intro.offsetHeight) / 2;
+        const x = lerp(startX, target.left - box.left, move);
+        const y = lerp(startY, target.top - box.top, move);
+        intro.style.transform = `translate(${x}px, ${y}px) scale(${lerp(1, ratio, move)})`;
+        intro.style.opacity = String(move >= 1 ? 0 : shown);
+        groupTitle.style.opacity = move >= 1 ? '1' : '0';
     };
 
     const update = () => {
         frame = 0;
         if (!enabled) return;
         const top = header.getBoundingClientRect().height;
-        const distance = Math.max(0, top - root.getBoundingClientRect().top) / height;
-        root.style.setProperty('--archive-progress', String(clamp(distance / Math.max(1, panels.length - 1))));
-        const entryDistance = Math.max(1, root.getBoundingClientRect().top + scrollY - top);
-        const arrival = clamp(scrollY / entryDistance);
-        const position = clamp(distance, 0, panels.length - 1);
-        const index = Math.round(position);
-        track.style.transform = `translateY(${(-(panels.length - 1) + position) * height}px)`;
-        track.style.opacity = '1';
-        canvas.style.opacity = String(1 - smooth(0, .75, arrival));
-        if (arrival < 1) {
-            paintTravel(context, viewport.clientWidth, height, pixel, palette, arrival * TRAVEL_DURATION);
+        const position = Math.max(0, top - root.getBoundingClientRect().top) / height;
+        root.style.setProperty('--archive-progress', String(clamp(position / Math.max(1, steps.length - 1))));
+        const state = rewindState(steps, position);
+        track.style.transform = `translateY(${trackOffset(state.track, state.lift, height)}px)`;
+        track.style.opacity = String(state.cards);
+        if (state.title) {
+            placeIntro(state.title, state.move, state.titleIn);
+            shownTitle = state.title;
+        } else {
+            intro.style.opacity = '0';
+            groupTitle.style.opacity = '1';
+            const title = panels[Math.round(state.track)]?.dataset.collectionTitle ?? '';
+            if (title !== shownTitle) {
+                groupTitle.textContent = title;
+                shownTitle = title;
+            }
         }
+        const index = clamp(Math.round(state.track), 0, panels.length - 1);
         if (index === active) return;
-        showGroup(index, active);
+        showGroup(index);
         active = index;
         previous.disabled = index <= 0;
         next.disabled = index === panels.length - 1;
@@ -91,9 +137,10 @@ export function mountRewind(root: HTMLElement) {
         frame = 0;
         enabled = layout.matches && !motion.matches;
         active = -2;
+        shownTitle = '';
         controls.hidden = !enabled;
         group.hidden = !enabled;
-        shownGroup = '';
+        intro.hidden = !enabled;
         if (!enabled) {
             delete root.dataset.rewindEnhanced;
             root.style.removeProperty('--rewind-span');
@@ -101,7 +148,7 @@ export function mountRewind(root: HTMLElement) {
             root.style.removeProperty('--archive-progress');
             track.style.transform = '';
             track.style.opacity = '';
-            canvas.style.opacity = '';
+            groupTitle.style.opacity = '';
             panels.forEach(panel => {
                 panel.inert = false;
                 panel.removeAttribute('aria-hidden');
@@ -111,21 +158,18 @@ export function mountRewind(root: HTMLElement) {
         root.dataset.rewindEnhanced = '';
         height = stage.getBoundingClientRect().height;
         root.style.setProperty('--rewind-height', `${height}px`);
-        root.style.setProperty('--rewind-span', `${panels.length * height}px`);
-        context = fitCanvas(canvas, viewport.clientWidth, height);
-        palette = readJourneyPalette();
-        const reference = document.querySelector('.passes-frame')?.getBoundingClientRect();
-        if (reference) pixel = measurePointerCell(reference.width, reference.height) * POINTER_GRID.fill;
+        root.style.setProperty('--rewind-span', `${steps.length * height}px`);
         update();
     };
+    // Previous and Next go to a project's own step, past any group intro.
     const goTo = (index: number) => {
+        const step = steps.findIndex(item => item.kind === 'panel' && item.index === index);
         const top = root.getBoundingClientRect().top + scrollY - header.getBoundingClientRect().height;
-        scrollTo({ top: top + index * height, behavior: 'instant' });
+        scrollTo({ top: top + Math.max(0, step) * height, behavior: 'instant' });
         update();
     };
     previous.addEventListener('click', () => goTo(clamp(active - 1, 0, panels.length - 1)));
     next.addEventListener('click', () => goTo(clamp(active + 1, 0, panels.length - 1)));
-    root.addEventListener('rewindenter', () => { if (enabled) goTo(0); });
     window.addEventListener('scroll', () => {
         if (!enabled || frame) return;
         if (document.hidden) update();

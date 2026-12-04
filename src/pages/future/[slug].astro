@@ -1,0 +1,98 @@
+---
+import Portfolio from '../../layouts/Portfolio.astro';
+import Words from '../../components/Words.astro';
+import ConceptSketch from '../../components/concepts/ConceptSketch.astro';
+import Vignette from '../../components/concepts/Vignette.astro';
+import NoDesignExamples from '../../components/concepts/NoDesignExamples.astro';
+import { content } from '../../site-content';
+import '../../styles/case-study.css';
+import '../../styles/concept.css';
+export function getStaticPaths() {
+    return content.portfolio.future.experiments.map((experiment, index) => ({ params: { slug: experiment.slug }, props: { experiment, index } }));
+}
+type Experiment = typeof content.portfolio.future.experiments[number];
+type Props = { experiment: Experiment; index: number };
+const { experiment, index } = Astro.props;
+const { labels, future } = content.portfolio;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const experiments = future.experiments;
+const next = experiments[(index + 1) % experiments.length]!;
+const { concept } = experiment;
+const { practice } = concept;
+const name = experiment.title.replace(/\.$/, '');
+const nameChars = Math.max(6, ...name.split(/\s+/).map(word => word.length), Math.ceil(name.length * .6));
+const chapters = [labels.problem, labels.ambition, ...(practice ? [labels.practice] : []), labels.ideas, labels.open];
+const chapter = (label: string) => String(chapters.indexOf(label) + 1).padStart(2, '0');
+// Each concept keeps the RGB channel its card uses on the Future page.
+const channel = ['b', 'r', 'g'][index % 3];
+---
+<Portfolio era="future" title={`${name} | Paritosh Pundir`} description={concept.summary}>
+    <article class="case-study concept-study" data-case-study data-channel={channel}>
+        <div class="case-progress" aria-hidden="true"><span></span></div>
+        <div class="container">
+            <a class="back-link eyebrow" href={`${base}future/`}><span aria-hidden="true">← </span>{labels.backFuture}</a>
+            <header class="case-hero">
+                <p class="case-index eyebrow"><span>{experiment.number}</span> / {future.status}</p>
+                <p class="case-name" data-pixel-trace style={`--chars: ${nameChars}`}>{name}</p>
+                <div class="case-hero-copy">
+                    <h1>{experiment.question}</h1>
+                    <p class="standfirst">{concept.summary}</p>
+                </div>
+            </header>
+
+            <ConceptSketch sketch={concept.illustration} note={labels.sketch}/>
+
+            <section class="case-chapter case-brief" aria-labelledby="problem-heading">
+                <div class="chapter-head"><span class="chapter-index" aria-hidden="true">{chapter(labels.problem)}</span><h2 id="problem-heading" data-scramble>{labels.problem}</h2></div>
+                <p class="concept-problem">{concept.problem}</p>
+                <dl class="case-challenge">
+                    {concept.pressures.map((pressure, position) => <div data-emphasis={position === 2 ? '' : undefined}>
+                        <dt><span aria-hidden="true">{'ABC'[position]}</span>{pressure.title}</dt><dd>{pressure.body}</dd>
+                    </div>)}
+                </dl>
+            </section>
+
+            <section class="case-chapter" aria-labelledby="ambition-heading">
+                <div class="chapter-head"><span class="chapter-index" aria-hidden="true">{chapter(labels.ambition)}</span><h2 id="ambition-heading" data-scramble>{labels.ambition}</h2></div>
+                <blockquote class="case-question concept-ambition" data-read-along><p><Words text={concept.ambition}/></p></blockquote>
+                <p class="case-lead">{concept.purpose}</p>
+            </section>
+
+            {practice && <section class="case-chapter concept-practice" aria-labelledby="practice-heading">
+                <div class="chapter-head"><span class="chapter-index" aria-hidden="true">{chapter(labels.practice)}</span><h2 id="practice-heading" data-scramble>{labels.practice}</h2></div>
+                <p class="case-lead concept-practice-intro">{practice.intro}</p>
+                {practice.cases && <ol class="concept-cases">{practice.cases.map(item => <li>
+                    <Vignette devices={item.devices}/>
+                    <h3>{item.title}</h3><p>{item.body}</p>
+                </li>)}</ol>}
+                {practice.examples && practice.before && practice.after && practice.reach &&
+                    <NoDesignExamples examples={practice.examples} before={practice.before} after={practice.after} reach={practice.reach}/>}
+            </section>}
+
+            <section class="case-chapter case-learnings" aria-labelledby="ideas-heading">
+                <div class="chapter-head"><span class="chapter-index" aria-hidden="true">{chapter(labels.ideas)}</span><h2 id="ideas-heading" data-scramble>{labels.ideas}</h2></div>
+                {concept.secondary && <div class="concept-secondary"><ConceptSketch sketch={concept.secondary} note={labels.sketch}/></div>}
+                <ol>{concept.ideas.map((idea, position) => <li>
+                    <span class="learning-number" aria-hidden="true" data-count-up>{String(position + 1).padStart(2, '0')}</span>
+                    <h3>{idea.title}</h3><p>{idea.body}</p>
+                </li>)}</ol>
+            </section>
+
+            <section class="case-chapter" aria-labelledby="open-heading">
+                <div class="chapter-head"><span class="chapter-index" aria-hidden="true">{chapter(labels.open)}</span><h2 id="open-heading" data-scramble>{labels.open}</h2></div>
+                <ul class="concept-questions">{concept.questions.map(question => <li>{question}</li>)}</ul>
+                <p class="concept-principle">{experiment.principle}</p>
+            </section>
+
+            <a class="next-project" href={`${base}future/${next.slug}/`}>
+                <span class="eyebrow">{labels.next}</span>
+                <span class="next-name" data-pixel-trace>{next.title.replace(/\.$/, '')}</span>
+                <span class="next-title">{next.question}<span aria-hidden="true"> ↗</span></span>
+            </a>
+        </div>
+    </article>
+</Portfolio>
+<script>
+    import { mountCaseStudy } from '../../scripts/case-study';
+    mountCaseStudy();
+</script>

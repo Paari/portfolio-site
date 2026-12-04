@@ -1,11 +1,12 @@
 import { clamp, hash, readPalette, rgba, type Palette, type RGB } from './pixel';
 
+// The opening: one pixel on the page colour, then the name assembling from it, then the page drawing itself.
+// blink: the first pixel alone; name: the rest of the name appears; reveal: the page appears around it.
 export const OPENING_TIMINGS = {
-    first: { blink: 1800, reveal: 2200 },
-    repeat: { blink: 1000, reveal: 1400 },
+    first: { blink: 1500, name: 2100, reveal: 1500 },
+    repeat: { blink: 700, name: 1100, reveal: 900 },
 } as const;
 export type OpeningTiming = typeof OPENING_TIMINGS[keyof typeof OPENING_TIMINGS];
-export const TRAVEL_DURATION = 1250;
 
 export interface JourneyPalette extends Pick<Palette, 'ink' | 'channels'> {
     paper: RGB;
@@ -18,86 +19,87 @@ export function readJourneyPalette(): JourneyPalette {
     return { ...readPalette(), paper: [r, g, b] };
 }
 
+// The hero name's filled squares in viewport pixels, in bitmap order: the first is the first pixel of the name.
+export interface NameGeometry {
+    size: number;
+    cells: { x: number; y: number }[];
+}
+
+// The first pixel stays first; every other pixel arrives in a random order that is new for each run.
+export function nameOrder(count: number, seed: number) {
+    const rest = Array.from({ length: Math.max(0, count - 1) }, (_, index) => index + 1);
+    rest.sort((a, b) => hash(a * 7.31 + seed) - hash(b * 7.31 + seed));
+    return [0, ...rest].slice(0, count);
+}
+
+// How many name pixels are lit: one alone first, then sparse and slow, accelerating to the whole name.
+export function namePixelsShown(elapsed: number, timing: OpeningTiming, total: number) {
+    if (total === 0) return 0;
+    const progress = clamp((elapsed - timing.blink) / timing.name);
+    return 1 + Math.floor((total - 1) * progress ** 2.2);
+}
+
+let orderCache: { key: string; order: number[] } | undefined;
+
 export function paintOpening(
     context: CanvasRenderingContext2D,
     width: number,
     height: number,
-    pixel: number | null,
+    geometry: NameGeometry | null,
     palette: JourneyPalette,
     elapsed: number,
     timing: OpeningTiming,
     randomSeed: number,
 ) {
-    const progress = clamp((elapsed - timing.blink) / timing.reveal);
-    const reveal = progress * (.2 + .8 * progress);
-    const dark = palette.ink[0] < palette.paper[0] ? palette.ink : palette.paper;
-    const light = palette.ink[0] < palette.paper[0] ? palette.paper : palette.ink;
-    context.clearRect(0, 0, width, height);
-    if (elapsed < timing.blink || pixel === null) {
-        context.fillStyle = rgba(dark);
-        context.fillRect(0, 0, width, height);
-        if (pixel !== null && Math.floor(elapsed / 360) % 2 === 0) {
-            context.fillStyle = rgba(light);
-            context.fillRect(width / 2 - pixel / 2, height / 2 - pixel / 2, pixel, pixel);
-        }
-        return;
-    }
-    const stride = pixel;
-    const cols = Math.ceil(width / stride);
-    const rows = Math.ceil(height / stride);
-    const centreX = Math.floor(cols / 2);
-    const centreY = Math.floor(rows / 2);
-    const originX = width / 2 - centreX * stride - stride / 2;
-    const originY = height / 2 - centreY * stride - stride / 2;
     const dpr = context.getTransform().a;
-    context.fillStyle = rgba(dark);
-    for (let y = 0; y <= rows; y++) {
-        for (let x = 0; x <= cols; x++) {
-            const cell = y * (cols + 1) + x;
-            const centre = originX + (x + .5) * stride;
-            const inward = clamp(1 - Math.abs(centre - width / 2) / (width / 2));
-            const fromTop = clamp((originY + (y + .5) * stride) / height);
-            const arrival = hash(cell + randomSeed) * .72 + fromTop * .2 + inward * .08;
-            if (reveal >= arrival) continue;
-            // Randomness dominates the top/side bias, so no straight reveal front forms.
-            const left = Math.floor((originX + x * stride) * dpr) / dpr;
-            const top = Math.floor((originY + y * stride) * dpr) / dpr;
-            const right = Math.floor((originX + (x + 1) * stride) * dpr) / dpr;
-            const bottom = Math.floor((originY + (y + 1) * stride) * dpr) / dpr;
-            context.fillRect(left, top, right - left, bottom - top);
-        }
-    }
-}
-
-export function paintTravel(
-    context: CanvasRenderingContext2D,
-    width: number,
-    height: number,
-    pixel: number,
-    palette: JourneyPalette,
-    elapsed: number,
-) {
-    const progress = clamp(elapsed / TRAVEL_DURATION);
+    const snap = (value: number) => Math.floor(value * dpr) / dpr;
     context.clearRect(0, 0, width, height);
     context.fillStyle = rgba(palette.paper);
-    context.fillRect(0, 0, width, height);
-    const radius = Math.hypot(width, height) * .55;
-    for (let i = 0; i < 150; i++) {
-        const angle = hash(i + 7) * Math.PI * 2;
-        const depth = (hash(i + 211) + progress * (1 + hash(i + 41))) % 1;
-        const distance = depth ** 2 * radius;
-        const tail = pixel + progress ** 2 * distance * .25;
-        const x = width / 2 + Math.cos(angle) * distance;
-        const y = height / 2 + Math.sin(angle) * distance;
-        const color = i % 19 === 0 ? palette.channels[i % 3]! : palette.ink;
-        context.strokeStyle = rgba(color, .12 + depth * .45);
-        context.lineWidth = Math.max(1, pixel / 10);
-        context.beginPath();
-        context.moveTo(x - Math.cos(angle) * tail, y - Math.sin(angle) * tail);
-        context.lineTo(x, y);
-        context.stroke();
-        context.fillStyle = rgba(color, .35 + depth * .65);
-        const size = pixel / 4;
-        context.fillRect(Math.round(x), Math.round(y), size, size);
+    if (geometry === null) {
+        context.fillRect(0, 0, width, height);
+        return;
+    }
+    const assembled = timing.blink + timing.name;
+    const stride = geometry.size;
+    if (elapsed < assembled) context.fillRect(0, 0, width, height);
+    else {
+        // The page draws itself: random, stationary patches of the name's pixel size, with a top bias.
+        const progress = clamp((elapsed - assembled) / timing.reveal);
+        const reveal = progress * (.2 + .8 * progress);
+        const cols = Math.ceil(width / stride);
+        const rows = Math.ceil(height / stride);
+        const centreX = Math.floor(cols / 2);
+        const centreY = Math.floor(rows / 2);
+        const originX = width / 2 - centreX * stride - stride / 2;
+        const originY = height / 2 - centreY * stride - stride / 2;
+        for (let y = 0; y <= rows; y++) {
+            for (let x = 0; x <= cols; x++) {
+                const cell = y * (cols + 1) + x;
+                const centre = originX + (x + .5) * stride;
+                const inward = clamp(1 - Math.abs(centre - width / 2) / (width / 2));
+                const fromTop = clamp((originY + (y + .5) * stride) / height);
+                const arrival = hash(cell + randomSeed) * .72 + fromTop * .2 + inward * .08;
+                if (reveal >= arrival) continue;
+                // Randomness dominates the top/side bias, so no straight reveal front forms.
+                const left = snap(originX + x * stride);
+                const top = snap(originY + y * stride);
+                context.fillRect(left, top, snap(originX + (x + 1) * stride) - left, snap(originY + (y + 1) * stride) - top);
+            }
+        }
+    }
+    // The name, pixel by pixel, exactly where the hero draws it.
+    const total = geometry.cells.length;
+    const key = `${total}:${randomSeed}`;
+    if (orderCache?.key !== key) orderCache = { key, order: nameOrder(total, randomSeed) };
+    const shown = namePixelsShown(elapsed, timing, total);
+    // The first pixel blinks while it waits alone, then holds steady.
+    if (shown === 1 && elapsed < timing.blink * .6 && Math.floor(elapsed / 360) % 2 === 1) return;
+    context.fillStyle = rgba(palette.ink);
+    for (let index = 0; index < shown; index++) {
+        const cell = geometry.cells[orderCache.order[index]!];
+        if (!cell) continue;
+        const left = snap(cell.x - geometry.size / 2);
+        const top = snap(cell.y - geometry.size / 2);
+        context.fillRect(left, top, snap(cell.x + geometry.size / 2) - left, snap(cell.y + geometry.size / 2) - top);
     }
 }

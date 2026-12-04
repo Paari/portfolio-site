@@ -1,0 +1,181 @@
+---
+// Card art for work whose screenshots await publication clearance. Each scene is drawn in monochrome vectors
+// with RGB pixel accents; on the development server, the project's local screenshots are set into its screens.
+// In production the screens show a vector rendering of the same thing. Decorative throughout.
+interface Props { kind: 'canvas' | 'home' | 'usage' | 'terminal'; images: (string | undefined)[] }
+const { kind, images } = Astro.props;
+const [first, second] = images;
+const lines = (count: number) => Array.from({ length: count }, (_, index) => index);
+---
+<div class:list={['project-art', `project-art--${kind}`]} aria-hidden="true">
+    <div class="pa-grid"></div>
+    {kind === 'canvas' && <>
+        <div class="pa-cluster" style="--x: 4%; --y: 8%"><i></i><i></i><i></i></div>
+        <div class="pa-cluster" style="--x: 80%; --y: 12%"><i></i><i></i></div>
+        <div class="pa-cluster" style="--x: 6%; --y: 74%"><i></i><i></i></div>
+        <div class="pa-cluster" style="--x: 82%; --y: 72%"><i></i><i></i><i></i></div>
+        <div class="pa-viewport">
+            <div class="pa-screen pa-screen--dark">
+                {first ? <img src={first} alt="" loading="lazy" decoding="async"/> : <div class="pa-mosaic">{lines(6).map(() => <i></i>)}</div>}
+            </div>
+            <span class="pa-chevron pa-chevron--left"></span><span class="pa-chevron pa-chevron--right"></span>
+        </div>
+    </>}
+    {kind === 'home' && <>
+        <div class="pa-window pa-browser">
+            <span class="pa-bar"><i></i><i></i><i></i></span>
+            <div class="pa-screen">
+                {first ? <img src={first} alt="" loading="lazy" decoding="async"/> : <div class="pa-home">
+                    <span class="pa-side">{lines(5).map(() => <i></i>)}</span>
+                    <span class="pa-cards"><b></b><b></b><b></b><b></b></span>
+                </div>}
+            </div>
+        </div>
+        <div class="pa-phone">
+            <div class="pa-screen">
+                {second ? <img src={second} alt="" loading="lazy" decoding="async"/> : <div class="pa-stack"><b></b><b></b><b></b></div>}
+            </div>
+        </div>
+        <svg class="pa-link" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><path d="M44 30 C 60 30, 64 50, 74 50"/></svg>
+    </>}
+    {kind === 'usage' && <>
+        <div class="pa-window pa-page">
+            <span class="pa-bar"><i></i><i></i><i></i></span>
+            <div class="pa-screen"><div class="pa-home pa-home--quiet">
+                <span class="pa-side">{lines(6).map(() => <i></i>)}</span>
+                <span class="pa-rows">{lines(5).map(() => <i></i>)}</span>
+            </div></div>
+        </div>
+        <div class="pa-card">
+            {first ? <img src={first} alt="" loading="lazy" decoding="async"/> : <div class="pa-usage">
+                <span class="pa-usage-head"><i></i><b></b></span>
+                <span class="pa-meter"><i style="--fill: 80%"></i></span>
+                <span class="pa-meter"><i style="--fill: 40%"></i><em style="--fill: 18%"></em></span>
+            </div>}
+        </div>
+        <span class="pa-products"><i></i><i></i><i></i></span>
+    </>}
+    {kind === 'terminal' && <>
+        <div class="pa-window pa-terminal">
+            <span class="pa-bar"><i></i><i></i><i></i></span>
+            <div class="pa-screen pa-screen--dark"><span class="pa-code">{lines(9).map(index => <i style={`--w: ${[72, 54, 88, 40, 66, 80, 36, 58, 70][index]}%`}></i>)}</span></div>
+        </div>
+        <div class="pa-composer">
+            {first ? <img src={first} alt="" loading="lazy" decoding="async"/> : <div class="pa-prompts">
+                {lines(4).map(() => <span><i></i><b></b></span>)}
+                <span class="pa-input"></span>
+            </div>}
+        </div>
+        <div class="pa-taskbar"><i></i><i></i><b></b><i></i><i></i></div>
+    </>}
+    <span class="pa-pixel pa-pixel--r"></span><span class="pa-pixel pa-pixel--g"></span><span class="pa-pixel pa-pixel--b"></span>
+    <svg class="pa-cursor" viewBox="0 0 20 24" fill="currentColor" focusable="false"><path d="M0 0h4v4h4v4h4v4h4v4h-8v8H4V12H0Z"/></svg>
+</div>
+<style>
+    .project-art { position: relative; isolation: isolate; overflow: hidden; width: 100%; height: 100%; min-height: 260px; color: var(--ink); background: rgb(var(--ink-rgb) / .025); }
+    .pa-grid { position: absolute; inset: 0; opacity: .5; background-image: radial-gradient(circle at center, rgb(var(--ink-rgb) / .16) 1px, transparent 1.5px); background-size: 16px 16px; }
+    .project-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+    .pa-screen { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--paper); }
+    .pa-screen--dark { background: #16171a; }
+    .pa-window { position: absolute; display: flex; flex-direction: column; border: 1px solid var(--ink); background: var(--paper); box-shadow: 8px 8px 0 rgb(var(--ink-rgb) / .08); }
+    .pa-bar { display: flex; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--ink); }
+    .pa-bar i { width: 5px; height: 5px; background: currentColor; opacity: .45; }
+    .pa-pixel { position: absolute; z-index: 3; width: 10px; height: 10px; }
+    .pa-pixel--r { background: rgb(var(--r)); }
+    .pa-pixel--g { background: rgb(var(--g)); }
+    .pa-pixel--b { background: rgb(var(--b)); }
+    .pa-cursor { position: absolute; z-index: 4; width: 22px; height: 26px; filter: drop-shadow(1px 1px 0 var(--paper)); }
+
+    /* Canvas desktop: a viewport onto a canvas of window groups. */
+    .pa-cluster { position: absolute; left: var(--x); top: var(--y); width: 14%; height: 18%; }
+    .pa-cluster i { position: absolute; width: 70%; height: 62%; border: 1px solid rgb(var(--ink-rgb) / .5); background: var(--paper); }
+    .pa-cluster i:nth-child(2) { left: 26%; top: 30%; }
+    .pa-cluster i:nth-child(3) { left: 12%; top: 50%; }
+    .pa-viewport { position: absolute; inset: 17% 21%; z-index: 1; display: flex; padding: 6px;
+        --c: 14px;
+        background:
+            linear-gradient(var(--ink), var(--ink)) top left / var(--c) 2px no-repeat, linear-gradient(var(--ink), var(--ink)) top left / 2px var(--c) no-repeat,
+            linear-gradient(var(--ink), var(--ink)) top right / var(--c) 2px no-repeat, linear-gradient(var(--ink), var(--ink)) top right / 2px var(--c) no-repeat,
+            linear-gradient(var(--ink), var(--ink)) bottom left / var(--c) 2px no-repeat, linear-gradient(var(--ink), var(--ink)) bottom left / 2px var(--c) no-repeat,
+            linear-gradient(var(--ink), var(--ink)) bottom right / var(--c) 2px no-repeat, linear-gradient(var(--ink), var(--ink)) bottom right / 2px var(--c) no-repeat;
+    }
+    .pa-viewport .pa-screen { box-shadow: 8px 8px 0 rgb(var(--ink-rgb) / .1); }
+    .pa-mosaic { position: absolute; inset: 10%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10%; }
+    .pa-mosaic i { border: 1px solid rgb(236 236 234 / .5); background: rgb(236 236 234 / .08); }
+    .pa-chevron { position: absolute; top: 50%; width: 8px; height: 8px; border: solid var(--ink); border-width: 2px 2px 0 0; }
+    .pa-chevron--left { left: -16px; rotate: -135deg; }
+    .pa-chevron--right { right: -16px; rotate: 45deg; }
+    .project-art--canvas .pa-pixel--r { top: 14%; left: 74%; }
+    .project-art--canvas .pa-pixel--g { bottom: 12%; left: 30%; }
+    .project-art--canvas .pa-pixel--b { top: 40%; left: 10%; }
+    .project-art--canvas .pa-cursor { right: 18%; bottom: 16%; }
+
+    /* Account home: the same page on the web and on a phone, joined by the insight that orders it. */
+    .pa-browser { inset: 9% 30% 9% 6%; }
+    .pa-phone { position: absolute; z-index: 1; right: 8%; top: 20%; bottom: 7%; width: 22%; display: flex; padding: 8px 5px; border: 1px solid var(--ink); background: var(--paper); box-shadow: 8px 8px 0 rgb(var(--ink-rgb) / .1); }
+    .pa-phone .pa-screen { border: 1px solid rgb(var(--ink-rgb) / .2); }
+    .pa-home { position: absolute; inset: 8%; display: grid; grid-template-columns: 22% 1fr; gap: 6%; }
+    .pa-side { display: grid; align-content: start; gap: 9px; }
+    .pa-side i { height: 4px; background: rgb(var(--ink-rgb) / .2); }
+    .pa-side i:first-child { width: 60%; height: 18px; background: rgb(var(--ink-rgb) / .35); }
+    .pa-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pa-cards b { border: 1px solid rgb(var(--ink-rgb) / .35); }
+    .pa-cards b:first-child { grid-column: 1 / -1; background: rgb(var(--ink-rgb) / .06); }
+    .pa-stack { position: absolute; inset: 8%; display: grid; grid-template-rows: 1.4fr 1fr 1fr; gap: 8px; }
+    .pa-stack b { border: 1px solid rgb(var(--ink-rgb) / .35); }
+    .pa-link { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; overflow: visible; }
+    .pa-link path { fill: none; stroke: rgb(var(--b)); stroke-width: 1.5; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+    .project-art--home .pa-pixel--r { top: 8%; right: 30%; }
+    .project-art--home .pa-pixel--g { top: 46%; right: 28%; }
+    .project-art--home .pa-pixel--b { top: 26%; left: 42%; }
+    .project-art--home .pa-cursor { right: 14%; bottom: 14%; }
+
+    /* AI across products: one shared usage card, floating above the account page it lives on. */
+    .pa-page { inset: 8% 24% 8% 7%; opacity: .7; }
+    .pa-home--quiet .pa-rows { display: grid; align-content: start; gap: 12px; }
+    .pa-rows i { height: 5px; background: rgb(var(--ink-rgb) / .14); }
+    .pa-rows i:nth-child(odd) { width: 70%; }
+    .pa-card { position: absolute; z-index: 1; left: 22%; right: 4%; top: 28%; aspect-ratio: 1000 / 408; overflow: hidden; border: 1px solid var(--ink); background: var(--paper); box-shadow: 10px 10px 0 rgb(var(--b) / .22); }
+    .pa-card img { object-fit: contain; object-position: center; }
+    .pa-usage { position: absolute; inset: 12% 8%; display: grid; align-content: space-between; }
+    .pa-usage-head { display: flex; align-items: center; gap: 10px; }
+    .pa-usage-head i { width: 14px; height: 14px; background: rgb(var(--b)); }
+    .pa-usage-head b { width: 34%; height: 6px; background: rgb(var(--ink-rgb) / .5); }
+    .pa-meter { position: relative; display: flex; height: 8px; background: rgb(var(--ink-rgb) / .1); }
+    .pa-meter i { width: var(--fill); background: var(--ink); }
+    .pa-meter em { width: var(--fill); background: rgb(var(--b)); }
+    .pa-products { position: absolute; z-index: 2; right: 6%; top: 12%; display: flex; gap: 8px; }
+    .pa-products i { width: 22px; height: 22px; border: 1px solid var(--ink); background: var(--paper); }
+    .pa-products i:nth-child(1) { box-shadow: inset 0 -5px 0 rgb(var(--r)); }
+    .pa-products i:nth-child(2) { box-shadow: inset 0 -5px 0 rgb(var(--g)); }
+    .pa-products i:nth-child(3) { box-shadow: inset 0 -5px 0 rgb(var(--b)); }
+    .project-art--usage .pa-pixel { display: none; }
+    .project-art--usage .pa-cursor { right: 12%; bottom: 20%; }
+
+    /* Developer experience: a composer that turns intent into work, over the terminal and the taskbar. */
+    .pa-terminal { inset: 8% 38% 24% 6%; }
+    .pa-code { position: absolute; inset: 10% 8%; display: grid; align-content: start; gap: 9px; }
+    .pa-code i { width: var(--w); height: 4px; background: rgb(236 236 234 / .45); }
+    .pa-code i:nth-child(4) { background: rgb(var(--g)); }
+    .pa-composer { position: absolute; z-index: 1; left: 44%; right: 8%; top: 12%; bottom: 20%; overflow: hidden; border: 1px solid var(--ink); background: var(--paper); box-shadow: 10px 10px 0 rgb(var(--ink-rgb) / .1); }
+    .pa-composer img { object-position: center 70%; }
+    .pa-prompts { position: absolute; inset: 8%; display: grid; align-content: start; gap: 10px; }
+    .pa-prompts span { display: flex; align-items: center; gap: 8px; }
+    .pa-prompts span i { width: 10px; height: 10px; border: 1px solid var(--ink); }
+    .pa-prompts span b { flex: 1; height: 5px; background: rgb(var(--ink-rgb) / .2); }
+    .pa-prompts span:first-child { padding: 4px; background: rgb(var(--ink-rgb) / .05); box-shadow: inset 3px 0 0 rgb(var(--b)); }
+    .pa-prompts .pa-input { height: 22px; margin-top: 10px; border: 1px solid var(--ink); }
+    .pa-taskbar { position: absolute; left: 22%; right: 22%; bottom: 7%; display: flex; justify-content: center; gap: 8px; padding: 6px; border: 1px solid var(--ink); background: var(--paper); }
+    .pa-taskbar i { width: 14px; height: 14px; border: 1px solid rgb(var(--ink-rgb) / .5); }
+    .pa-taskbar b { width: 30%; height: 14px; border: 1px solid var(--ink); box-shadow: inset 0 -3px 0 rgb(var(--b)); }
+    .project-art--terminal .pa-pixel--r { top: 6%; left: 66%; }
+    .project-art--terminal .pa-pixel--g { bottom: 30%; left: 3%; }
+    .project-art--terminal .pa-pixel--b { top: 50%; right: 4%; }
+    .project-art--terminal .pa-cursor { right: 30%; bottom: 26%; }
+
+    .pa-viewport, .pa-browser, .pa-phone, .pa-card, .pa-composer { translate: calc(var(--preview-x, 0px) * var(--depth, .4)) calc(var(--preview-y, 0px) * var(--depth, .4)); transition: translate .3s var(--ease); }
+    .pa-phone, .pa-card, .pa-composer { --depth: .9; }
+    @media (prefers-reduced-motion: reduce) {
+        .pa-viewport, .pa-browser, .pa-phone, .pa-card, .pa-composer { translate: none; }
+    }
+</style>

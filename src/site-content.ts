@@ -2,6 +2,7 @@ import { z } from 'astro:content';
 import type { ImageMetadata } from 'astro';
 import { frontmatter } from '../docs/CONTENT.md';
 import compositionData from './assets/work/compositions.json';
+import { PIXEL_CHARACTERS } from './scripts/pixel';
 
 // Project visuals live in src/assets/work/<project>/<name>.webp and are referenced as "<project>/<name>".
 const workImageFiles = import.meta.glob<ImageMetadata>('./assets/work/*/*.webp', { eager: true, import: 'default' });
@@ -79,11 +80,106 @@ const caseStudy = z.object({
     metrics: z.array(z.object({ value: text, label: text }).strict()).optional(),
     learnings: z.array(topic).optional(),
     cover: workImage.optional(),
+    // Card art for work whose images await clearance: a vector scene, with local screenshots set into it on the
+    // development server only.
+    art: z.object({
+        kind: z.enum(['canvas', 'home', 'usage', 'terminal']),
+        local: z.array(z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/)).min(1).max(2),
+    }).strict().optional(),
     system: systemMap.optional(),
     canvas: spatialCanvas.optional(),
 }).strict();
 const storyVisuals = (story: z.infer<typeof storyMoment>[]) => story.flatMap(moment => moment.visuals ?? []).map(visual => visual.composition);
 const placeholderProject = z.object({ ...projectBase, stage: z.literal('placeholder') }).strict();
+
+// Future concepts: each has its own page with an interactive sketch. Sketch copy lives here too.
+const phase = z.object({ label: text, title: text, body: text }).strict();
+const sketchBase = { label: text, caption: text };
+const phased = { ...sketchBase, legend: text, phases: z.tuple([phase, phase, phase]) };
+const sketchDevice = z.object({ name: text, apps: z.array(text).min(1).max(4) }).strict();
+const multitaskingSketch = z.object({
+    type: z.literal('multitasking'), ...phased, choices: text,
+    // Laptop, phone, headset, and voice, in that order.
+    devices: z.tuple([sketchDevice, sketchDevice, sketchDevice, sketchDevice]),
+    groups: z.tuple([text, text, text]),
+    notifications: z.array(text).min(2).max(6),
+    open: text, dismiss: text, switch: text, background: text,
+    tasks: z.array(z.object({ name: text, state: text }).strict()).length(3),
+    summary: text, action: text, result: text, voice: text, room: text,
+}).strict();
+const nodesignSketch = z.object({
+    type: z.literal('nodesign'), ...phased, boxes: text,
+    brief: z.array(text).min(3).max(6),
+    fields: z.array(text).min(2).max(5), search: text, filters: text, filterOptions: z.array(text).min(2).max(6),
+    select: text, deal: text, departure: text, duration: text, note: text, currency: text,
+    options: z.array(z.object({ depart: text, arrive: text, total: z.number().int().positive() }).strict()).min(2).max(5),
+    place: text, total: text, book: text, confirm: text, hold: text, cancel: text,
+    booked: text.refine(value => value.includes('{time}') && value.includes('{total}'), 'The booked sentence needs {time} and {total}.'),
+    again: text, verbs: z.array(text).length(5),
+}).strict();
+const template = (...keys: string[]) => text.refine(value => keys.every(key => value.includes(`{${key}}`)), `Use ${keys.map(key => `{${key}}`).join(' and ')}.`);
+const deskPlace = z.object({ name: text, device: text }).strict();
+const deskSketch = z.object({
+    type: z.literal('desk'), ...sketchBase,
+    desk: text, away: text, objects: z.tuple([text, text, text]), where: text,
+    places: z.tuple([deskPlace, deskPlace, deskPlace]),
+    pick: text, work: text, back: text, spot: text, hand: text, ready: text,
+    picked: template('object', 'device'), moved: template('object', 'device'), worked: template('object', 'device'), returned: template('object'),
+}).strict();
+const role = z.object({ title: text, detail: text }).strict();
+const fabricSketch = z.object({
+    type: z.literal('fabric'), ...sketchBase,
+    moment: text, mode: text, handoff: text, compose: text, presence: text,
+    // Laptop, tablet, phone, and watch, in that order; every scenario gives each of them a part.
+    devices: z.tuple([text, text, text, text]),
+    internet: text, local: text, offline: text, away: text, idle: text, working: text,
+    scenarios: z.array(z.object({ name: text, roles: z.tuple([role, role, role, role]) }).strict()).min(2).max(4),
+    composeStatus: template('count'), handoffStatus: template('device'), alone: template('device'),
+    left: template('device', 'target'), joined: template('device'),
+}).strict();
+const sketch = z.union([deskSketch, multitaskingSketch, nodesignSketch, fabricSketch]);
+// Everyday cases, each drawn as a row of devices, or NoDesign examples that switch between chrome and verbs.
+const vignetteDevice = z.object({
+    kind: z.enum(['laptop', 'tablet', 'phone', 'watch', 'headset', 'speaker', 'display']), label: text,
+}).strict();
+const practiceCase = z.object({ title: text, body: text, devices: z.array(vignetteDevice).min(1).max(4) }).strict();
+const practiceExample = z.object({
+    title: text, verb: text, kind: z.enum(['refine', 'compare', 'branch', 'focus', 'commit']), chrome: z.array(text).min(3).max(6),
+    live: text.refine(value => /^[^{}]*\{[^{}]+\}[^{}]*$/.test(value), 'Mark exactly one live phrase with {braces}.'),
+    // What emerges just in time when you reach for the live phrase.
+    emerges: z.array(text).min(1).max(3),
+    hint: text,
+}).strict();
+const practice = z.object({
+    intro: text, before: text.optional(), after: text.optional(), reach: text.optional(),
+    cases: z.array(practiceCase).min(2).max(5).optional(),
+    examples: z.array(practiceExample).min(2).max(6).optional(),
+}).strict().refine(value => Boolean(value.cases) !== Boolean(value.examples), {
+    message: 'Practice shows either cases or examples.',
+}).refine(value => !value.examples || Boolean(value.before && value.after && value.reach), {
+    message: 'Examples need before, after, and reach labels.',
+});
+// Phrases drawn in pixels: uppercase lines in the wordmark's glyphs, spelling the sentence they stand for.
+const pixelLines = z.array(z.string().min(1).refine(line => [...line].every(char => PIXEL_CHARACTERS.has(char)), {
+    message: 'Pixel lines use the wordmark glyphs only (uppercase letters, spaces, and . , \' ! ?).',
+})).min(1).max(4);
+const letters = (value: string) => value.toUpperCase().replace(/[^A-Z]/g, '');
+const spells = (lines: string[], sentence: string) => letters(lines.join(' ')) === letters(sentence);
+const aboutBook = z.object({ title: text, author: text }).strict();
+const aboutItem = z.object({
+    kind: z.enum(['coffee', 'keyboard', 'mouse', 'mind', 'books', 'cats']),
+    label: text, title: text, body: text, books: z.array(aboutBook).length(3).optional(),
+}).strict().refine(item => (item.kind === 'books') === Boolean(item.books), { message: 'Only the books card lists books.' });
+const concept = z.object({
+    summary: text, problem: text,
+    pressures: z.tuple([topic, topic, topic]),
+    ambition: text, purpose: text,
+    practice: practice.optional(),
+    ideas: z.array(topic).min(3).max(6),
+    questions: z.array(text).min(2).max(5),
+    illustration: sketch,
+    secondary: sketch.optional(),
+}).strict();
 
 const schema = z.object({
     portfolio: z.object({
@@ -93,7 +189,7 @@ const schema = z.object({
             pivotLabel: text, pivotTitle: text, pivotBody: text, futurePrompt: text,
         }).strict(),
         motion: z.object({
-            opening: text, escapeHint: text, replay: text, travelling: text, skipTravel: text,
+            opening: text, escapeHint: text, replay: text,
         }).strict(),
         navigation: z.tuple([
             z.object({ label: text, href: z.literal('') }).strict(),
@@ -110,7 +206,13 @@ const schema = z.object({
             learnings: text, placeholder: text, draft: text,
             question: text, business: text, people: text, opportunity: text,
             skills: text, tools: text, figure: text,
+            explore: text, backFuture: text, problem: text, ambition: text, practice: text, ideas: text, open: text, sketch: text,
         }).strict(),
+        about: z.object({
+            title: text, flip: pixelLines, eyebrow: text, intro: text,
+            items: z.array(aboutItem).length(6),
+        }).strict().refine(value => spells(value.flip, value.title), { message: 'The about flip must spell its title.' }),
+        journey: z.object({ from: text, title: text }).strict(),
         home: z.object({
             eyebrow: text, firstLine: text, lastLine: text, introduction: text,
             portraitAlt: text,
@@ -135,10 +237,14 @@ const schema = z.object({
             metaTitle: text, eyebrow: text, title: text, introduction: text, body: text,
             status: text, illustration: text,
             experiments: z.array(z.object({
-                number: text, title: text, question: text, body: text, principle: text,
+                number: text, slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+                title: text, question: text, body: text, principle: text,
                 kind: z.enum(['spatial', 'intent', 'making']),
                 draft: z.boolean(),
-            }).strict()).min(1),
+                concept,
+            }).strict()).min(1).refine(items => new Set(items.map(item => item.slug)).size === items.length, {
+                message: 'Concept slugs must be unique.',
+            }),
         }).strict(),
         contact: z.object({
             eyebrow: text, title: text, body: text, note: text, bookingNote: text, footer: text,

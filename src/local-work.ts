@@ -21,3 +21,10 @@ export function localComposition(key: string): LocalComposition | undefined {
     }
     return cache.data[key];
 }
+
+// A local employer image's development URL, or nothing in production or when the file is missing.
+export function localImage(key: string): string | undefined {
+    if (!import.meta.env.DEV) return undefined;
+    if (!existsSync(join(process.cwd(), '.local', 'work', `${key}.webp`))) return undefined;
+    return `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}local-work/${key}.webp`;
+}

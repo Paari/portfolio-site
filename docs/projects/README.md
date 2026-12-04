@@ -18,16 +18,16 @@ The site tells one story, Present -> Past -> Future. The work fits that story:
 | Chapter | Meaning | Projects |
 | --- | --- | --- |
 | **Past / At Microsoft.** | Employer work on the Windows Experience team. Exploration is labelled as exploration, not shipped features. | Canvas desktop, Microsoft account home, AI across Microsoft products, Developer experience on Windows |
-| **Past / Before Microsoft.** | Products shaped with founders and clients through Rubico, plus one founder product of my own. | PixSeat, Scrappi, ISM FAST, DoRemember, e-hallpass |
-| **Future** | Independent concepts. Not client or employer work. | Future of multitasking, NoDesign design system, Decentralized file sync |
+| **Past / Before that.** | Products shaped with founders and clients through Rubico, plus one founder product of my own. | PixSeat, Scrappi, ISM FAST, DoRemember, e-hallpass |
+| **Future** | Independent concepts. Not client or employer work. | Future of multitasking, NoDesign, Fluid continuity |
 
 The homepage's "Going back to the past" rewind travels backwards in time:
 Microsoft first, then earlier work from newest to oldest. Every project
-appears there, grouped under "At Microsoft." and "Before Microsoft.", and on
+appears there, grouped under "At Microsoft." and "Before that.", and on
 the Past page, with its own page under `/work/<slug>/`.
 
 DoRemember connects Past and Future: its device-to-device sync idea is the
-seed of the Decentralized file sync concept.
+seed of the Fluid continuity concept.
 
 ## Status
 
@@ -42,9 +42,9 @@ seed of the Decentralized file sync concept.
 | 07 | ISM FAST | [before-microsoft/ism-fast.md](before-microsoft/ism-fast.md) | `/work/ism-fast/` | Case study | Yes |
 | 08 | DoRemember | [before-microsoft/doremember.md](before-microsoft/doremember.md) | `/work/doremember/` | Case study | No |
 | 09 | e-hallpass | [before-microsoft/e-hallpass.md](before-microsoft/e-hallpass.md) | `/work/e-hallpass/` | Case study | Yes |
-| F1 | Future of multitasking | [future/future-of-multitasking.md](future/future-of-multitasking.md) | `/future/` | Draft concept | Future chapter |
-| F2 | NoDesign design system | [future/nodesign.md](future/nodesign.md) | `/future/` | Placeholder | Future chapter |
-| F3 | Decentralized file sync | [future/decentralized-file-sync.md](future/decentralized-file-sync.md) | `/future/` | Draft concept | Future chapter |
+| F1 | Future of multitasking | [future/future-of-multitasking.md](future/future-of-multitasking.md) | `/future/future-of-multitasking/` | Concept with interactive sketch | Future chapter |
+| F2 | NoDesign | [future/nodesign.md](future/nodesign.md) | `/future/nodesign/` | Concept with interactive sketch | Future chapter |
+| F3 | Fluid continuity | [future/fluid-continuity.md](future/fluid-continuity.md) | `/future/fluid-continuity/` | Concept with interactive sketch | Future chapter |
 
 ## Sources
 
@@ -57,7 +57,8 @@ seed of the Decentralized file sync concept.
   plus your descriptions, design files, presentations, and research boards (each
   note lists them). Local review recordings exist in ignored
   `.local/review/`; they are development-only and not cleared for publication.
-- **Future:** existing concept copy, DoRemember's "The Vision" slide, and your list.
+- **Future:** your notes and briefs for each concept, your local NoDesign repository,
+  and DoRemember's "The Vision" slide.
 
 ## Visuals
 

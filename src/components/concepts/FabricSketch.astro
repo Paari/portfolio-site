@@ -1,0 +1,155 @@
+---
+// A personal computing fabric: one task composed across every device in the room, or handed to one device at a
+// time. Take a device away and its part moves to the next best one; bring it back and it takes its part again.
+// The moment and the internet are native inputs that CSS reads; composing, handing off, and presence need scripts.
+import type { content } from '../../site-content';
+type Sketch = Extract<typeof content.portfolio.future.experiments[number]['concept']['illustration'], { type: 'fabric' }>;
+interface Props { sketch: Sketch; note: string }
+const { sketch, note } = Astro.props;
+type Box = [number, number, number, number];
+const kinds = ['laptop', 'tablet', 'phone', 'watch'] as const;
+// [x, y, width, height] in stage percentages, for wide stages and for small screens.
+const wide: Box[] = [[3, 30, 40, 60], [47, 42, 24, 48], [74, 46, 12, 44], [89, 64, 9, 24]];
+const small: Box[] = [[4, 14, 92, 36], [4, 58, 46, 36], [55, 56, 22, 40], [81, 70, 16, 22]];
+const vars = (prefix: string, [x, y, w, h]: Box) => `--${prefix}x: ${x}%; --${prefix}y: ${y}%; --${prefix}w: ${w}%; --${prefix}h: ${h}%`;
+const top = ([x, y, w]: Box) => [x + w / 2, y] as const;
+const pairs = kinds.flatMap((_, a) => kinds.slice(a + 1).map((__, offset) => [a, a + 1 + offset] as const));
+const arc = (boxes: Box[], a: number, b: number) => {
+    const [ax, ay] = top(boxes[a]!);
+    const [bx, by] = top(boxes[b]!);
+    return `M${ax} ${ay}Q${(ax + bx) / 2} ${Math.min(ay, by) - 6 - Math.abs(bx - ax) * .18} ${bx} ${by}`;
+};
+const messages = JSON.stringify({
+    devices: sketch.devices.map(device => device.toLowerCase()),
+    composeStatus: sketch.composeStatus, handoffStatus: sketch.handoffStatus, alone: sketch.alone,
+    left: sketch.left, joined: sketch.joined,
+});
+---
+<figure class="sketch sketch--fabric" data-sketch data-fabric data-messages={messages}>
+    <div class="sketch-stage fx-stage" role="group" aria-label={sketch.label}>
+        <p class="fx-banner" aria-hidden="true"><span class="fx-local">{sketch.local}</span><span class="fx-offline">{sketch.offline}</span></p>
+        {[['wide', wide], ['small', small]].map(([name, boxes]) => <svg class={`fx-mesh fx-mesh--${name}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            {pairs.map(([a, b]) => <path d={arc(boxes as Box[], a, b)} data-a={a} data-b={b}/>)}
+        </svg>)}
+        {sketch.devices.map((device, index) => <div class="fx-device" data-device={index} data-kind={kinds[index]} data-holds={index} data-count="1" aria-hidden="true"
+            style={`${vars('', wide[index]!)}; ${vars('m', small[index]!)}`}>
+            <div class="fx-screen">
+                {sketch.scenarios.map((scenario, moment) => scenario.roles.map((role, part) => <p class="fx-role" data-s={moment} data-role={part}>
+                    <strong>{role.title}</strong><span>{role.detail}</span><em>{sketch.devices[part]}</em>
+                </p>))}
+                <p class="fx-idle">{sketch.idle}</p>
+                <p class="fx-away">{sketch.away}</p>
+            </div>
+            <span class="fx-label">{device}</span>
+        </div>)}
+        <span class="fx-packet" data-packet aria-hidden="true"></span>
+    </div>
+    <div class="fx-controls">
+        <fieldset class="sketch-options fx-group">
+            <legend>{sketch.moment}</legend>
+            <span class="fx-legend" aria-hidden="true">{sketch.moment}</span>
+            {sketch.scenarios.map((scenario, index) => <label class="sketch-choice">
+                <input type="radio" name="fabric-moment" value={index} checked={index === 0}/><strong>{scenario.name}</strong>
+            </label>)}
+        </fieldset>
+        <fieldset class="sketch-options fx-group">
+            <legend>{sketch.mode}</legend>
+            <span class="fx-legend" aria-hidden="true">{sketch.mode}</span>
+            <label class="sketch-choice"><input type="radio" name="fabric-mode" value="handoff" disabled/><strong>{sketch.handoff}</strong></label>
+            <label class="sketch-choice"><input type="radio" name="fabric-mode" value="compose" checked disabled/><strong>{sketch.compose}</strong></label>
+        </fieldset>
+        <fieldset class="sketch-options fx-group fx-presence">
+            <legend>{sketch.presence}</legend>
+            <span class="fx-legend" aria-hidden="true">{sketch.presence}</span>
+            {sketch.devices.map((device, index) => <label class="sketch-choice fx-check">
+                <input type="checkbox" name="fabric-device" value={index} checked disabled/><span aria-hidden="true"></span><strong>{device}</strong>
+            </label>)}
+        </fieldset>
+        <div class="fx-side">
+            <label class="sketch-choice fx-check"><input type="checkbox" name="fabric-internet" checked/><span aria-hidden="true"></span><strong>{sketch.internet}</strong></label>
+            <p class="sketch-meter" data-meter hidden><span>{sketch.working}</span><strong data-meter-value></strong></p>
+        </div>
+    </div>
+    <div class="sketch-status" aria-live="polite"><p class="fx-status" data-status hidden></p></div>
+    <figcaption><span>{note}</span> {sketch.caption}</figcaption>
+</figure>
+<script>
+    import { mountFabricSketch } from '../../scripts/fabric-sketch';
+    mountFabricSketch();
+</script>
+<style>
+    .fx-stage { font-size: max(8px, 1.15cqi); }
+    .fx-banner { position: absolute; top: 5%; left: 0; right: 0; z-index: 2; margin: 0; text-align: center; }
+    .fx-banner span { display: inline-block; padding: .4em .9em; border: 1px solid var(--ink); background: var(--paper); font-family: var(--font-mono); font-size: .95em; color: var(--ink); }
+    .fx-offline { display: none !important; }
+    .sketch--fabric:not(:has([name="fabric-internet"]:checked)) .fx-local { display: none; }
+    .sketch--fabric:not(:has([name="fabric-internet"]:checked)) .fx-offline { display: inline-block !important; border-color: rgb(var(--concept-rgb)); box-shadow: inset 0 -.3em 0 rgb(var(--concept-rgb)); }
+    .fx-mesh { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .fx-mesh--small { display: none; }
+    .fx-mesh path { fill: none; stroke: rgb(var(--concept-rgb)); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 4 4; transition: opacity .4s var(--ease); }
+    .fx-mesh path[data-off] { opacity: 0; }
+    .sketch--fabric:has([value="handoff"]:checked) .fx-mesh path { opacity: .2; stroke: var(--ink); }
+    .sketch--fabric:has([value="handoff"]:checked) .fx-mesh path[data-off] { opacity: 0; }
+
+    .fx-device { position: absolute; z-index: 1; left: var(--x); top: var(--y); width: var(--w); height: var(--h); display: flex; flex-direction: column; transition: opacity .4s var(--ease); }
+    .fx-screen {
+        position: relative; flex: 1; min-height: 0; overflow: hidden; display: grid; align-content: start; gap: .7em; padding: .8em;
+        border: 2px solid var(--ink); background: var(--paper); container-type: inline-size; transition: border-color .3s var(--ease);
+    }
+    .fx-device[data-kind="laptop"] .fx-screen { margin: 0 4%; }
+    .fx-device[data-kind="laptop"]::after { content: ''; order: 1; height: .8em; border: 1px solid var(--ink); border-top: 0; background: rgb(var(--ink-rgb) / .08); }
+    .fx-label { order: 2; margin-top: .4em; font-family: var(--font-mono); font-size: .9em; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); }
+    .fx-role { display: none; gap: .25em; margin: 0; padding-left: .7em; border-left: .3em solid rgb(var(--concept-rgb)); }
+    .fx-role strong { font-size: clamp(9px, 9cqi, 1.4em); font-weight: 500; line-height: 1.1; letter-spacing: -.02em; color: var(--ink); }
+    .fx-role span { font-size: clamp(8px, 6cqi, 1em); line-height: 1.3; color: var(--ink-soft); }
+    .fx-role em { display: none; font-family: var(--font-mono); font-size: clamp(7px, 5cqi, .85em); font-style: normal; text-transform: uppercase; letter-spacing: .05em; color: var(--concept-color); }
+    .fx-device[data-holds~="0"] .fx-role[data-role="0"],
+    .fx-device[data-holds~="1"] .fx-role[data-role="1"],
+    .fx-device[data-holds~="2"] .fx-role[data-role="2"],
+    .fx-device[data-holds~="3"] .fx-role[data-role="3"] { display: grid; }
+    /* A part borrowed from a device that left names where it came from. */
+    .fx-device[data-device="0"] .fx-role:not([data-role="0"]) em,
+    .fx-device[data-device="1"] .fx-role:not([data-role="1"]) em,
+    .fx-device[data-device="2"] .fx-role:not([data-role="2"]) em,
+    .fx-device[data-device="3"] .fx-role:not([data-role="3"]) em { display: block; }
+    .sketch--fabric:has([value="handoff"]:checked) .fx-role em { display: none; }
+    .sketch--fabric:has([name="fabric-moment"][value="0"]:checked) .fx-role:not([data-s="0"]),
+    .sketch--fabric:has([name="fabric-moment"][value="1"]:checked) .fx-role:not([data-s="1"]),
+    .sketch--fabric:has([name="fabric-moment"][value="2"]:checked) .fx-role:not([data-s="2"]),
+    .sketch--fabric:has([name="fabric-moment"][value="3"]:checked) .fx-role:not([data-s="3"]) { display: none; }
+    /* Holding many parts at once is crowded; that is the point of handing off. */
+    .fx-device:is([data-count="3"], [data-count="4"]) .fx-screen { gap: .45em; padding: .6em; }
+    .fx-device:is([data-count="3"], [data-count="4"]) .fx-role span { display: none; }
+    .fx-idle, .fx-away { display: none; margin: auto; font-family: var(--font-mono); font-size: clamp(7px, 7cqi, 1em); text-align: center; color: var(--ink-faint); }
+    .fx-device[data-holds=""]:not([data-away]) .fx-idle { display: block; }
+    .fx-device[data-holds=""]:not([data-away]) .fx-screen { border-color: rgb(var(--ink-rgb) / .3); }
+    .fx-device[data-away] { opacity: .35; }
+    .fx-device[data-away] .fx-screen { border-style: dashed; }
+    .fx-device[data-away] .fx-away { display: block; }
+    .fx-packet { position: absolute; z-index: 3; top: 0; left: 0; width: var(--cell); height: var(--cell); background: rgb(var(--concept-rgb)); opacity: 0; pointer-events: none; }
+
+    .fx-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin-top: 12px; }
+    .fx-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; }
+    .fx-legend { grid-column: 1 / -1; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+    .fx-group .sketch-choice { align-content: center; }
+    .fx-check { grid-template-columns: auto 1fr; align-items: center; gap: 10px; }
+    .fx-check span { width: 1rem; height: 1rem; border: 1px solid var(--ink); }
+    .fx-check:has(input:checked) span { background: var(--ink); box-shadow: inset 0 0 0 3px var(--paper); }
+    .fx-check:has(input:checked) { box-shadow: none; }
+    .fx-side { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; align-self: end; }
+    .fx-side .sketch-choice { flex: 1 1 12rem; }
+    .sketch--fabric .fx-status { display: block; }
+    .sketch--fabric .fx-status[hidden] { display: none; }
+
+    @media (max-width: 760px) {
+        .fx-controls { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+        .fx-stage { font-size: max(8px, 1.9cqi); }
+        .fx-banner { top: 3%; }
+        .fx-mesh--wide { display: none; }
+        .fx-mesh--small { display: block; }
+        .fx-device { left: var(--mx); top: var(--my); width: var(--mw); height: var(--mh); }
+        .fx-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+</style>

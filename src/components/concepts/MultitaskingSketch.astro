@@ -1,0 +1,216 @@
+---
+// Multitasking across devices in three phases: separate screens, screens as viewports onto one canvas,
+// and ambient work that follows you. The stage is decorative; the phase copy below it carries the meaning.
+// Phases are native radios, so stepping through works without JavaScript; scripts add the decision meter.
+import type { content } from '../../site-content';
+type Sketch = Extract<typeof content.portfolio.future.experiments[number]['concept']['illustration'], { type: 'multitasking' }>;
+interface Props { sketch: Sketch; note: string }
+const { sketch, note } = Astro.props;
+const kinds = ['laptop', 'phone', 'headset', 'voice'] as const;
+type Box = [number, number, number, number];
+// Device frames per phase, in stage percentages: [x, y, width, height]. Desktop, then small screens.
+const frames: Record<typeof kinds[number], { wide: [Box, Box, Box]; small: [Box, Box, Box] }> = {
+    laptop: { wide: [[3, 7, 40, 56], [2, 6, 36, 56], [2, 6, 36, 56]], small: [[3, 4, 58, 34], [2, 3, 58, 36], [2, 3, 58, 36]] },
+    phone: { wide: [[46, 7, 13, 56], [45.5, 3, 13, 48], [45.5, 3, 13, 48]], small: [[66, 4, 30, 34], [64, 2, 26, 32], [64, 2, 26, 32]] },
+    headset: { wide: [[62, 7, 26, 24], [65, 9, 33, 52], [1, 1.5, 98, 64]], small: [[3, 42, 52, 20], [14, 37, 72, 32], [1, 1, 98, 68]] },
+    voice: { wide: [[62, 37, 10, 26], [39, 54, 6, 12], [39, 54, 6, 12]], small: [[60, 42, 18, 20], [84, 56, 12, 10], [84, 56, 12, 10]] },
+};
+const groups: { wide: Box; small: Box }[] = [
+    { wide: [4, 11, 32, 44], small: [5, 7, 54, 28] },
+    { wide: [40, 7, 24, 38], small: [62, 6, 32, 24] },
+    { wide: [68, 15, 28, 38], small: [18, 41, 64, 24] },
+];
+const vars = (prefix: string, boxes: Box[]) => boxes.map((box, phase) =>
+    ['x', 'y', 'w', 'h'].map((key, index) => `--${prefix}${key}${phase}: ${box[index]}%`).join('; ')).join('; ');
+const place = (wide: Box, small: Box) => `${vars('', [wide])}; ${vars('m', [small])}`;
+const badge = (device: number, app: number) => (device * 3 + app * 5) % 7 + 1;
+---
+<figure class="sketch sketch--multitasking" data-sketch>
+    <div class="sketch-controls sketch-controls--top">
+        <fieldset class="sketch-phases">
+            <legend>{sketch.legend}</legend>
+            {sketch.phases.map((phase, index) => <label class="sketch-choice">
+                <input type="radio" name="multitasking-phase" value={index} data-p={index} checked={index === 0}/>
+                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><strong>{phase.label}</strong>
+            </label>)}
+        </fieldset>
+        <p class="sketch-meter" data-meter hidden><span>{sketch.choices}</span><strong data-meter-value></strong></p>
+    </div>
+    <div class="sketch-stage mt-stage" role="group" aria-label={sketch.label}>
+        <div class="mt-canvas" aria-hidden="true">
+            {sketch.groups.map((group, index) => <div class="mt-group" data-group={index} style={place(groups[index]!.wide, groups[index]!.small)}>
+                <span class="sketch-tag">{group}</span>
+                <i class="mt-win"></i><i class="mt-win"></i>
+                <b class="mt-chip" data-count data-in="1">{sketch.switch}</b>
+            </div>)}
+        </div>
+        <span class="sketch-tag mt-room" aria-hidden="true">{sketch.room}</span>
+        {sketch.devices.map((device, index) => {
+            const kind = kinds[index]!;
+            return <div class="mt-device" data-device={kind} aria-hidden="true"
+                style={`${vars('', frames[kind].wide)}; ${vars('m', frames[kind].small)}`}>
+                <div class="mt-silo">{device.apps.map((app, position) => <span class="mt-app" data-count data-in="0">
+                    <b>{app}</b><em>{badge(index, position)}</em>
+                </span>)}</div>
+                {kind === 'voice' && <span class="mt-wave"><i></i><i></i><i></i><i></i><i></i></span>}
+                <span class="mt-label">{device.name}</span>
+            </div>;
+        })}
+        <p class="mt-voice-line" aria-hidden="true">{sketch.voice}</p>
+        <div class="mt-rail">
+            <div class="mt-alerts" aria-hidden="true">{sketch.notifications.map(notification => <p>
+                <span>{notification}</span><b data-count data-in="0">{sketch.open}</b><b data-count data-in="0">{sketch.dismiss}</b>
+            </p>)}</div>
+            <div class="mt-tasks" aria-hidden="true">
+                <span class="sketch-tag">{sketch.background}</span>
+                {sketch.tasks.map((task, index) => <p data-waiting={index === sketch.tasks.length - 1 ? '' : undefined}>
+                    <span>{task.name}</span><i class="mt-progress"><i></i></i>
+                    <b data-count={index === sketch.tasks.length - 1 ? '' : undefined} data-in="1">{task.state}</b>
+                </p>)}
+            </div>
+            <div class="mt-summary">
+                <p>{sketch.summary}</p>
+                <button type="button" data-review data-count data-in="2" disabled>{sketch.action}</button>
+                <p class="mt-result" data-result hidden>{sketch.result}</p>
+            </div>
+        </div>
+    </div>
+    <div class="sketch-status" aria-live="polite">
+        {sketch.phases.map((phase, index) => <p data-copy={index}><strong>{phase.title}</strong> {phase.body}</p>)}
+    </div>
+    <figcaption><span>{note}</span> {sketch.caption}</figcaption>
+</figure>
+<script>
+    import { mountPhasedSketches } from '../../scripts/concept-sketch';
+    mountPhasedSketches();
+    for (const root of document.querySelectorAll<HTMLElement>('.sketch--multitasking')) {
+        const review = root.querySelector<HTMLButtonElement>('[data-review]');
+        const result = root.querySelector<HTMLElement>('[data-result]');
+        if (!review || !result) continue;
+        review.disabled = false;
+        review.addEventListener('click', () => {
+            result.hidden = false;
+            review.hidden = true;
+            root.dispatchEvent(new CustomEvent('sketchchange'));
+        });
+        root.addEventListener('change', () => {
+            result.hidden = true;
+            review.hidden = false;
+            root.dispatchEvent(new CustomEvent('sketchchange'));
+        });
+    }
+</script>
+<style>
+    /* Phase selectors: the checked radio drives every frame, so the sketch also works without scripts. */
+    .mt-stage { --phase-ease: cubic-bezier(.65, 0, .35, 1); font-size: max(8px, 1.15cqi); }
+    .mt-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity .6s var(--ease); }
+    .mt-group { position: absolute; left: var(--x0); top: var(--y0); width: var(--w0); height: var(--h0); }
+    .mt-group .sketch-tag { top: 0; left: 0; color: var(--ink); }
+    .mt-win { position: absolute; display: block; border: 1px solid var(--ink); background: var(--paper); box-shadow: .5em .5em 0 rgb(var(--ink-rgb) / .08); }
+    .mt-win::before { content: ''; position: absolute; inset: 0 0 auto; height: 1.4em; border-bottom: 1px solid var(--ink); background: rgb(var(--ink-rgb) / .06); }
+    .mt-win:nth-of-type(1) { left: 0; top: 18%; width: 64%; height: 58%; }
+    .mt-win:nth-of-type(2) { right: 0; bottom: 0; width: 52%; height: 50%; }
+    .mt-group[data-group="1"] .mt-win:nth-of-type(2) { background: rgb(var(--ink-rgb) / .12); }
+    .mt-chip { position: absolute; right: 0; top: 0; padding: .2em .6em; border: 1px solid var(--ink); background: var(--paper); font-family: var(--font-mono); font-size: .85em; font-weight: 400; opacity: 0; transition: opacity .3s var(--ease); }
+
+    .mt-device {
+        position: absolute; left: var(--x0); top: var(--y0); width: var(--w0); height: var(--h0); z-index: 2;
+        border: 1px solid var(--ink); background: var(--paper);
+        transition: left .8s var(--phase-ease), top .8s var(--phase-ease), width .8s var(--phase-ease), height .8s var(--phase-ease),
+            background-color .5s var(--ease), border-color .5s var(--ease);
+    }
+    /* Corner brackets: what is left of a frame once its chrome has dissolved. */
+    .mt-device::before {
+        content: ''; position: absolute; inset: -1px; opacity: 0; pointer-events: none; transition: opacity .5s var(--ease);
+        --c: calc(var(--cell) * 1.5);
+        background:
+            linear-gradient(var(--ink), var(--ink)) top left / var(--c) 2px no-repeat, linear-gradient(var(--ink), var(--ink)) top left / 2px var(--c) no-repeat,
+            linear-gradient(var(--ink), var(--ink)) top right / var(--c) 2px no-repeat, linear-gradient(var(--ink), var(--ink)) top right / 2px var(--c) no-repeat,
+            linear-gradient(var(--ink), var(--ink)) bottom left / var(--c) 2px no-repeat, linear-gradient(var(--ink), var(--ink)) bottom left / 2px var(--c) no-repeat,
+            linear-gradient(var(--ink), var(--ink)) bottom right / var(--c) 2px no-repeat, linear-gradient(var(--ink), var(--ink)) bottom right / 2px var(--c) no-repeat;
+    }
+    .mt-label { position: absolute; left: .6em; bottom: .5em; font-family: var(--font-mono); font-size: .9em; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); }
+    .mt-silo { position: absolute; inset: .7em .7em 2.2em; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7em), 1fr)); grid-auto-rows: minmax(0, 1fr); gap: .5em; transition: opacity .4s var(--ease); }
+    .mt-app { position: relative; display: flex; align-items: flex-start; padding: .5em; border: 1px solid rgb(var(--ink-rgb) / .35); background: rgb(var(--ink-rgb) / .03); }
+    .mt-app b { overflow: hidden; font-family: var(--font-mono); font-size: .9em; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+    .mt-app em { position: absolute; top: -.6em; right: -.6em; display: grid; place-items: center; width: 1.6em; height: 1.6em; background: rgb(var(--r)); color: #fff; font-family: var(--font-pixel); font-size: .85em; font-style: normal; }
+    .mt-app:nth-child(3n + 2) em { background: rgb(var(--b)); }
+    .mt-app:nth-child(3n) em { background: rgb(var(--g)); color: #111; }
+    .mt-wave { position: absolute; inset: 22% 18% 40%; display: flex; align-items: center; justify-content: space-between; opacity: 0; transition: opacity .4s var(--ease); }
+    .mt-wave i { width: 12%; height: 30%; background: var(--ink); }
+    .mt-wave i:nth-child(2), .mt-wave i:nth-child(4) { height: 65%; }
+    .mt-wave i:nth-child(3) { height: 100%; background: rgb(var(--concept-rgb)); }
+    .mt-room { top: 3%; left: 3%; z-index: 3; opacity: 0; color: var(--concept-color); transition: opacity .4s var(--ease); }
+    .mt-voice-line {
+        position: absolute; z-index: 3; left: 46.5%; top: 55%; max-width: 22%; margin: 0; padding: .5em .8em; opacity: 0;
+        border: 1px solid var(--ink); background: var(--paper); font-size: 1.05em; line-height: 1.35; color: var(--ink); transition: opacity .4s var(--ease);
+    }
+
+    .mt-rail { position: absolute; left: 2%; right: 2%; top: 70%; bottom: 4%; z-index: 4; }
+    .mt-rail > div { position: absolute; inset: 0; transition: opacity .4s var(--ease), visibility 0s linear .4s; }
+    .mt-alerts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24em), 1fr)); align-content: start; gap: .4em .8em; }
+    .mt-alerts p { display: flex; align-items: center; gap: .6em; margin: 0; padding: .35em .5em; border: 1px solid rgb(var(--ink-rgb) / .35); background: var(--paper); font-size: .95em; }
+    .mt-alerts span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mt-alerts b, .mt-tasks b { padding: .1em .5em; border: 1px solid var(--ink); font-family: var(--font-mono); font-size: .85em; font-weight: 400; white-space: nowrap; }
+    .mt-tasks { display: grid; align-content: start; gap: .5em; padding-top: 1.8em; }
+    .mt-tasks .sketch-tag { top: 0; left: 0; }
+    .mt-tasks p { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; align-items: center; gap: 1em; margin: 0; font-size: .95em; }
+    .mt-tasks span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mt-tasks b { border-color: transparent; color: var(--ink-soft); }
+    .mt-tasks [data-waiting] b { border-color: var(--ink); color: var(--ink); box-shadow: inset 0 -.3em 0 rgb(var(--concept-rgb)); }
+    .mt-progress { position: relative; height: .7em; background: rgb(var(--ink-rgb) / .1); }
+    .mt-progress i { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--ink); }
+    [data-waiting] .mt-progress i { width: 70%; background: rgb(var(--concept-rgb)); }
+    .mt-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .8em 1.2em; padding: 1em 1.2em; border: 1px solid var(--ink); background: var(--paper); }
+    .mt-rail > .mt-summary { top: auto; }
+    .mt-summary p { margin: 0; font-size: 1.35em; line-height: 1.25; letter-spacing: -.02em; color: var(--ink); }
+    .mt-summary button {
+        padding: .5em 1.1em; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); font: inherit; font-family: var(--font-mono);
+        font-size: max(11px, 1em); cursor: pointer;
+    }
+    .mt-summary button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .mt-summary .mt-result { flex-basis: 100%; font-size: 1.05em; color: var(--ink-soft); }
+    .mt-tasks, .mt-summary { opacity: 0; visibility: hidden; }
+
+    /* Phase 2: viewports onto one canvas; background work in one place. */
+    .sketch--multitasking:has([data-p="1"]:checked) .mt-device,
+    .sketch--multitasking:has([data-p="2"]:checked) .mt-device { background-color: transparent; border-width: 2px; }
+    .sketch--multitasking:has([data-p="1"]:checked) .mt-device { left: var(--x1); top: var(--y1); width: var(--w1); height: var(--h1); }
+    .sketch--multitasking:has([data-p="2"]:checked) .mt-device { left: var(--x2); top: var(--y2); width: var(--w2); height: var(--h2); border-color: transparent; }
+    .sketch--multitasking:has([data-p="2"]:checked) .mt-device::before { opacity: 1; }
+    .sketch--multitasking:not(:has([data-p="0"]:checked)) :is(.mt-canvas, .mt-chip) { opacity: 1; }
+    .sketch--multitasking:not(:has([data-p="0"]:checked)) .mt-silo { opacity: 0; }
+    .sketch--multitasking:not(:has([data-p="0"]:checked)) .mt-device[data-device="voice"] { background-color: var(--paper); }
+    .sketch--multitasking:not(:has([data-p="0"]:checked)) .mt-alerts,
+    .sketch--multitasking:has([data-p="2"]:checked) .mt-tasks { opacity: 0; visibility: hidden; }
+    .sketch--multitasking:has([data-p="1"]:checked) .mt-tasks,
+    .sketch--multitasking:has([data-p="2"]:checked) .mt-summary { opacity: 1; visibility: visible; transition-delay: .2s, 0s; }
+    /* Phase 3: the canvas reaches into the room and answers to the voice; one next step remains. */
+    .sketch--multitasking:has([data-p="2"]:checked) :is(.mt-room, .mt-voice-line, .mt-wave) { opacity: 1; transition-delay: .5s; }
+    .sketch--multitasking:has([data-p="2"]:checked) .mt-chip { opacity: 0; }
+    .sketch--multitasking:has([data-p="2"]:checked) .mt-group:not([data-group="0"]) { opacity: .45; }
+    .sketch--multitasking:has([data-p="2"]:checked) .mt-group[data-group="0"] .mt-win { border-color: rgb(var(--concept-rgb)); box-shadow: .5em .5em 0 rgb(var(--concept-rgb) / .2); }
+    .sketch--multitasking:has([data-p="2"]:checked) .mt-device[data-device="headset"] .mt-label { left: auto; right: .6em; bottom: .5em; color: var(--concept-color); }
+    .mt-group { transition: opacity .5s var(--ease); }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .sketch--multitasking:has([data-p="1"]:checked) .mt-progress i { animation: mt-fill 2.4s steps(8, end) both .4s; }
+        .sketch--multitasking:has([data-p="2"]:checked) .mt-wave i { animation: mt-wave 1.2s steps(3, end) infinite alternate; }
+        .mt-wave i:nth-child(2n) { animation-delay: -.6s !important; }
+        @keyframes mt-fill { from { width: 0; } }
+        @keyframes mt-wave { to { scale: 1 .4; } }
+    }
+    @media (max-width: 640px) {
+        .mt-stage { font-size: max(8px, 1.9cqi); }
+        .mt-group { left: var(--mx0); top: var(--my0); width: var(--mw0); height: var(--mh0); }
+        .mt-device { left: var(--mx0); top: var(--my0); width: var(--mw0); height: var(--mh0); }
+        .sketch--multitasking:has([data-p="1"]:checked) .mt-device { left: var(--mx1); top: var(--my1); width: var(--mw1); height: var(--mh1); }
+        .sketch--multitasking:has([data-p="2"]:checked) .mt-device { left: var(--mx2); top: var(--my2); width: var(--mw2); height: var(--mh2); }
+        .mt-voice-line { left: auto; right: 17%; top: 58%; max-width: 52%; }
+        .mt-rail { top: 72%; bottom: 3%; }
+        .mt-alerts p:nth-child(n + 4) { display: none; }
+        .mt-tasks p { grid-template-columns: minmax(0, 1fr) auto; }
+        .mt-tasks .mt-progress { grid-column: 1 / -1; grid-row: 2; }
+        .mt-tasks p:nth-of-type(2) { display: none; }
+    }
+</style>

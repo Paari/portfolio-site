@@ -1,10 +1,13 @@
 ---
 import TimeIllustration from './TimeIllustration.astro';
+import ProjectArt from './ProjectArt.astro';
+import { localImage } from '../local-work';
 import { content, workImages } from '../site-content';
 interface Props { project: typeof content.portfolio.projects[number]; reveal?: boolean; }
 const { project, reveal = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const cover = project.stage === 'case-study' && project.cover ? workImages[project.cover] : undefined;
+const art = !cover && project.stage === 'case-study' ? project.art : undefined;
 ---
 <article class="work-card" data-stage={project.stage}>
     <a href={`${base}work/${project.slug}/`}>
@@ -12,7 +15,7 @@ const cover = project.stage === 'case-study' && project.cover ? workImages[proje
             <div class="preview-surface">
                 {cover
                     ? <img src={cover.src} width={cover.width} height={cover.height} alt="" loading="lazy" decoding="async"/>
-                    : <TimeIllustration kind={project.kind}/>}
+                    : art ? <ProjectArt kind={art.kind} images={art.local.map(localImage)}/> : <TimeIllustration kind={project.kind}/>}
             </div>
             <span class="work-number" aria-hidden="true" data-count-up>{project.number}</span><span class="work-open" aria-hidden="true">↗</span>
             <span class="preview-reticle" aria-hidden="true">

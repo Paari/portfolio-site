@@ -1,0 +1,253 @@
+---
+// The NoDesign trip-booking stress test in three phases. Phase one and two are decorative pictures of chrome
+// melting away; phase three is live: the departure is the control, and booking crosses the Materialization
+// Threshold. Phases, departure, arrival, and total work without scripts; booking needs them.
+import type { content } from '../../site-content';
+type Sketch = Extract<typeof content.portfolio.future.experiments[number]['concept']['illustration'], { type: 'nodesign' }>;
+interface Props { sketch: Sketch; note: string }
+const { sketch, note } = Astro.props;
+const chosen = Math.min(1, sketch.options.length - 1);
+const money = (value: number) => `${sketch.currency}${value.toLocaleString('en-IN')}`;
+const delta = (value: number) => value === 0 ? '' : `${value > 0 ? '+' : '−'}${money(Math.abs(value))}`;
+// A small pixel "photograph" of a quiet room: a window of light in a dark wall, dithered.
+const photo = Array.from({ length: 16 * 9 }, (_, index) => {
+    const x = index % 16;
+    const y = Math.floor(index / 16);
+    const light = x > 8 && x < 14 && y > 0 && y < 6;
+    const noise = ((x * 7 + y * 13) % 5) / 10;
+    return light ? .15 + noise * .3 : y > 6 ? .55 + noise * .2 : .75 + noise * .25;
+});
+const state = JSON.stringify({
+    currency: sketch.currency,
+    options: sketch.options,
+    booked: sketch.booked,
+});
+---
+<figure class="sketch sketch--nodesign" data-sketch data-nodesign data-state="explore" data-options={state}>
+    <div class="sketch-controls sketch-controls--top">
+        <fieldset class="sketch-phases">
+            <legend>{sketch.legend}</legend>
+            {sketch.phases.map((phase, index) => <label class="sketch-choice">
+                <input type="radio" name="nodesign-phase" value={index} data-p={index} checked={index === 0}/>
+                <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><strong>{phase.label}</strong>
+            </label>)}
+        </fieldset>
+        <p class="sketch-meter" data-meter hidden><span>{sketch.boxes}</span><strong data-meter-value></strong></p>
+    </div>
+    <div class="sketch-stage nd-stage" role="group" aria-label={sketch.label}>
+        <div class="nd-view nd-container" aria-hidden="true">
+            <div class="nd-bar" data-count data-in="0"><i></i><span></span><span></span><span></span><b></b></div>
+            <div class="nd-form">
+                {sketch.fields.map(field => <span class="nd-input" data-count data-in="0">{field}</span>)}
+                <b class="nd-search" data-count data-in="0">{sketch.search}</b>
+            </div>
+            <div class="nd-body">
+                <div class="nd-filters" data-count data-in="0">
+                    <strong>{sketch.filters}</strong>
+                    {sketch.filterOptions.map(option => <span><i data-count data-in="0"></i>{option}</span>)}
+                </div>
+                <div class="nd-cards">
+                    {sketch.options.slice(0, 3).map(option => <div class="nd-card" data-count data-in="0">
+                        <i class="nd-thumb"></i><strong>{option.depart} - {option.arrive}</strong><span>{money(option.total)}</span>
+                        <em data-count data-in="0">{sketch.deal}</em><b data-count data-in="0">{sketch.select}</b>
+                    </div>)}
+                </div>
+            </div>
+        </div>
+
+        <div class="nd-view nd-melt" aria-hidden="true">
+            <p class="nd-brief">{sketch.brief.map((phrase, index) => <span data-budget={index === 3 ? '' : undefined}>{phrase}{index === 3 &&
+                <i class="nd-scrub" data-count data-in="1"><i></i></i>}</span>)}</p>
+            <p class="nd-melt-flight"><strong>{sketch.options[chosen]!.depart}</strong><i></i>{sketch.duration}<i></i><strong>{sketch.options[chosen]!.arrive}</strong><span>{sketch.note}</span></p>
+            <div class="nd-melt-stay"><span class="nd-photo">{photo.map(tone => <i style={`--t: ${tone.toFixed(2)}`}></i>)}</span><p>{sketch.place}</p></div>
+            <b class="nd-anchor" data-count data-in="1">{sketch.book}</b>
+        </div>
+
+        <div class="nd-view nd-field">
+            <div class="nd-zone nd-time-zone">
+                <fieldset class="nd-departure sketch-options" data-departure>
+                    <legend>{sketch.departure}</legend>
+                    {sketch.options.map((option, index) => <label class="nd-option">
+                        <input type="radio" name="nodesign-departure" value={index} checked={index === chosen}/>
+                        <span class="nd-depart">{option.depart}</span>
+                        <span class="nd-delta" data-delta>{delta(option.total - sketch.options[chosen]!.total)}</span>
+                    </label>)}
+                </fieldset>
+                <span class="nd-span" aria-hidden="true"><i></i>{sketch.duration}<i></i></span>
+                <span class="nd-arrive">{sketch.options.map((option, index) => <span data-o={index}>{option.arrive}</span>)}</span>
+                <span class="nd-note">{sketch.note}</span>
+            </div>
+            <div class="nd-zone nd-place-zone">
+                <span class="nd-photo" aria-hidden="true">{photo.map(tone => <i style={`--t: ${tone.toFixed(2)}`}></i>)}</span>
+                <p>{sketch.place}</p>
+            </div>
+            <div class="nd-zone nd-cost-zone">
+                <p class="nd-total"><span>{sketch.total}</span> {sketch.options.map((option, index) => <strong data-o={index}>{money(option.total)}</strong>)}</p>
+                <button type="button" class="nd-book" data-book disabled>{sketch.book}</button>
+            </div>
+            <div class="nd-threshold" data-threshold data-count data-in="2" hidden role="group" aria-labelledby="nd-confirm">
+                <p id="nd-confirm" class="nd-confirm">{sketch.confirm}</p>
+                <dl>
+                    <div><dt>{sketch.departure}</dt><dd data-fact="time"></dd></div>
+                    <div><dt>{sketch.note}</dt><dd>{sketch.place}</dd></div>
+                    <div><dt>{sketch.total}</dt><dd data-fact="total"></dd></div>
+                </dl>
+                <div class="nd-threshold-actions">
+                    <button type="button" class="nd-hold" data-hold><span class="nd-hold-fill" aria-hidden="true"></span><span>{sketch.hold}</span></button>
+                    <button type="button" class="nd-cancel" data-cancel>{sketch.cancel}</button>
+                </div>
+            </div>
+            <div class="nd-booked" data-booked hidden>
+                <p data-booked-text></p>
+                <button type="button" data-again>{sketch.again}</button>
+            </div>
+        </div>
+    </div>
+    <ol class="nd-verbs" data-verbs aria-hidden="true" hidden>{sketch.verbs.map((verb, index) => <li data-verb={index}>{verb}</li>)}</ol>
+    <div class="sketch-status" aria-live="polite">
+        {sketch.phases.map((phase, index) => <p data-copy={index}><strong>{phase.title}</strong> {phase.body}</p>)}
+    </div>
+    <figcaption><span>{note}</span> {sketch.caption}</figcaption>
+</figure>
+<script>
+    import { mountNoDesignSketch } from '../../scripts/nodesign-sketch';
+    mountNoDesignSketch();
+</script>
+<style define:vars={{ count: sketch.fields.length }}>
+    .nd-stage { font-size: max(8px, 1.2cqi); }
+    .nd-view { position: absolute; inset: 4% 3.5%; opacity: 0; visibility: hidden; transition: opacity .45s var(--ease), visibility 0s linear .45s; }
+    .sketch--nodesign:has([data-p="0"]:checked) .nd-container,
+    .sketch--nodesign:has([data-p="1"]:checked) .nd-melt,
+    .sketch--nodesign:has([data-p="2"]:checked) .nd-field { opacity: 1; visibility: visible; transition-delay: .15s, 0s; }
+
+    /* Phase 1: container UI. Every element is a box. */
+    .nd-container { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 3%; }
+    .nd-bar { display: flex; align-items: center; gap: 4%; height: 3.2em; padding: 0 2%; border: 1px solid var(--ink); background: rgb(var(--ink-rgb) / .04); }
+    .nd-bar i { width: 1.6em; height: 1.6em; background: var(--ink); }
+    .nd-bar span { width: 8%; height: .6em; background: rgb(var(--ink-rgb) / .3); }
+    .nd-bar b { width: 1.8em; height: 1.8em; margin-left: auto; border: 1px solid var(--ink); }
+    .nd-form { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)) auto; gap: 1.5%; }
+    .nd-input, .nd-search, .nd-filters, .nd-card, .nd-filters i, .nd-card em, .nd-card b {
+        border: 1px solid var(--ink); box-shadow: .35em .35em 0 rgb(var(--ink-rgb) / .1);
+    }
+    .nd-input { padding: .8em; font-family: var(--font-mono); font-size: .9em; color: var(--ink-soft); }
+    .nd-search { display: grid; place-items: center; padding: 0 1.6em; background: var(--ink); color: var(--paper); font-family: var(--font-mono); font-weight: 400; }
+    .nd-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 2%; min-height: 0; }
+    .nd-filters { display: grid; align-content: start; gap: .7em; padding: 1em; font-size: .95em; }
+    .nd-filters span { display: flex; align-items: center; gap: .6em; color: var(--ink-soft); }
+    .nd-filters i { width: .9em; height: .9em; box-shadow: none; }
+    .nd-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3%; min-height: 0; }
+    .nd-card { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; gap: .5em; padding: .8em; }
+    .nd-thumb { background: rgb(var(--ink-rgb) / .14); }
+    .nd-card strong { font-size: .95em; font-weight: 500; }
+    .nd-card span { font-family: var(--font-mono); font-size: .9em; }
+    .nd-card em { position: absolute; top: 1.2em; left: 1.2em; padding: .1em .5em; background: rgb(var(--r)); color: #fff; font-style: normal; font-size: .85em; }
+    .nd-card b { padding: .4em; text-align: center; font-family: var(--font-mono); font-size: .9em; font-weight: 400; }
+
+    /* Phase 2: melting chrome. A living brief; one control appears under the phrase you reach for. */
+    .nd-melt { display: grid; align-content: start; gap: 6%; }
+    .nd-brief { display: flex; flex-wrap: wrap; gap: .4em 1.2em; margin: 2% 0 0; font-size: 2.3em; line-height: 1.2; letter-spacing: -.035em; color: var(--ink); }
+    .nd-brief > span { position: relative; text-decoration: underline 1px rgb(var(--ink-rgb) / .3); text-underline-offset: .2em; }
+    .nd-brief > span:not(:last-child)::after { content: '/'; margin-left: 1.2em; text-decoration: none; display: inline-block; color: var(--ink-faint); }
+    .nd-scrub { position: absolute; left: 0; right: 1.6em; top: calc(100% + .35em); height: .18em; background: rgb(var(--ink-rgb) / .2); }
+    .nd-scrub i { position: absolute; top: -.25em; left: 56%; width: .7em; height: .7em; background: rgb(var(--concept-rgb)); }
+    .nd-melt-flight { display: flex; flex-wrap: wrap; align-items: center; gap: .8em; margin: 0; font-family: var(--font-mono); font-size: 1.05em; color: var(--ink-soft); }
+    .nd-melt-flight strong { font-family: var(--font-pixel); font-size: 1.6em; font-weight: 500; color: var(--ink); }
+    .nd-melt-flight i { width: 3.5em; height: 1px; background: var(--ink-soft); }
+    .nd-melt-flight span { margin-left: 1em; }
+    .nd-melt-stay { display: grid; grid-template-columns: 26% 1fr; align-items: end; gap: 3%; }
+    .nd-melt-stay p, .nd-place-zone p { margin: 0; font-size: 1.15em; color: var(--ink-soft); }
+    .nd-anchor { position: absolute; right: 0; bottom: 0; padding: .5em 1.2em; border: 1px solid rgb(var(--ink-rgb) / .3); font-family: var(--font-mono); font-size: .95em; font-weight: 400; color: var(--ink-soft); }
+    .nd-photo { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); aspect-ratio: 16 / 9; }
+    .nd-photo i { background: rgb(var(--ink-rgb) / var(--t)); }
+
+    /* Phase 3: no chrome. Three fixed zones (time, place, cost); the values are the controls. */
+    .nd-field { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 4%; }
+    .nd-time-zone { display: flex; flex-wrap: wrap; align-items: center; gap: .6em 1em; }
+    .nd-departure { display: flex; align-items: baseline; margin: 0; padding: 0; border: 0; }
+    .nd-option { position: relative; display: grid; justify-items: center; max-width: 0; overflow: hidden; opacity: 0; cursor: pointer;
+        transition: max-width .35s var(--ease), opacity .3s var(--ease), margin .35s var(--ease); }
+    .nd-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .nd-depart { font-family: var(--font-pixel); font-size: 3.4em; font-weight: 500; line-height: 1; letter-spacing: -.04em; color: var(--ink); }
+    .nd-delta { min-height: 1.2em; font-family: var(--font-mono); font-size: .9em; color: var(--ink-soft); }
+    .nd-option:has(input:checked) { max-width: 14em; opacity: 1; }
+    .nd-option:has(input:checked) .nd-delta { visibility: hidden; }
+    .nd-option:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+    /* Focus fans the neighbouring departures out, quieter, with only the price difference. */
+    .nd-departure:is(:hover, :focus-within) .nd-option { max-width: 14em; margin-inline: .5em; opacity: .4; }
+    .nd-departure:is(:hover, :focus-within) .nd-option:is(:hover, :has(input:checked)) { opacity: 1; }
+    .nd-option:has(input:checked) .nd-depart { text-decoration: underline 2px rgb(var(--concept-rgb)); text-underline-offset: .12em; }
+    .nd-span { display: flex; align-items: center; gap: .6em; font-family: var(--font-mono); color: var(--ink-soft); }
+    .nd-span i { width: 4em; height: 1px; background: var(--ink-soft); }
+    .nd-arrive span, .nd-total strong { display: none; }
+    .sketch--nodesign:has([name="nodesign-departure"][value="0"]:checked) [data-o="0"],
+    .sketch--nodesign:has([name="nodesign-departure"][value="1"]:checked) [data-o="1"],
+    .sketch--nodesign:has([name="nodesign-departure"][value="2"]:checked) [data-o="2"],
+    .sketch--nodesign:has([name="nodesign-departure"][value="3"]:checked) [data-o="3"],
+    .sketch--nodesign:has([name="nodesign-departure"][value="4"]:checked) [data-o="4"] { display: inline; }
+    .nd-arrive span { font-family: var(--font-pixel); font-size: 3.4em; line-height: 1; letter-spacing: -.04em; }
+    .nd-note { font-family: var(--font-mono); font-size: .95em; color: var(--ink-soft); }
+    .nd-place-zone { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; align-self: center; gap: 4%; min-height: 0; height: 100%; max-height: 19em; }
+    .nd-place-zone .nd-photo { height: 100%; max-height: 100%; aspect-ratio: 16 / 9; }
+    .nd-place-zone p { font-size: 1.6em; line-height: 1.25; letter-spacing: -.03em; color: var(--ink); }
+    .nd-cost-zone { display: flex; align-items: flex-end; justify-content: space-between; gap: 1em; }
+    .nd-total { display: flex; align-items: baseline; gap: .8em; margin: 0; }
+    .nd-total span { font-family: var(--font-mono); font-size: .95em; color: var(--ink-soft); }
+    .nd-total strong { font-size: 2.6em; font-weight: 500; letter-spacing: -.04em; }
+    .nd-book, .nd-booked button, .nd-cancel {
+        padding: .6em 1.2em; border: 0; background: none; font: inherit; font-family: var(--font-mono); font-size: max(11px, 1.05em); color: var(--ink);
+        text-decoration: underline 1px; text-underline-offset: .3em; cursor: pointer;
+    }
+    .nd-book:disabled { cursor: default; opacity: .5; }
+    :is(.nd-book, .nd-hold, .nd-cancel, .nd-booked button):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+    /* The Materialization Threshold: the only boundary in phase three, and a deliberate one. */
+    .nd-threshold {
+        position: absolute; inset: 8% 12%; z-index: 2; display: grid; align-content: center; gap: 1.4em; padding: 3% 4%;
+        border: 3px solid var(--ink); background: var(--paper);
+    }
+    .nd-threshold[hidden], .nd-booked[hidden] { display: none; }
+    .nd-confirm { margin: 0; font-size: 2em; font-weight: 500; letter-spacing: -.04em; }
+    .nd-threshold dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1em; margin: 0; }
+    .nd-threshold dt { font-family: var(--font-mono); font-size: .8em; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); }
+    .nd-threshold dd { margin: .3em 0 0; font-size: 1.25em; color: var(--ink); }
+    .nd-threshold-actions { display: flex; flex-wrap: wrap; gap: 1em; align-items: center; }
+    .nd-hold {
+        position: relative; overflow: hidden; padding: .8em 1.6em; border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
+        font: inherit; font-family: var(--font-mono); font-size: max(12px, 1.1em); cursor: pointer; touch-action: none; user-select: none;
+    }
+    .nd-hold span:last-child { position: relative; }
+    .nd-hold-fill { position: absolute; inset: 0; width: 0; background: rgb(var(--concept-rgb) / .45); }
+    [data-holding] .nd-hold-fill { width: 100%; transition: width 1s steps(10, end); }
+    [data-state="threshold"] .nd-time-zone, [data-state="threshold"] .nd-place-zone, [data-state="threshold"] .nd-cost-zone {
+        filter: blur(3px) grayscale(1); opacity: .25; pointer-events: none;
+    }
+    .nd-booked { position: absolute; inset: 0; z-index: 2; display: grid; align-content: center; gap: 1.2em; background: var(--paper); }
+    .nd-booked p { max-width: 26ch; margin: 0; font-size: 2.6em; line-height: 1.15; letter-spacing: -.045em; color: var(--ink); }
+    .nd-booked button { justify-self: start; padding-inline: 0; }
+
+    .nd-verbs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .nd-verbs[hidden] { display: none; }
+    .nd-verbs li { padding: 6px 10px; border: 1px solid var(--line); font-family: var(--font-mono); font-size: .66rem; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-faint); transition: color .25s var(--ease), border-color .25s var(--ease), box-shadow .25s var(--ease); }
+    .nd-verbs li[data-used] { color: var(--ink); border-color: var(--ink); }
+    .nd-verbs li[data-active] { box-shadow: inset 0 -.3em 0 rgb(var(--concept-rgb)); }
+
+    @media (max-width: 640px) {
+        .nd-stage { font-size: max(8px, 1.9cqi); }
+        .nd-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .nd-search { grid-column: 1 / -1; padding: .6em; }
+        .nd-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+        .nd-filters { grid-auto-flow: column; grid-auto-columns: max-content; overflow: hidden; }
+        .nd-filters strong { display: none; }
+        .nd-brief { font-size: 1.8em; }
+        .nd-time-zone { gap: .4em .8em; }
+        .nd-departure { flex-wrap: wrap; }
+        .nd-depart, .nd-arrive span { font-size: 2.6em; }
+        .nd-span i { width: 2em; }
+        .nd-place-zone { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; justify-items: start; }
+        .nd-place-zone .nd-photo { height: 100%; width: auto; max-width: 100%; }
+        .nd-threshold { inset: 4%; }
+        .nd-threshold dl { grid-template-columns: minmax(0, 1fr); }
+        .nd-booked p { font-size: 2em; }
+    }
+</style>

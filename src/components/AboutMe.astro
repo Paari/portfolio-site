@@ -1,0 +1,231 @@
+---
+// A few things about me: illustrated cards with pixel-art drawings and small hover animations. Copy comes from
+// portfolio.about in docs/CONTENT.md; the drawings are decorative. Each character in a drawing names a part
+// (# outline, s steam, k key, t tail...) so it can be coloured and animated on its own.
+import { content } from '../site-content';
+const { about } = content.portfolio;
+const drawings: Record<string, string[]> = {
+    coffee: [
+        '......s...s...s.....',
+        '.....s...s...s......',
+        '......s...s...s.....',
+        '.....s...s...s......',
+        '....................',
+        '...############.....',
+        '...#cccccccccc#.....',
+        '...#..........####..',
+        '...#..........#..#..',
+        '...#..........#..#..',
+        '...#..........####..',
+        '...#..........#.....',
+        '....#........#......',
+        '.....########.......',
+        '.################...',
+    ],
+    keyboard: [
+        '############################',
+        '#..........................#',
+        '#.k.k.k.k.k.k.k.k.k.k.k.k..#',
+        '#..........................#',
+        '#..k.k.k.k.k.k.k.k.k.k.k.k.#',
+        '#..........................#',
+        '#.k.k.k.k.k.v.k.k.k.k.k.k..#',
+        '#..........................#',
+        '#.....k.k.kkkkkkkkk.k.k....#',
+        '#..........................#',
+        '############################',
+    ],
+    mouse: [
+        '.......ww.......',
+        '......w..w......',
+        '.......w........',
+        '......####......',
+        '.....#....#.....',
+        '.z..#bb....#....',
+        'z...#bb....#....',
+        '.z.#.......#....',
+        '...#........#...',
+        '...#........#...',
+        '..#.........#...',
+        '..#.........#...',
+        '..#........#....',
+        '..##########....',
+        '.#..........#...',
+        '.############...',
+    ],
+    mind: [
+        '..............qq.q..',
+        '.###..llllll...q....',
+        '.#x#................',
+        '.###..llll..........',
+        '....................',
+        '.###..llllllllll....',
+        '.#x#................',
+        '.###..llllll........',
+        '....................',
+        '.###..lllllllll.....',
+        '.#x#................',
+        '.###..lllll.........',
+    ],
+    cats: [
+        '..#.....#...........',
+        '..##...##...........',
+        '..#.#.#.#...........',
+        '.#.......#..........',
+        '.#.e...e.#..........',
+        '.#...n...#..........',
+        '..#.....#.......t...',
+        '..#.....#......t....',
+        '.#.......#.....t....',
+        '#.........#...t.....',
+        '#.........#..t......',
+        '#.........#.t.......',
+        '#..........#........',
+        '.##########.........',
+    ],
+};
+const parts = (rows: string[]) => {
+    const groups = new Map<string, { x: number; y: number }[]>();
+    rows.forEach((row, y) => [...row].forEach((char, x) => {
+        if (char === '.') return;
+        groups.set(char, [...(groups.get(char) ?? []), { x, y }]);
+    }));
+    return { width: Math.max(...rows.map(row => row.length)), height: rows.length, groups: [...groups] };
+};
+const names: Record<string, string> = { '#': 'line' };
+const channels = ['r', 'g', 'b'];
+// Book spines on a shelf: [x, width, height].
+const spines: [number, number, number][] = [[5, 5, 14], [11, 4, 12], [16, 6, 15]];
+---
+<section id="about" class="about-me container" aria-labelledby="about-heading">
+    <div class="about-grid">
+        <header class="about-intro">
+            <span class="eyebrow" data-scramble>{about.eyebrow}</span>
+            <h2 id="about-heading" class="about-title">{about.title}</h2>
+            <p>{about.intro}</p>
+        </header>
+        {about.items.map((item, index) => {
+            const drawing = drawings[item.kind];
+            const art = drawing && parts(drawing);
+            return <article class="about-card" data-kind={item.kind} data-channel={channels[index % 3]}>
+                <div class="about-art-wrap" aria-hidden="true">
+                    {art && <svg class={`about-art about-art--${item.kind}`} viewBox={`0 0 ${art.width} ${art.height}`} focusable="false">
+                        {art.groups.map(([char, cells]) => <g class={`px px-${names[char] ?? char}`}>
+                            {cells.map(cell => <rect x={cell.x} y={cell.y} width="1" height="1" style={`--x: ${cell.x}; --y: ${cell.y}`}/>)}
+                        </g>)}
+                    </svg>}
+                    {item.kind === 'books' && <svg class="about-art about-art--books" viewBox="0 0 27 17" focusable="false">
+                        {spines.map(([x, width, height], book) => <g class="book" style={`--i: ${book}`}>
+                            <rect class="book-cover" x={x} y={16 - height} width={width} height={height}/>
+                            <rect class={`book-band book-band--${channels[book]}`} x={x} y={16 - height + 2} width={width} height="2"/>
+                            <rect class="book-title" x={x + 1} y={16 - height + 6} width={width - 2} height="1"/>
+                            <rect class="book-title" x={x + 1} y={16 - height + 8} width={Math.max(1, width - 3)} height="1"/>
+                        </g>)}
+                        <rect class="shelf" x="1" y="16" width="25" height="1"/>
+                    </svg>}
+                </div>
+                <p class="about-label">{item.label}</p>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+                {item.books && <ol class="about-books">{item.books.map((book, position) => <li style={`--i: ${position}`}>
+                    <cite>{book.title}</cite><span>{book.author}</span>
+                </li>)}</ol>}
+            </article>;
+        })}
+    </div>
+</section>
+<style>
+    .about-me { padding-block: clamp(48px, 7vw, 110px); }
+    .about-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: clamp(14px, 1.6vw, 24px); }
+    .about-intro { display: grid; align-content: start; gap: 16px; padding: clamp(18px, 2vw, 28px) 0; }
+    .about-title { margin: 0; font-family: var(--font-pixel); font-size: clamp(2.4rem, 4.4vw, 4.4rem); line-height: .95; letter-spacing: -.05em; color: var(--ink); }
+    .about-intro p { max-width: 30ch; margin: 0; font-size: 1.1rem; line-height: 1.45; color: var(--ink-soft); }
+    .about-card {
+        --channel: var(--r);
+        position: relative; display: grid; align-content: start; gap: 10px; padding: clamp(18px, 2vw, 28px);
+        border: 1px solid var(--line); background: var(--paper); transition: border-color .25s var(--ease), translate .3s var(--ease);
+    }
+    .about-card[data-channel="g"] { --channel: var(--g); }
+    .about-card[data-channel="b"] { --channel: var(--b); }
+    .about-card[data-kind="keyboard"], .about-card[data-kind="books"] { grid-column: span 2; }
+    .about-card::after { content: ''; position: absolute; left: -1px; right: -1px; bottom: -1px; height: 0; background: rgb(var(--channel)); transition: height .25s var(--ease); }
+    .about-card:hover { border-color: var(--ink); translate: 0 calc(var(--pixel-size, 8px) * -.5); }
+    .about-card:hover::after { height: calc(var(--pixel-size, 8px) * .5); }
+    .about-art-wrap { --art: clamp(96px, 9vw, 128px); display: flex; align-items: center; height: var(--art); margin-bottom: 8px; overflow: hidden; }
+    .about-art { display: block; flex: none; height: var(--art); width: auto; max-width: 100%; shape-rendering: crispEdges; }
+    .about-art--keyboard, .about-art--books { height: calc(var(--art) * .8); }
+    .about-label { margin: 0; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft); }
+    .about-card h3 { margin: 0; font-size: clamp(1.25rem, 1.8vw, 1.6rem); font-weight: 500; line-height: 1.15; letter-spacing: -.035em; color: var(--ink); }
+    .about-card > p:not(.about-label) { margin: 0; font-size: .92rem; line-height: 1.6; color: var(--ink-soft); }
+    .about-books { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; counter-reset: book; }
+    .about-books li { counter-increment: book; display: grid; align-content: start; gap: 4px; padding-top: 10px; border-top: 1px solid var(--line); transition: border-color .25s var(--ease); }
+    .about-books li::before { content: counter(book, decimal-leading-zero); font-family: var(--font-pixel); font-size: .85rem; color: var(--ink-faint); }
+    .about-books cite { font-style: normal; font-size: .95rem; font-weight: 500; line-height: 1.3; color: var(--ink); }
+    .about-books span { font-size: .78rem; color: var(--ink-soft); }
+    .about-books li:hover { border-color: var(--ink); }
+
+    /* Pixel colours. */
+    .about-art :global(.px-line rect), .about-art :global(.px-k rect), .about-art :global(.px-b rect), .about-art :global(.px-e rect), .about-art :global(.px-t rect) { fill: var(--ink); }
+    .about-art :global(.px-c rect) { fill: rgb(var(--ink-rgb) / .45); }
+    .about-art :global(.px-s rect) { fill: rgb(var(--ink-rgb) / .4); }
+    .about-art :global(.px-w rect) { fill: rgb(var(--ink-rgb) / .55); }
+    .about-art :global(.px-l rect) { fill: rgb(var(--ink-rgb) / .25); }
+    .about-art :global(.px-q rect) { fill: rgb(var(--ink-rgb) / .35); }
+    .about-art :global(.px-v rect), .about-art :global(.px-n rect) { fill: rgb(var(--r)); }
+    .about-art :global(.px-x rect) { fill: rgb(var(--g)); opacity: 0; }
+    .about-art :global(.px-z rect) { fill: rgb(var(--b)); opacity: 0; }
+    .book-cover { fill: var(--ink); }
+    .book-band--r { fill: rgb(var(--r)); }
+    .book-band--g { fill: rgb(var(--g)); }
+    .book-band--b { fill: rgb(var(--b)); }
+    .book-title { fill: var(--paper); opacity: .6; }
+    .shelf { fill: rgb(var(--ink-rgb) / .5); }
+    .about-art :global(rect) { transform-box: fill-box; transform-origin: center; }
+    .about-art--cats :global(.px-e) { transform-box: fill-box; transform-origin: center; }
+    .about-art--cats :global(.px-t) { transform-box: view-box; transform-origin: 12.5px 11.5px; }
+    .about-art--coffee { transform-origin: 50% 90%; transition: rotate .4s var(--ease); }
+    .book { transition: translate .35s var(--ease); transition-delay: calc(var(--i) * 70ms); }
+
+    @media (prefers-reduced-motion: no-preference) {
+        /* Steam always drifts; faster and fuller while you hover. */
+        .about-art--coffee :global(.px-s rect) { animation: about-steam 3s steps(4, end) infinite; animation-delay: calc(var(--x) * -.37s); }
+        .about-card:hover .about-art--coffee :global(.px-s rect) { animation-duration: 1.2s; }
+        .about-card:hover .about-art--coffee { rotate: -5deg; }
+        /* Keys press in a wave across the board. */
+        .about-card:hover .about-art--keyboard :global(:is(.px-k, .px-v) rect) { animation: about-key 1.2s ease-in-out infinite; animation-delay: calc(var(--x) * 45ms); }
+        /* The mouse clicks, and the cable wiggles. */
+        .about-card:hover .about-art--mouse :global(.px-b rect) { animation: about-click .8s steps(1, end) infinite; }
+        .about-card:hover .about-art--mouse :global(.px-z rect) { animation: about-spark .8s steps(1, end) infinite; }
+        .about-card:hover .about-art--mouse :global(.px-w) { animation: about-wiggle .5s steps(2, end) infinite; }
+        /* The cat blinks now and then; hover, and its tail wags. */
+        .about-art--cats :global(.px-e) { animation: about-blink 4.5s steps(1, end) infinite; }
+        .about-card:hover .about-art--cats :global(.px-t) { animation: about-wag .5s ease-in-out infinite alternate; }
+        .about-art :global(.px-x rect) { transition: opacity .2s var(--ease); transition-delay: calc(var(--y) * 50ms); }
+        @keyframes about-steam { 0% { translate: 0 1px; opacity: 0; } 30%, 60% { opacity: 1; } 100% { translate: 0 -2px; opacity: 0; } }
+        @keyframes about-key { 0%, 40%, 100% { translate: 0 0; } 20% { translate: 0 .4px; opacity: .45; } }
+        @keyframes about-click { 0%, 100% { translate: 0 0; } 50% { translate: .4px 0; } }
+        @keyframes about-spark { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+        @keyframes about-wiggle { to { translate: .5px 0; } }
+        @keyframes about-blink { 0%, 94% { scale: 1 1; } 96% { scale: 1 .15; } }
+        @keyframes about-wag { from { rotate: -14deg; } to { rotate: 10deg; } }
+        /* Cards arrive as they scroll into view, where scroll-driven animation is supported. */
+        @supports (animation-timeline: view()) {
+            .about-card, .about-intro { animation: about-arrive linear both; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+            @keyframes about-arrive { from { opacity: 0; translate: 0 calc(var(--pixel-size, 8px) * 3); } }
+        }
+    }
+    /* Checklist ticks and the books respond to hover even with reduced motion, without moving. */
+    .about-card:hover .about-art :global(.px-x rect) { opacity: 1; }
+    @media (prefers-reduced-motion: no-preference) {
+        .about-card:hover .book { translate: 0 -1.5px; }
+    }
+    @media (max-width: 900px) {
+        .about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .about-intro { grid-column: 1 / -1; }
+    }
+    @media (max-width: 640px) {
+        .about-grid { grid-template-columns: minmax(0, 1fr); }
+        .about-card[data-kind="keyboard"], .about-card[data-kind="books"] { grid-column: auto; }
+        .about-books { grid-template-columns: minmax(0, 1fr); }
+    }
+</style>

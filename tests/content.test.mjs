@@ -29,6 +29,7 @@ const pages = [
     { path: 'past/index.html', title: p.past.metaTitle, era: 'past' },
     { path: 'future/index.html', title: p.future.metaTitle, era: 'future' },
     ...p.projects.map(project => ({ path: `work/${project.slug}/index.html`, title: `${project.name} | Paritosh Pundir`, era: 'past' })),
+    ...p.future.experiments.map(item => ({ path: `future/${item.slug}/index.html`, title: `${item.title.replace(/\.$/, '')} | Paritosh Pundir`, era: 'future' })),
 ].map(page => ({ ...page, html: read(page.path) }));
 const base = attributes(html.match(/<link\b[^>]*rel="manifest"[^>]*>/)[0]).href.replace(/site\.webmanifest$/, '');
 const main = markup => markup.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
@@ -42,7 +43,7 @@ const futureCopy = () => [
     p.future.eyebrow, p.future.title, p.future.introduction, p.future.body,
     ...p.future.experiments.flatMap(item => [
         item.number, '/', p.future.status, ...(item.draft ? ['/', p.labels.draft] : []),
-        item.title, item.question, item.body, item.principle,
+        item.title, item.question, item.body, item.principle, p.labels.explore, '↗',
     ]),
 ];
 const loadScript = (path, imports = {}) => {
@@ -66,18 +67,20 @@ test('the continuous home story matches the content document in narrative order'
     const s = p.story;
     assert.equal(text(main(html)), normalize([
         h.eyebrow, content.brand.name, h.firstLine, h.lastLine, h.introduction, s.pastPrompt, '↑',
+        p.about.eyebrow, p.about.title, p.about.intro,
+        ...p.about.items.flatMap(item => [item.label, item.title, item.body, ...(item.books ?? []).flatMap(book => [book.title, book.author])]),
+        p.journey.from, p.craft.heading, ...p.craft.steps.flatMap(step => [step.title, step.body]), p.journey.title,
         p.past.eyebrow, s.past, s.pastNote, s.futureShortcut, '↗', s.history, '↗',
         s.position, '1 /', p.projects.length, s.previous, s.next,
         ...p.projects.flatMap((project, index) => [...(startsGroup(project, index) ? [chapterTitle(project)] : []), ...cardCopy(project)]),
         s.pivotLabel, s.pivotTitle, s.pivotBody, s.futurePrompt, '↓',
         ...futureCopy(),
-        p.craft.heading, ...p.craft.steps.flatMap(step => [step.title, step.body]),
     ].join(' ')));
 });
 
 test('the rewind is progressive enhancement with native chapter and project navigation', () => {
     const home = main(html);
-    const order = ['id="present"', 'data-rewind', 'class="story-pivot', 'id="future"', 'data-passes'];
+    const order = ['id="present"', 'id="about"', 'data-passes', 'data-rewind', 'class="story-pivot', 'id="future"'];
     for (let i = 1; i < order.length; i++) assert.ok(home.indexOf(order[i - 1]) < home.indexOf(order[i]));
     assert.doesNotMatch(home, /data-rewind-enhanced|class="time-portals"/);
     const slugs = [...home.matchAll(/class="work-card"[\s\S]*?<a href="[^"]*\/work\/([^/]+)\//g)].map(([, slug]) => slug);
@@ -104,7 +107,7 @@ test('work-preview effects remain decorative and retain a single native project 
     }
 });
 
-test('opening has keyboard guidance instead of a visible skip button, while travel retains its control', () => {
+test('opening has keyboard guidance instead of a visible skip button, and no travel overlay', () => {
     const journey = html.match(/<div\b[^>]*data-pixel-journey[^>]*>[\s\S]*?<\/div>/)?.[0];
     assert.ok(journey);
     const openingTag = attributes(journey.match(/^<div[^>]*>/)[0]);
@@ -112,14 +115,12 @@ test('opening has keyboard guidance instead of a visible skip button, while trav
     assert.equal(openingTag.role, 'dialog');
     assert.equal(openingTag['aria-modal'], 'true');
     assert.equal(openingTag['data-opening'], p.motion.opening);
-    assert.equal(openingTag['data-travelling'], p.motion.travelling);
     assert.equal(openingTag.tabindex, '-1');
     assert.equal(openingTag['aria-describedby'], 'pixel-journey-hint');
     assert.equal(openingTag['data-skip-opening'], undefined);
-    assert.equal(openingTag['data-skip-travel'], p.motion.skipTravel);
-    const skip = journey.match(/<button[^>]*>([\s\S]*?)<\/button>/);
-    assert.match(skip[0].match(/^<button[^>]*>/)[0], /\bhidden\b/);
-    assert.equal(text(skip[1]), p.motion.skipTravel);
+    assert.equal(openingTag['data-travelling'], undefined);
+    assert.equal(openingTag['data-skip-travel'], undefined);
+    assert.doesNotMatch(journey, /<button\b/, 'The opening has no visible controls');
     assert.equal(text(journey.match(/<p\b[^>]*id="pixel-journey-hint"[^>]*>([\s\S]*?)<\/p>/)[1]), p.motion.escapeHint);
     assert.equal(text(main(html).match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)[1]), content.brand.name);
     assert.match(main(html), /data-pixel-hero/);
@@ -198,49 +199,69 @@ test('opening setup runs on every reload, even after a prior visit or at an anch
     assert.equal(prepare({ seen: true, reduced: true }), undefined);
 });
 
-test('opening patches stay random and stationary, with a top bias and a weaker side bias', () => {
+test('the opening grows the name from its first pixel, then reveals the page in random, stationary patches', () => {
     const pixel = loadScript('../src/scripts/pixel.ts');
     const { paintOpening, OPENING_TIMINGS } = loadScript('../src/scripts/journey.ts', { './pixel': pixel });
     const width = 480;
     const height = 300;
     const palette = { paper: [242, 242, 240], ink: [17, 18, 20], channels: [[232, 56, 48], [34, 160, 90], [52, 84, 230]] };
-    const render = (elapsed, timing, seed = 701, size = 12) => {
+    const paper = 'rgba(242, 242, 240, 1)';
+    const ink = 'rgba(17, 18, 20, 1)';
+    const size = 12;
+    // A name of 60 pixels near the top left; its first cell is the first pixel of the name.
+    const geometry = { size, cells: Array.from({ length: 60 }, (_, index) => ({ x: 40 + (index % 20) * 14, y: 40 + Math.floor(index / 20) * 14 })) };
+    const render = (elapsed, timing, seed = 701, shape = geometry) => {
         const fills = [];
         const context = {
             fillStyle: '',
             clearRect() { fills.length = 0; },
             getTransform: () => ({ a: 1 }),
             fillRect(x, y, w, h) {
-                if (x + w > 0 && y + h > 0 && x < width && y < height) {
-                    fills.push({ x, y, w, h, color: this.fillStyle });
-                }
+                if (x + w > 0 && y + h > 0 && x < width && y < height) fills.push({ x, y, w, h, color: this.fillStyle });
             },
         };
-        paintOpening(context, width, height, size, palette, elapsed, timing, seed);
+        paintOpening(context, width, height, shape, palette, elapsed, timing, seed);
         return fills;
     };
+    const named = fills => fills.filter(fill => fill.color === ink);
+    const patches = fills => fills.filter(fill => fill.color === paper);
     const key = patch => `${patch.x},${patch.y},${patch.w},${patch.h}`;
+    const first = { x: geometry.cells[0].x - size / 2, y: geometry.cells[0].y - size / 2, w: size, h: size, color: ink };
     for (const timing of Object.values(OPENING_TIMINGS)) {
-        const full = render(timing.blink, timing);
-        const early = render(timing.blink + timing.reveal * .25, timing);
-        const middle = render(timing.blink + timing.reveal * .5, timing);
-        const late = render(timing.blink + timing.reveal * .75, timing);
+        const assembled = timing.blink + timing.name;
+        // A blank page in its own colour, then one pixel exactly where the name begins.
+        assert.deepEqual(render(0, timing), [{ x: 0, y: 0, w: width, h: height, color: paper }, first]);
+        assert.deepEqual(named(render(timing.blink * .9, timing)), [first], 'The first pixel waits alone');
+        // The name assembles in a random order, sparse and slow, then faster; lit pixels never go out.
+        const counts = [.1, .25, .5, .75, 1].map(step => named(render(timing.blink + timing.name * step, timing)));
+        assert.ok(counts[1].length < geometry.cells.length * .15, 'Start sparse and slow');
+        assert.ok(counts[4].length - counts[3].length > counts[1].length - counts[0].length, 'Accelerate towards the whole name');
+        assert.equal(counts[4].length, geometry.cells.length);
+        for (let i = 1; i < counts.length; i++) {
+            const lit = new Set(counts[i].map(key));
+            assert.ok(counts[i - 1].every(cell => lit.has(key(cell))), 'A lit pixel stays lit');
+        }
+        assert.deepEqual(counts[1][0], first);
+        assert.ok(counts.every(cells => cells.every(cell => cell.w === size && cell.h === size)), 'Name pixels keep the name size');
+        const order = cells => cells.map(key).join(';');
+        assert.notEqual(order(named(render(timing.blink + timing.name * .5, timing, 4093))), order(counts[2]), 'Each run assembles differently');
+        // Then the page draws itself around the finished name.
+        const full = patches(render(assembled, timing));
+        const early = patches(render(assembled + timing.reveal * .25, timing));
+        const middle = patches(render(assembled + timing.reveal * .5, timing));
+        const late = patches(render(assembled + timing.reveal * .75, timing));
         const fullKeys = new Set(full.map(key));
         const earlyKeys = new Set(early.map(key));
         assert.ok(full.length > 100 && early.length < full.length && late.length < early.length && late.length > 0);
-        const seed = render(0, timing).at(-1);
-        assert.ok(full.every(patch => patch.w === seed.w && patch.h === seed.h), 'Mask squares must match the blinking name-sized pixel, without a second spacing multiplier');
+        assert.ok(full.every(patch => patch.w === size && patch.h === size), 'Patches match the name pixel');
         const earlyGain = full.length - early.length;
         assert.ok(earlyGain / full.length < .03, 'Start with sparse, slow patches');
         assert.ok(middle.length - late.length > earlyGain * 8, 'Smoothly accelerate into the later reveal');
         assert.ok(early.every(patch => fullKeys.has(key(patch))));
         assert.ok(late.every(patch => earlyKeys.has(key(patch))), 'A revealed patch must never be covered again');
-        assert.ok([...full, ...early, ...middle, ...late].every(patch => patch.color === 'rgba(17, 18, 20, 1)'), 'No wave or alpha fade');
-        assert.deepEqual(render(timing.blink + timing.reveal * .5, timing), middle, 'A run must keep its pattern between frames');
-        assert.notDeepEqual(render(timing.blink + timing.reveal * .5, timing, 4093), middle, 'A new seed must change the reveal pattern');
-        assert.deepEqual(render(timing.blink + timing.reveal, timing), []);
-        const waiting = render(timing.blink + timing.reveal * .5, timing, 701, null);
-        assert.deepEqual(waiting, [{ x: 0, y: 0, w: width, h: height, color: 'rgba(17, 18, 20, 1)' }], 'Keep the page covered until the name geometry is ready');
+        assert.equal(named(render(assembled + timing.reveal * .5, timing)).length, geometry.cells.length, 'The name stays while the page appears');
+        assert.deepEqual(patches(render(assembled + timing.reveal, timing)), []);
+        assert.deepEqual(render(timing.blink, timing, 701, null), [{ x: 0, y: 0, w: width, h: height, color: paper }], 'Keep the page covered until the name geometry is ready');
     }
     const regions = {
         top: patch => patch.y + patch.h <= height * .25,
@@ -253,11 +274,12 @@ test('opening patches stay random and stationary, with a top bias and a weaker s
     const rates = Object.fromEntries(Object.keys(regions).map(region => [region, 0]));
     for (const seed of seeds) {
         const timing = OPENING_TIMINGS.first;
-        const full = render(timing.blink, timing, seed);
-        const remaining = new Set(render(timing.blink + timing.reveal * .6, timing, seed).map(key));
+        const assembled = timing.blink + timing.name;
+        const full = patches(render(assembled, timing, seed));
+        const remaining = new Set(patches(render(assembled + timing.reveal * .6, timing, seed)).map(key));
         for (const [region, contains] of Object.entries(regions)) {
-            const patches = full.filter(contains);
-            rates[region] += patches.filter(patch => !remaining.has(key(patch))).length / patches.length / seeds.length;
+            const inside = full.filter(contains);
+            rates[region] += inside.filter(patch => !remaining.has(key(patch))).length / inside.length / seeds.length;
         }
     }
     assert.ok(rates.top > rates.bottom + .15, 'More patches must start near the top');
@@ -268,12 +290,69 @@ test('opening patches stay random and stationary, with a top bias and a weaker s
     }
 });
 
+test('scrolling flips the name pixels into the next phrase, every square travelling and turning over on the way', () => {
+    const pixel = loadScript('../src/scripts/pixel.ts');
+    const { layoutPhrase, pairCells, paintFlip } = loadScript('../src/scripts/flip.ts', { './pixel': pixel });
+    const box = { left: 20, top: 20, width: 600, height: 300 };
+    const from = layoutPhrase(['PARITOSH', 'PUNDIR'], box, 12);
+    const to = layoutPhrase(p.about.flip, box, 12);
+    assert.ok(from.cells.length > 50 && to.cells.length > 50);
+    const pairs = pairCells(from, to, 41);
+    assert.equal(pairs.length, Math.max(from.cells.length, to.cells.length), 'No square appears or vanishes');
+    const ink = [17, 18, 20];
+    const channels = [[232, 56, 48], [34, 160, 90], [52, 84, 230]];
+    const render = progress => {
+        const fills = [];
+        const context = { fillStyle: '', getTransform: () => ({ a: 1 }), fillRect(x, y, w, h) { fills.push({ x: x + w / 2, y: y + h / 2, w, color: this.fillStyle }); } };
+        paintFlip(context, pairs, from.size, to.size, progress, ink, channels);
+        return fills;
+    };
+    const centres = fills => new Set(fills.map(fill => `${Math.round(fill.x)},${Math.round(fill.y)}`));
+    const at = layout => new Set(layout.cells.map(cell => `${Math.round(cell.x)},${Math.round(cell.y)}`));
+    assert.deepEqual(centres(render(0)), at(from), 'At rest it is exactly the first phrase');
+    assert.deepEqual(centres(render(1)), at(to), 'At the end it is exactly the next phrase');
+    assert.ok([...render(0), ...render(1)].every(fill => fill.color === 'rgba(17, 18, 20, 1)'), 'Both phrases rest in ink');
+    const middle = render(.5);
+    assert.ok(middle.some(fill => fill.color !== 'rgba(17, 18, 20, 1)'), 'Turning squares show their RGB backs');
+    assert.ok(middle.some(fill => fill.w < from.size * .9), 'Squares narrow as they turn');
+    assert.notDeepEqual(pairCells(from, to, 7).map(pair => pair.delay), pairs.map(pair => pair.delay), 'Each visit flips in its own order');
+});
+
+test('the archive introduces each group with its title in the middle before it moves into the rail', () => {
+    const pixel = loadScript('../src/scripts/pixel.ts');
+    const { rewindSteps, rewindState, trackOffset } = loadScript('../src/scripts/story.ts', { './pixel': pixel });
+    const collections = p.projects.map(project => project.collection);
+    const titles = p.projects.map(project => p.past[project.collection].title);
+    const steps = rewindSteps(collections, titles);
+    const intros = steps.filter(step => step.kind === 'intro');
+    assert.deepEqual(Array.from(intros, step => step.title), [p.past.microsoft.title, p.past.before.title]);
+    assert.equal(steps.length, p.projects.length + intros.length);
+    const first = rewindState(steps, 0);
+    assert.equal(first.title, p.past.microsoft.title);
+    assert.equal(first.move, 0, 'The first title starts in the middle');
+    assert.equal(first.cards, 0, 'Cards wait for the title');
+    assert.equal(rewindState(steps, .999).move, 1, 'Then it settles into the rail');
+    const second = steps.findIndex(step => step.kind === 'intro' && !step.first);
+    const halfway = rewindState(steps, second + .45);
+    assert.equal(halfway.title, p.past.before.title);
+    assert.ok(halfway.move < .1 && halfway.titleIn === 1 && halfway.cards < .1, 'The next group title takes the middle on its own');
+    assert.equal(rewindState(steps, second + 1.5).title, '', 'Projects follow without a title in the middle');
+    assert.equal(rewindState(steps, steps.length).track, p.projects.length - 1);
+    // Everything moves up with the scroll: the track rises, cards leave upwards and the next group rises in.
+    const offsets = [0, 1.5, 3, 5, steps.length - .01].map(at => { const state = rewindState(steps, at); return trackOffset(state.track, state.lift, 100); });
+    assert.ok(offsets.every((value, i) => i === 0 || value <= offsets[i - 1]), 'The track never moves down while scrolling down');
+    assert.ok(rewindState(steps, second + .15).lift < 0 && rewindState(steps, second + .9).lift > 0);
+});
+
 test('the v1 cursor supports the story and every page transitions directly into its footer', () => {
     const cursor = main(html).match(/<section\b[^>]*data-passes[^>]*>([\s\S]*?)<\/section>/)?.[1];
     assert.ok(cursor, 'The homepage must retain the scroll-assembled cursor');
     assert.match(cursor, /class="passes-frame"/);
     assert.equal((cursor.match(/data-step="/g) ?? []).length, p.craft.steps.length);
-    assert.ok(main(html).indexOf('id="future"') < main(html).indexOf('data-passes'));
+    assert.ok(main(html).indexOf('id="about"') < main(html).indexOf('data-passes'), 'The cursor bridges About and the journey');
+    assert.ok(main(html).indexOf('data-passes') < main(html).indexOf('data-rewind'));
+    assert.match(cursor, /data-read-along/, 'The bridge lines are read word by word');
+    assert.doesNotMatch(main(html), /data-pixel-flip\b/, 'The journey lines are editorial type, not a pixel flip');
     for (const page of pages) {
         assert.match(page.html, /data-pixel-transition\b[^>]*aria-hidden="true"[^>]*>\s*<canvas\b[\s\S]*?<\/canvas>\s*<\/div>\s*<footer\b[^>]*id="contact"/);
         assert.equal((page.html.match(/data-pixel-transition\b/g) ?? []).length, 1);
@@ -300,6 +379,65 @@ test('future distinguishes independent questions from delivered product work', (
     const future = pages.find(page => page.path === 'future/index.html');
     assert.equal(text(main(future.html)), normalize(futureCopy().join(' ')));
     assert.match(text(main(future.html)), /Concepts, not client work/);
+    const links = [...main(future.html).matchAll(/<a class="experiment-link" href="([^"]*)"/g)].map(([, href]) => href);
+    assert.deepEqual(links, p.future.experiments.map(item => `${base}future/${item.slug}/`), 'Every concept opens its own page');
+});
+
+test('every concept page tells its whole story around interactive sketches with native controls', () => {
+    for (const item of p.future.experiments) {
+        const page = main(read(`future/${item.slug}/index.html`));
+        const markup = text(page);
+        const { concept } = item;
+        const sketches = [concept.illustration, ...(concept.secondary ? [concept.secondary] : [])];
+        const values = [
+            item.number, p.future.status, item.title.replace(/\.$/, ''), item.question, concept.summary,
+            p.labels.problem, concept.problem, ...concept.pressures.flatMap(topic => [topic.title, topic.body]),
+            p.labels.ambition, concept.ambition, concept.purpose,
+            p.labels.ideas, ...concept.ideas.flatMap(topic => [topic.title, topic.body]),
+            p.labels.open, ...concept.questions, item.principle,
+            p.labels.sketch, ...sketches.map(sketch => sketch.caption),
+        ];
+        if (concept.practice) {
+            const { practice } = concept;
+            values.push(p.labels.practice, practice.intro,
+                ...(practice.cases ?? []).flatMap(item => [item.title, item.body, ...item.devices.map(device => device.label)]),
+                ...(practice.examples ?? []).flatMap(item => [item.title, item.verb, ...item.chrome, ...item.live.split(/[{}]/).map(part => part.trim()).filter(Boolean), ...item.emerges, item.hint, practice.reach]));
+            if (practice.examples) {
+                // Each example switches between chrome and NoDesign with a native radio pair.
+                assert.equal([...page.matchAll(/name="ndx-\d+" value="nodesign" checked/g)].length, practice.examples.length);
+            }
+        }
+        for (const value of values) assert.ok(markup.includes(normalize(value)), `${item.slug}: missing ${value}`);
+        const labels = [...page.matchAll(/<div\b[^>]*class="sketch-stage[^"]*"[^>]*>/g)].map(([tag]) => attributes(tag)['aria-label']);
+        assert.deepEqual(labels, sketches.map(sketch => sketch.label), `${item.slug}: one stage per sketch`);
+        assert.doesNotMatch(page, /\/work\//, `${item.slug}: concepts stay apart from client and employer work`);
+        assert.doesNotMatch(page, /class="time-art/, `${item.slug}: one explainer`);
+        for (const sketch of sketches) {
+            if (sketch.type === 'desk') {
+                assert.equal([...page.matchAll(/name="desk-place"/g)].length, sketch.places.length);
+                assert.equal([...page.matchAll(/class="dk-object"[^>]*disabled/g)].length, sketch.objects.length, 'Picking up needs the script');
+            } else if (sketch.type === 'fabric') {
+                assert.equal([...page.matchAll(/name="fabric-moment"/g)].length, sketch.scenarios.length, 'Moments work without scripts');
+                assert.equal([...page.matchAll(/name="fabric-device" value="\d" checked disabled/g)].length, sketch.devices.length);
+                assert.equal([...page.matchAll(/name="fabric-mode" value="\w+"[^>]*disabled/g)].length, 2, 'Composing needs the script');
+                for (const scenario of sketch.scenarios) {
+                    for (const role of scenario.roles) assert.ok(markup.includes(role.title), `${item.slug}: missing ${role.title}`);
+                }
+            } else {
+                // Phased sketches step through native radios with one description per phase, so they work without scripts.
+                const radios = [...page.matchAll(new RegExp(`<input\\b[^>]*name="${sketch.type}-phase"[^>]*>`, 'g'))];
+                assert.deepEqual(radios.map(([tag]) => tag.match(/data-p="(\d)"/)[1]), ['0', '1', '2']);
+                assert.match(radios[0][0], /\bchecked\b/);
+                for (const phase of sketch.phases) {
+                    for (const value of [phase.label, phase.title, phase.body]) assert.ok(markup.includes(normalize(value)), `${item.slug}: missing ${value}`);
+                }
+                if (sketch.type === 'nodesign') {
+                    assert.equal([...page.matchAll(/name="nodesign-departure"/g)].length, sketch.options.length);
+                    assert.match(page, /data-book disabled/, 'Booking needs the script that guards the threshold');
+                }
+            }
+        }
+    }
 });
 
 test('Microsoft and earlier work are distinct chapters, never mixed with independent concepts', () => {

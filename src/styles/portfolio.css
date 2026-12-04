@@ -39,6 +39,16 @@ html[data-theme] .time-theme { visibility: visible; }
 html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 .present-hero { min-height: calc(100svh - 100px); display: flex; flex-direction: column; justify-content: center; padding-block: 40px; }
 .hero-coordinate { display: flex; align-items: center; gap: 9px; }
+/* Scrolling past the hero flips the name's pixels into the about heading (src/scripts/flip-scenes.ts). */
+.hero-flip-canvas { display: none; }
+.present-scene[data-flip-enhanced] { height: calc(100svh - var(--story-header) + 110svh); }
+.present-scene[data-flip-enhanced] .present-hero { position: sticky; top: var(--story-header); height: calc(100svh - var(--story-header)); min-height: 0; overflow: hidden; }
+.present-scene[data-flip-enhanced] .hero-flip-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.present-scene[data-flip-enhanced] :is(.hero-coordinate, .hero-portrait, .hero-caption, .chapter-invitation) {
+    opacity: calc(1 - var(--hero-fade, 0)); translate: 0 calc(var(--hero-fade, 0) * var(--pixel-size, 8px) * -2);
+}
+.present-scene[data-flip-enhanced][data-flipping] :is(.hero-coordinate, .hero-portrait, .hero-caption, .chapter-invitation) { pointer-events: none; }
+.present-scene[data-flip-enhanced] + .about-me .about-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .live-pixel { width: 6px; height: 6px; background: currentColor; }
 .hero-identity { width: 100%; margin-top: 20px; text-align: left; }
 .hero-name-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
@@ -65,7 +75,6 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 .rewind-rail > p { margin-block: 18px 24px; font-size: .8rem; }
 .rewind-history { display: block; width: fit-content; margin-top: 22px; font-size: .7rem; color: var(--ink-soft); }
 .rewind-window { min-width: 0; position: relative; isolation: isolate; }
-.rewind-stars { display: none; }
 .rewind-panel { border-top: 1px solid var(--line); padding-block: 26px; }
 .rewind-panel .work-card { padding-block: 18px; }
 .rewind-panel .work-image, .archive-section .work-image, .case-visual .time-art { filter: grayscale(1); }
@@ -86,12 +95,14 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 .rewind-archive[data-rewind-enhanced] { height: var(--rewind-span); padding-block: 0; }
 .rewind-archive[data-rewind-enhanced] .rewind-stage { position: sticky; top: var(--story-header); height: calc(100svh - var(--story-header)); align-items: center; }
 .rewind-archive[data-rewind-enhanced] .rewind-rail { position: static; align-self: start; }
+/* A group title arrives large in the middle of the stage, then settles into the rail (src/scripts/story.ts). */
+.rewind-intro { position: absolute; top: 0; left: 0; z-index: 5; margin: 0; transform-origin: 0 0; pointer-events: none; opacity: 0; font-family: var(--font-pixel); font-size: clamp(3.5rem, 9vw, 9rem); line-height: .95; letter-spacing: -.05em; color: var(--ink); will-change: transform, opacity; }
+.rewind-intro[hidden] { display: none; }
 .rewind-archive[data-rewind-enhanced] .rewind-window { height: 100%; overflow: hidden; }
-.rewind-archive[data-rewind-enhanced] .rewind-track { display: flex; flex-direction: column-reverse; will-change: transform; }
+.rewind-archive[data-rewind-enhanced] .rewind-track { display: flex; flex-direction: column; will-change: transform; }
 .rewind-archive[data-rewind-enhanced] .rewind-panel { flex: 0 0 var(--rewind-height); min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; border: 0; padding-block: 32px; }
 .rewind-archive[data-rewind-enhanced] .work-image { height: min(43svh, 380px); }
 .rewind-archive[data-rewind-enhanced] .work-card a { gap: 32px; }
-.rewind-archive[data-rewind-enhanced] .rewind-stars { display: block; position: absolute; inset: 0; z-index: 2; mix-blend-mode: var(--pixel-blend); pointer-events: none; }
 .work-image img { display: block; width: 100%; height: 100%; padding: 6%; object-fit: contain; object-position: center; background: rgb(var(--ink-rgb) / .03); filter: grayscale(1); transition: filter .35s var(--ease); }
 .work-card a:is(:hover, :focus-visible) .work-image img { filter: none; }
 .story-pivot { overflow: hidden; padding-block: 72px; border-top: 1px solid var(--line); }
@@ -167,6 +178,9 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 .future-chapter .experiment:nth-child(3) { --concept-rgb: var(--g); --concept-color: var(--g-text); }
 .future-chapter .experiment-art { --art-paper: rgb(var(--concept-rgb) / .09); --art-accent: var(--concept-color); --art-shadow: rgb(var(--concept-rgb) / .14); border-color: rgb(var(--concept-rgb) / .3); }
 .future-chapter .experiment-copy > .eyebrow { color: var(--concept-color); }
+.experiment-link { display: inline-block; margin-top: 22px; padding-bottom: 4px; border-bottom: 1px solid rgb(var(--concept-rgb)); font-family: var(--font-mono); font-size: .72rem; color: var(--ink); text-decoration: none; }
+.experiment-link span { display: inline-block; margin-left: .35em; transition: transform .3s var(--ease); }
+.experiment-link:hover span, .experiment-link:focus-visible span { transform: translate(2px, -2px); }
 .future-chapter .question { border-left: 2px solid var(--concept-color); padding-left: 16px; }
 .future-chapter .diagram-pixel { transition: transform .24s var(--ease); }
 

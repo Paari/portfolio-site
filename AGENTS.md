@@ -45,21 +45,36 @@ footer silhouette, pointer repulsion, and reduced-motion/visibility behavior.
 Use the short `portfolio.craft` narrative, not the old service-section copy.
 
 The pixel name is also explicitly restored. Keep the Escape-dismissible, every-reload
-pixel opening (longer first visit, faster repeats) and the brief Present-to-Past
-starfield intentional and bounded. Reveal the already-rendered page once via
-random, stationary pixel patches with a top bias and a smaller side bias.
+pixel opening (longer first visit, faster repeats) intentional and bounded.
+The user removed the Present-to-Past starfield travel; do not restore it.
+The user explicitly requested this opening
+sequence: start on the blank page colour (the active theme, not forced dark)
+with one pixel at the first pixel of the "P" in the name, labelled
+"Everything starts with a pixel." just above it; then reveal the rest of the
+name pixel by pixel in a new random order each run, sparse and slow at first,
+then accelerating; then let the rest of the page draw itself through random,
+stationary pixel patches with a top bias and a smaller side bias.
 Randomness dominates, with a new stable pattern per run and no moving edge.
-Opening squares match the name's filled pixels via `--hero-pixel-size`,
-not the cursor/footer size. Start sparse and slow, then accelerate smoothly;
-keep their dimensions fixed during the reveal.
+Opening squares, name and patches alike, match the name's filled pixels
+(the hero's published geometry and `--hero-pixel-size`), not the
+cursor/footer size; keep their dimensions fixed throughout.
 There is no visible opening skip button; retain Escape and reduced-motion bypass.
 Keep the authorized monochrome pixel portrait in the staggered editorial
 name composition (above the name on small screens), and decode it before
 the reveal. No outward wave, fill-then-peel sequence,
 or additional page/name fade or zoom. Suppress native transition snapshots
 only while the opening is active.
-The later scroll-driven name docking is intentional; it is not an entrance.
-Reduced motion skips both. Preserve native links, focus/scroll cleanup, the
+The user explicitly requested the scroll story that follows: as you scroll,
+the name's own pixels flip (turning over with an RGB back) and rearrange into
+"A little about me.", an illustrated About section (coffee, mechanical
+keyboard, vertical mouse, productivity and psychology, three books, cats) with
+hover micro-animations, then a bridge in readable editorial type (not pixel
+flips): "That's me.", the scroll-built cursor assembling beside Design / Code /
+Words / People, and "Let me take you through my journey." Then the archive
+introduces each group ("At Microsoft.", then "Before that.") large in the
+middle of the stage before it settles into the rail, with cards moving up
+with the scroll, never against it. The name no longer docks into the header. Reduced motion skips the
+opening and keeps the flips and archive in normal flow. Preserve native links, focus/scroll cleanup, the
 semantic name fallback, and source-driven `portfolio.motion` labels.
 
 Employer recordings are local review material only, kept in ignored `.local/`.
@@ -111,7 +126,7 @@ they live in `.local/work/` with their own `compositions.json`, are marked
 - Stay monochrome with restrained RGB interaction accents. Preserve the hero's
   pixel wordmark and pointer-driven RGB blend.
 - Keep the persistent v2 header/name anchor, collapsed Chapters menu, and
-  direct Future shortcut. Name docking is intentional; native scrolling,
+  direct Future shortcut. Pixel flips are intentional; native scrolling,
   small-screen flow, no-JavaScript links, and reduced-motion access must work.
 - Use natural content heights outside the hero, enhanced archive, and cursor
   passage. Do not hide concept rationale or career history to reduce copy.
