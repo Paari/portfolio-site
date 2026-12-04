@@ -76,7 +76,6 @@ portfolio:
     replay: "Replay the opening"
   story:
     past: "Going back\nto the past."
-    pastPrompt: "Explore past work"
     pastNote: "At Microsoft, and before it with founders, clients, and one product of my own."
     futureShortcut: "Future"
     history: "Full work history"
@@ -146,8 +145,9 @@ portfolio:
     title: "Let me take you back in time, through my journey."
   home:
     eyebrow: "Design x Engineering x Words"
-    firstLine: "From a sketch"
-    lastLine: "to something shipped."
+    firstLine: "Solving problems,"
+    lastLine: "pixel by pixel."
+    scrollCue: "Scroll to flip the pixels."
     introduction: "I help people through design, code, and words."
     portraitAlt: "Pixelated portrait of Paritosh Pundir"
     body: "Sometimes through design. Sometimes through code. Sometimes through the words that make it all make sense. I connect the idea to the thing you can actually use."
@@ -619,9 +619,18 @@ portfolio:
   contact:
     eyebrow: "The next chapter"
     title: "Let's make\nsomething matter."
-    body: "A role, a project, or an idea. Let's talk."
+    body: "Looking for a design leader, planning an AI product, or untangling a workflow your team has outgrown? Let's find the next move together."
     note: "Roles, projects, and good conversations."
-    bookingNote: "A focused conversation. Free for now."
+    topicsHeading: "Three ways we could start."
+    topics:
+      - title: "A leadership role."
+        body: "Design leadership: shaping product direction, growing a team, and helping it ship work that matters. Tell me about the team and the problem it's solving."
+      - title: "An AI product."
+        body: "From the real question to what's worth testing first: where AI helps, what the trade-offs are, and what should stay simple."
+      - title: "A workflow."
+        body: "Where AI can take load off your team's day-to-day work, what to change first, and what to leave alone."
+    scope: "A call is one focused challenge and a practical way forward. A full product build, implementation, or ongoing support is a separate scope."
+    bookingNote: "Choose a time that works for you, or start on LinkedIn if you'd rather."
     footer: "Made of pixels. Meant for people."
   projects:
     - slug: "canvas-desktop"
@@ -1677,7 +1686,7 @@ contact:
   scope: "We will focus on one challenge and a practical way forward. A full product build, implementation, or ongoing support is a separate scope."
   booking: "I'm offering these calls free for now. Choose a time that works for you, or connect on LinkedIn if you'd rather start there."
   cta:
-    label: "Book a free call"
+    label: "Book a call"
     href: "https://calendar.app.google/YZnJpa2n1oRptDgCA"
   footer: "Working independently with founders & small teams."
   profiles:

@@ -188,7 +188,7 @@ const concept = z.object({
 const schema = z.object({
     portfolio: z.object({
         story: z.object({
-            past: text, pastPrompt: text, pastNote: text, futureShortcut: text,
+            past: text, pastNote: text, futureShortcut: text,
             history: text, previous: text, next: text, position: text,
             pivotLabel: text, pivotTitle: text, pivotBody: text, futurePrompt: text,
         }).strict(),
@@ -219,7 +219,7 @@ const schema = z.object({
         }).strict().refine(value => spells(value.flip, value.title), { message: 'The about flip must spell its title.' }),
         journey: z.object({ from: text, title: text }).strict(),
         home: z.object({
-            eyebrow: text, firstLine: text, lastLine: text, introduction: text,
+            eyebrow: text, firstLine: text, lastLine: text, introduction: text, scrollCue: text,
             portraitAlt: text,
             body: text, note: text, workIntro: text, illustration: text, coordinate: text,
             past: z.object({ label: text, title: text, description: text, action: text }).strict(),
@@ -248,7 +248,9 @@ const schema = z.object({
             }),
         }).strict(),
         contact: z.object({
-            eyebrow: text, title: text, body: text, note: text, bookingNote: text, footer: text,
+            eyebrow: text, title: text, body: text, note: text, footer: text,
+            // The ways to start a conversation: a role, an AI product, a workflow.
+            topicsHeading: text, topics: z.tuple([topic, topic, topic]), scope: text, bookingNote: text,
         }).strict(),
         projects: z.array(z.discriminatedUnion('stage', [caseStudy, placeholderProject])
             .refine(project => Boolean(project.video) === Boolean(project.videoAlt), {

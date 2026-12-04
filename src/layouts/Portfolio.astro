@@ -24,7 +24,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
                         <path d="M4 1h2v2H4ZM10 1h2v2h-2ZM1 3h14v3H1ZM1 6h2v7H1ZM13 6h2v7h-2ZM1 13h14v2H1Z"/>
                         <path class="header-book-day" d="M5 8h3v3H5Z"/>
                     </svg>
-                    <span class="header-book-label">{contact.cta.label}</span>
+                    <span class="header-book-label">{p.labels.talk}</span>
                 </a>
                 {era !== 'future' && <a class="header-future" href={era === 'present' ? '#future' : `${base}future/`}>{p.story.futureShortcut}<span aria-hidden="true"> ↗</span></a>}
                 <details class="chapter-menu">
@@ -56,12 +56,23 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
             <div class="container">
                 <div class="footer-top"><span class="eyebrow">{p.contact.eyebrow}</span></div>
                 <h2>{p.contact.title}</h2>
+                <p class="footer-lead">{p.contact.body}</p>
+                <section class="footer-topics" aria-labelledby="footer-topics-heading">
+                    <h3 id="footer-topics-heading">{p.contact.topicsHeading}</h3>
+                    <ol>{p.contact.topics.map((topic, index) => <li data-channel={['r', 'g', 'b'][index]}>
+                        <span class="footer-topic-number">{String(index + 1).padStart(2, '0')}</span>
+                        <strong>{topic.title}</strong>
+                        <p>{topic.body}</p>
+                    </li>)}</ol>
+                </section>
                 <div class="footer-conversation">
-                    <p>{p.contact.body}</p>
+                    <div class="footer-terms">
+                        <p>{p.contact.scope}</p>
+                        <p>{p.contact.bookingNote}</p>
+                    </div>
                     <div class="footer-actions">
-                        <a class="text-link" href={contact.cta.href} target="_blank" rel="noopener noreferrer">{contact.cta.label}<span aria-hidden="true"> ↗</span></a>
-                        <a class="text-link secondary-link" href={contact.linkedin.href} target="_blank" rel="noopener noreferrer">{contact.linkedin.label}<span aria-hidden="true"> ↗</span></a>
-                        <small>{p.contact.bookingNote}</small>
+                        <a class="footer-book" href={contact.cta.href} target="_blank" rel="noopener noreferrer">{contact.cta.label}<span aria-hidden="true"> ↗</span></a>
+                        <a class="footer-secondary" href={contact.linkedin.href} target="_blank" rel="noopener noreferrer">{contact.linkedin.label}<span aria-hidden="true"> ↗</span></a>
                     </div>
                 </div>
                 <div class="footer-bottom"><span>{p.contact.footer}</span><a href={era === 'present' ? '#present' : base}>{brand.name}<span aria-hidden="true"> ↑</span></a></div>
@@ -86,7 +97,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
             frame = 0;
             const length = Math.max(1, document.documentElement.scrollHeight - innerHeight);
             const width = edge.clientWidth;
-            const filled = Math.round((scrollY / length) * width / PITCH) * PITCH;
+            const filled = Math.min(width - PITCH, Math.round((scrollY / length) * width / PITCH) * PITCH);
             header.style.setProperty('--edge-fill', `${filled}px`);
             header.dataset.edgeChannel = String(Math.floor(scrollY / 480) % 3);
             chapters.forEach((chapter, i) => {

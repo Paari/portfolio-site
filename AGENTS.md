@@ -133,8 +133,10 @@ they live in `.local/work/` with their own `compositions.json`, are marked
 - Stay monochrome with restrained RGB interaction accents. Preserve the hero's
   pixel wordmark and pointer-driven RGB blend.
 - Keep the persistent v2 header/name anchor, collapsed Chapters menu, direct
-  Future shortcut, and the header's "Book a free call" action (`contact.cta`
-  label, to `#contact`). The header's bottom edge is a pixel reading-progress
+  Future shortcut, and the header's quiet outlined booking action
+  ("Let's talk", `portfolio.labels.talk`, to `#contact`; short, and the user
+  asked not to say "free"). The footer's booking button says what it does:
+  "Book a call" (`contact.cta`). The header's bottom edge is a pixel reading-progress
   row with chapter marks, not a plain rule. Pixel flips are intentional; native scrolling,
   small-screen flow, no-JavaScript links, and reduced-motion access must work.
 - Use natural content heights outside the hero, enhanced archive, and cursor

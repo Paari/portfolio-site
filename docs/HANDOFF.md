@@ -209,6 +209,11 @@ Reduced motion and direct anchor navigation bypass it, but a reload at an
 anchor still plays it. A head watchdog reveals the site if initialization
 fails; no-JavaScript visitors see the semantic page.
 
+The hero has no link out of the story; a small scroll cue sits under the
+caption (`home.scrollCue`): a tiny pixel cursor drags a pixel down a dotted
+rail in steps, and each drop lights the next square of a red, green, blue tray
+beside a quiet mono label. The user found a larger cue in the name's gap too
+dominant; keep it subtle. Reduced motion shows a still frame.
 The user removed the Present-to-Past starfield travel: links to the Past are
 ordinary links. Background content is inert only while the opening is active.
 Keep cleanup on pagehide for back/forward-cache restoration.
@@ -217,8 +222,14 @@ The user explicitly requested a persistent header in the revised architecture.
 The header shows the brand name as text; the hero name no longer docks into it.
 It is compact (`--story-header`: 64px, 56px on small screens) and takes the
 past's tone while the archive is pinned, rather than reading as a separate bar.
-The user asked for the primary action in the header: `.header-book` ("Book a
-free call", `contact.cta.label`, calendar icon) links to the footer's booking
+The footer (`#contact`, `portfolio.contact`) follows the v1 conversation
+layout, rewritten for the v2 goal: the title, a lead covering design leadership, AI
+products, and workflows, "Three ways we could start" (a leadership role, an AI product, a
+workflow; pixel numbers with red, green, and blue squares), then the call's
+scope and the booking note beside a solid booking button and a
+LinkedIn outline button, over the dotted pixel rule.
+The user asked for the primary action in the header: `.header-book` (outlined and quiet,
+"Let's talk", `portfolio.labels.talk`, calendar icon) links to the footer's booking
 call at `#contact`; below 700px only its icon shows, keeping the accessible
 name. Instead of a bottom rule, `.header-edge` is a row of small pixels that
 fills with ink as you read the page, with a taller mark where each chapter

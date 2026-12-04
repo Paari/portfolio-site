@@ -66,7 +66,7 @@ test('the continuous home story matches the content document in narrative order'
     const h = p.home;
     const s = p.story;
     assert.equal(text(main(html)), normalize([
-        h.eyebrow, content.brand.name, h.firstLine, h.lastLine, h.introduction, s.pastPrompt, '↑',
+        h.eyebrow, content.brand.name, h.firstLine, h.lastLine, h.introduction, h.scrollCue,
         p.about.eyebrow, p.about.title, p.about.intro,
         ...p.about.steps.flatMap(step => [step.label, step.word, step.statement, step.body,
             ...(step.interests.length ? [p.about.desk] : []), ...step.interests.flatMap(item => [item.title, item.body, ...(item.books ?? []).flatMap(book => [book.title, book.author])])]),
@@ -593,7 +593,7 @@ test('every page has source-driven metadata, navigation, hiring contact, and the
         const book = page.html.match(/<a\b[^>]*class="header-book[^"]*"[^>]*>([\s\S]*?)<\/a>/);
         assert.ok(book, `${page.path} must offer booking in the header`);
         assert.equal(attributes(book[0]).href, '#contact');
-        assert.equal(text(book[1]), content.contact.cta.label);
+        assert.equal(text(book[1]), p.labels.talk);
         const button = attributes(page.html.match(/<button\b[^>]*data-theme-toggle[^>]*>/)[0]);
         assert.equal(button.type, 'button');
         assert.equal(button['aria-label'], content.theme.label);
@@ -601,9 +601,11 @@ test('every page has source-driven metadata, navigation, hiring contact, and the
         assert.equal(button['data-light-hint'], content.theme.lightHint);
         const footer = page.html.match(/<footer\b[\s\S]*?<\/footer>/)[0];
         assert.equal(text(footer), normalize([
-            p.contact.eyebrow, p.contact.title, p.contact.body,
+            p.contact.eyebrow, p.contact.title, p.contact.body, p.contact.topicsHeading,
+            ...p.contact.topics.flatMap((topic, index) => [String(index + 1).padStart(2, '0'), topic.title, topic.body]),
+            p.contact.scope, p.contact.bookingNote,
             content.contact.cta.label, '↗', content.contact.linkedin.label, '↗',
-            p.contact.bookingNote, p.contact.footer, content.brand.name, '↑',
+            p.contact.footer, content.brand.name, '↑',
         ].join(' ')));
     }
 });
