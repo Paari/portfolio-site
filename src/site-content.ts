@@ -30,9 +30,12 @@ export const compositions = z.record(z.string(), z.object({
         depth: z.number().min(0).max(1), shadow: z.boolean(), radius: z.number().min(0),
     }).strict()).min(1),
 }).strict()).parse(compositionData);
-const composition = text.refine(key => key in compositions, key => ({
-    message: `Missing composition ${key} in src/assets/work/compositions.json`,
-}));
+// Local visuals are employer work awaiting publication clearance: they live in ignored .local/work and
+// render only on the development server (see src/local-work.ts), so they are never validated here.
+const visual = z.object({ composition: text, alt: text, local: z.literal(true).optional() }).strict()
+    .refine(item => item.local || item.composition in compositions, item => ({
+        message: `Missing composition ${item.composition} in src/assets/work/compositions.json`,
+    }));
 const projectBase = {
     slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     number: text, name: text, title: text, category: text, role: text, period: text,
@@ -49,7 +52,7 @@ const storyMoment = z.object({
     date: text.optional(), title: text, body: text,
     stat: z.object({ value: text, label: text }).strict().optional(),
     quote: quote.optional(),
-    visuals: z.array(z.object({ composition, alt: text }).strict()).min(1).max(3).optional(),
+    visuals: z.array(visual).min(1).max(3).optional(),
 }).strict();
 const caseStudy = z.object({
     ...projectBase,

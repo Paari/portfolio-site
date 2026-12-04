@@ -1,39 +1,81 @@
 # Microsoft account home
 
-> Leading design for Microsoft accounts on the web and in Windows Settings.
+> Redesigning the Microsoft account home page around what each person needs next.
 
 | | |
 | --- | --- |
 | Chapter | Past / At Microsoft (Windows Experience team) |
 | Your list | "HomePage - [internal acronym], I am the lead designer owner of Microsoft accounts on web and Windows settings" (full wording in your local `docs/Projects.md`) |
-| Site page | `/work/account-home/` (featured on the homepage) |
-| Stage | Case study, needs detail |
-| Period on site | 2026 - Present (from the Senior UX Engineer role, May 2026 - Present) |
-| Role on site | Lead designer / UX engineering / Design systems |
+| Site page | `/work/account-home/` |
+| Stage | Case study |
+| Period | Jun - Oct 2026 (released October 2026) |
+| Role | Lead designer for Microsoft accounts on the web and in Windows Settings |
+| Team | Paritosh (lead designer), one other designer, a product manager; AI in the loop throughout |
+| Source | Figma "Home Page vNext" file (`T59nS0hrBKTGUsHQFeoiNd`); the file name contains the internal acronym, so it is not repeated here |
 
-## What the site says today
+## Story (as published)
 
-Combines your description with the earlier "AI-assisted workflows" summary:
+1. **Jun 2026 - Start from the page people already know.** The old home page acted as a
+   directory: sections repeating the left navigation, generic copy instead of status, no
+   free vs paid distinction, competing alerts. The proposal had been through several
+   iterations before; this redesign starts a gradual modernisation with the most dynamic page.
+2. **Jun 2026 - Map the jobs, not the menu.** User insights and friction points became 13
+   customer jobs (new free, mature free, Microsoft 365, Xbox, both, rewards, family with and
+   without members, privacy/security free and paid, devices, storage healthy and low), each
+   with Given / When / Then and a success outcome.
+3. **Jul 2026 - Take an in-between step.** "Refined design for better conversation": a
+   benefits card (storage, free apps), suggested actions, rewards progress, fewer banners.
+4. **Jul 2026 - Explore wide, with AI in the loop.** AI-generated and prototyped layout
+   options (bento, feed, dashboard, feature aside, hero + grid, magazine, sidebar accordions,
+   split focus, and more), reviewed and voted on. Cards sorted into three attention modes:
+   Attention (urgent), Discovery (unlockable), Control (calm management).
+5. **Aug 2026 - One card system, every state.** Card framework (header / body / footer, one
+   primary + one persistent action), subscription states (active, expiring, payment failed,
+   expired) across Personal, Family, Premium; PC-to-mobile rules; in-card actions aligned right.
+6. **Sep 2026 - Let insight decide the order.** An insight layer chooses and orders cards by
+   plan, lifecycle stage, and likely next action.
+7. **Oct 2026 - Release the first step.** Released in October; first step of a gradual
+   redesign across account experiences on the web and in Windows Settings.
 
-- **Context:** account and subscription experiences connect many states, entitlements,
-  and decisions across the web and Windows Settings.
-- **Contribution:** owns design for Microsoft accounts on the web and in Windows Settings;
-  builds AI-assisted prototyping workflows connecting requirements, components, and code.
-- **Approach:** untangle the states first; work in the material with functional,
-  design-system-aware prototypes.
-- **Outcome:** a practical way to explore production-aligned interactions in code.
-  No unverified metric is claimed.
+Hero figures: 4 months (first exploration to release), 13 customer jobs, 1 card system.
+These are process facts, not business metrics; none are claimed.
 
-The internal acronym is kept off the public site and this public repository until its meaning and publication are confirmed;
-a content test blocks it.
+## Visuals (local only, pending clearance)
 
-## Visuals and media
+Employer visuals are **not published**. They live in the git-ignored `.local/work/`
+folder with their own `.local/work/compositions.json`, are served only by the
+development server at `/local-work/`, and are marked `local: true` in CONTENT.md.
+Production builds and this public repository never contain them (a test checks this).
 
-- No published visuals; the explanatory `intent` illustration is used.
-- Local, development-only review recording: `.local/review/ai-prototyping.mp4`.
+| Composition | Figma source | Story moment |
+| --- | --- | --- |
+| `old-home` | Journey / "Old design" (`563000:91940`) | Jun 2026, Start from the page people already know |
+| `north-star` | Personalized Homepage / north-star wireframe (`563000:91205`) | Jun 2026, Map the jobs, not the menu |
+| `interim` | Journey / "Refined design for better conversation" (`563000:44660`, `563000:44853`) | Jul 2026, Take an in-between step |
+| `layout-skeletons` | Journey / "Layouts" (`563000:78421`) | Jul 2026, Explore wide, with AI in the loop |
+| `layout-options` | Components & layouts / "Layout options - set1" (`5282:14436`, top rows) | Jul 2026, Explore wide, with AI in the loop |
+| `card-states` | Personalized Homepage / "Different card states" (`6670:151325`) | Aug 2026, One card system, every state |
+| `final` | Personalized Homepage / "Experiment #1" mock + mobile (`6470:121285`, `6481:221419`) | Sep 2026, Let insight decide the order |
 
-## To add
+The local build keys out the grey Figma canvas (neutral greys connected to
+the export border become transparent), so only the screens remain.
 
-- Public title and what the internal acronym stands for (question 6).
-- Scope across web and Windows Settings, key journeys, decisions, collaborators,
-  and any shareable outcomes.
+To publish once cleared: move the pieces to `src/assets/work/account-home/`, merge
+their entries into `src/assets/work/compositions.json`, and remove `local: true`.
+
+## Kept out on purpose
+
+- The internal acronym, "POR", internal shorthand, and team members' names.
+- Experiment scope and audience percentages, measurement plans, and pricing copy.
+- The card guidelines deck (marked "Proprietary + Confidential") as an image; its ideas
+  are described in general terms only.
+- Earlier shareout decks by other team members; the story credits the earlier iterations
+  to the team, not to Paritosh.
+
+## Local review media
+
+- Development-only recording: `.local/review/ai-prototyping.mp4`.
+
+## Open questions
+
+See [QUESTIONS.md](../QUESTIONS.md), questions 6 and 32-35.

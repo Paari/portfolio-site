@@ -33,10 +33,10 @@ answers into the project notes and the site copy.
    walkthrough recording be published, or should we create explanatory visuals?
    Answer:
 
-6. **Microsoft account home (your "HomePage" entry).** What does its internal acronym
-   stand for, and can it be named publicly? Is "Microsoft account home" a good public title? Is it
-   accurate to say you own design for Microsoft accounts on the web and in Windows
-   Settings? Any outcomes we can share?
+6. **Microsoft account home (your "HomePage" entry).** The case study now uses
+   "Microsoft account home" and keeps the internal acronym off the site. Any shareable
+   outcomes since the October release (usage, task completion, satisfaction)?
+   [Default: no metric is claimed.]
    Answer:
 
 7. **AI usage across Microsoft products (your codenamed entry).** Is the codename
@@ -182,4 +182,28 @@ few moments were placed by inference. Please confirm or correct them.
     "< 2 min" and 40 days, Scrappi's 3 → 18 and zero downtime, and
     DoRemember's 2 months and 39 interviews. DoRemember's headline figures
     are now 50+ investors approached and 15 serious conversations. Correct?
+    Answer:
+
+## Microsoft account home
+
+32. **Publishing the visuals.** The case study uses screens from the Figma file (old
+    page, interim refinement, layouts, card states, final design). They show only on
+    your local dev server. Are you cleared to publish them publicly, all or some (for
+    example only the released home page)? [Default: none are published; the page shows
+    the explanatory illustration in production.]
+    Answer:
+
+33. **Month placement.** You said June to an October release. The in-between steps are
+    placed by inference: jobs in June, the interim page and AI layout exploration in July,
+    the card system in August, the insight layer in September. Correct?
+    Answer:
+
+34. **AI in the work.** The story says AI was used to generate and prototype layouts and to
+    help shape the customer jobs. Which tools did you use, and did AI also help with user
+    insights or research synthesis?
+    Answer:
+
+35. **User insights.** The friction points named are inferred from the files (finding a
+    failed payment, unclear storage, not knowing what a free account includes). Can you
+    confirm them or share the real top findings and how you gathered them?
     Answer:

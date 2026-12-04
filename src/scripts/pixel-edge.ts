@@ -1,40 +1,62 @@
-// Pixel edges: a composition's frame dissolves into the page in whole cells instead of a gradient.
-// A single ring of cells, about half of them kept, so the edge reads as one broken pixel row.
-export const EDGE_KEEP = [0.5] as const;
+// Pixel edges: a composition's frame dissolves into the page through a narrow band of small cells
+// whose density thins out towards the edge, like a gradient made of pixels.
+// Gentle by design: a short band, and even the outermost cells keep about a third of their pixels.
+export const EDGE_BAND = 4;
+export const EDGE_FLOOR = 0.35;
+export const EDGE_CELL = 0.4;
 
 export type EdgeRect = [x: number, y: number, width: number, height: number];
 
-/** Opaque mask rectangles: one solid interior plus a seeded scatter of cells in the edge rings. */
-export function pixelEdgeRects(width: number, height: number, cell: number, seed = 1) {
-    const cols = Math.ceil(width / cell);
-    const rows = Math.ceil(height / cell);
-    const depth = Math.max(0, Math.min(EDGE_KEEP.length, Math.floor(Math.min(cols, rows) / 6)));
+const generator = (seed: number) => {
     let state = (seed >>> 0) || 1;
-    const random = () => {
+    return () => {
         state = (state + 0x6d2b79f5) >>> 0;
         let t = state;
         t = Math.imul(t ^ (t >>> 15), t | 1);
         t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
-    if (!depth) return { cols, rows, depth, rects: [[0, 0, width, height]] as EdgeRect[] };
-    const rects: EdgeRect[] = [[depth * cell, depth * cell, (cols - 2 * depth) * cell, (rows - 2 * depth) * cell]];
+};
+
+/** Opaque mask rectangles (row runs). Cells near the edge survive with a probability that ramps up inwards. */
+export function pixelEdgeRects(width: number, height: number, cell: number, seed = 1) {
+    const cols = Math.ceil(width / cell);
+    const rows = Math.ceil(height / cell);
+    const band = Math.max(0, Math.min(EDGE_BAND, Math.floor(Math.min(cols, rows) / 6)));
+    if (!band) return { cols, rows, band, rects: [[0, 0, width, height]] as EdgeRect[] };
+    const random = generator(seed);
+    const rects: EdgeRect[] = [];
     for (let row = 0; row < rows; row++) {
-        for (let col = 0; col < cols; col++) {
-            const ring = Math.min(col, row, cols - 1 - col, rows - 1 - row);
-            if (ring >= depth || random() >= EDGE_KEEP[ring]!) continue;
-            const x = col * cell;
-            const y = row * cell;
-            rects.push([x, y, Math.min(cell, width - x), Math.min(cell, height - y)]);
+        let start = -1;
+        for (let col = 0; col <= cols; col++) {
+            let kept = false;
+            if (col < cols) {
+                const distance = Math.min(col, row, cols - 1 - col, rows - 1 - row);
+                // Smoothstep ramp from EDGE_FLOOR at the outer edge to solid by the inner edge of the band.
+                const t = Math.min(1, (distance + .5) / band);
+                kept = distance >= band || random() < EDGE_FLOOR + (1 - EDGE_FLOOR) * t * t * (3 - 2 * t);
+            }
+            if (kept && start < 0) start = col;
+            if (!kept && start >= 0) {
+                const x = start * cell;
+                const y = row * cell;
+                rects.push([x, y, Math.min((col - start) * cell, width - x), Math.min(cell, height - y)]);
+                start = -1;
+            }
         }
     }
-    return { cols, rows, depth, rects };
+    return { cols, rows, band, rects };
 }
 
+/** A PNG mask drawn on a canvas; small and fast even with many edge cells. */
 export function pixelEdgeMask(width: number, height: number, cell: number, seed = 1) {
     const { rects } = pixelEdgeRects(width, height, cell, seed);
-    const round = (value: number) => +value.toFixed(2);
-    const shapes = rects.map(([x, y, w, h]) => `<rect x='${round(x)}' y='${round(y)}' width='${round(w)}' height='${round(h)}'/>`).join('');
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${round(width)}' height='${round(height)}' shape-rendering='crispEdges'>${shapes}</svg>`;
-    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(width));
+    canvas.height = Math.max(1, Math.round(height));
+    const context = canvas.getContext('2d');
+    if (!context) return 'none';
+    context.fillStyle = '#000';
+    for (const [x, y, w, h] of rects) context.fillRect(Math.round(x), Math.round(y), Math.round(x + w) - Math.round(x), Math.round(y + h) - Math.round(y));
+    return `url("${canvas.toDataURL('image/png')}")`;
 }

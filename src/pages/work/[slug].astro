@@ -3,6 +3,7 @@ import Portfolio from '../../layouts/Portfolio.astro';
 import TimeIllustration from '../../components/TimeIllustration.astro';
 import Words from '../../components/Words.astro';
 import { compositions, content, workImages } from '../../site-content';
+import { localComposition } from '../../local-work';
 import '../../styles/case-study.css';
 export function getStaticPaths() {
     return content.portfolio.projects.map(project => ({ params: { slug: project.slug }, props: { project } }));
@@ -20,7 +21,15 @@ const story = (study?.story ?? []).map(moment => {
     const [, month, year] = moment.date?.match(/^(?:(\S+)\s+)?(\d{4})$/) ?? [];
     return {
         ...moment, month, year,
-        visuals: (moment.visuals ?? []).map(visual => {
+        // Local visuals are employer work kept out of production builds and git until cleared.
+        visuals: (moment.visuals ?? []).flatMap(visual => {
+            if (visual.local) {
+                const layout = localComposition(visual.composition);
+                if (!layout) return [];
+                figure += 1;
+                const items = layout.items.map(item => ({ ...item, src: { src: `${base}local-work/${item.image}.webp`, width: Math.round(item.w), height: Math.round(item.h) } }));
+                return [{ ...visual, layout, items, number: String(figure).padStart(2, '0') }];
+            }
             const layout = compositions[visual.composition];
             if (!layout) throw new Error(`Missing composition ${visual.composition}`);
             figure += 1;
@@ -29,7 +38,7 @@ const story = (study?.story ?? []).map(moment => {
                 if (!src) throw new Error(`Missing project image ${item.image}`);
                 return { ...item, src };
             });
-            return { ...visual, layout, items, number: String(figure).padStart(2, '0') };
+            return [{ ...visual, layout, items, number: String(figure).padStart(2, '0') }];
         }),
     };
 });
@@ -123,7 +132,7 @@ const nameChars = Math.max(6, ...project.name.split(/\s+/).map(word => word.leng
                             {moment.stat && <p class="story-stat"><strong data-count-up><span class="visually-hidden">{moment.stat.value}</span><span aria-hidden="true">{moment.stat.value}</span></strong><span>{moment.stat.label}</span></p>}
                             {moment.quote && <blockquote class="story-quote"><p>{moment.quote.text}</p><cite>{moment.quote.source}</cite></blockquote>}
                             {moment.visuals.map(visual => <figure class="story-figure">
-                                <div class="composition-frame" style={frame(visual.layout.width, visual.layout.height)}>
+                                <div class="composition-frame" data-pixel-edge={visual.items.length > 1 ? '' : undefined} style={frame(visual.layout.width, visual.layout.height)}>
                                 <div class="composition" role="img" aria-label={visual.alt} style={`--cw: ${visual.layout.width}`}>
                                     {visual.items.map((item, index) => <img src={item.src.src} width={item.src.width} height={item.src.height} alt=""
                                         loading="lazy" decoding="async" data-shadow={item.shadow ? '' : undefined}

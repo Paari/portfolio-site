@@ -52,8 +52,8 @@ this update document the tagged v1 implementation, not v2's page structure.
 - Case-study interactions are progressive: a stepped pixel reading-progress
   bar, a story rail that fills in whole cells with an RGB active marker, a
   read-along brief, split-flap figures, a pixel trace under the display
-  names, and static slide compositions whose frame edges break into a
-  single ring of whole pixel cells (`src/scripts/pixel-edge.ts`, re-cut on resize). Avoid
+  names, and static slide compositions; groups of several images
+  dissolve gently at the edges through a short band of small pixels (`src/scripts/pixel-edge.ts`, re-cut on resize). Avoid
   reveal or scroll-linked motion on these masked, blended frames; it lags.
   Images are intentionally not zoomable.
   Reduced motion skips the read-along and scramble; all type
@@ -204,7 +204,10 @@ The supplied screenshot corroborates the Microsoft role progression; use
 Present for the ongoing role rather than claiming a future departure occurred.
 
 Two silent, 960x540 review copies and JPEG posters are prepared in ignored
-`.local/review/`: `spatial-desktop` and `ai-prototyping`. They are review
+`.local/review/`: `spatial-desktop` and `ai-prototyping`. Employer case-study
+images (currently Microsoft account home) live in `.local/work/` with their own
+`compositions.json`; story visuals marked `local: true` render only in
+development via `src/local-work.ts` and `/local-work/`. They are review
 derivatives of the user-supplied recordings, not public assets. Production
 builds render an evidence notice instead of video. The Vite plugin in
 `scripts/review-media.mjs` serves only these named files during development,

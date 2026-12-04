@@ -65,7 +65,9 @@ semantic name fallback, and source-driven `portfolio.motion` labels.
 Employer recordings are local review material only, kept in ignored `.local/`.
 The development-only media plugin serves an explicit file allowlist; never
 copy these recordings or their posters into `public/` or production output
-without publication clearance.
+without publication clearance. Employer case-study images follow the same rule:
+they live in `.local/work/` with their own `compositions.json`, are marked
+`local: true` in CONTENT.md, and render only on the development server.
 
 ## 1. Work and commit safely
 

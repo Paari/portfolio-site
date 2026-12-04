@@ -360,17 +360,18 @@ test('slide compositions sit inside their story moments, local, described once, 
         const moments = page.split(/<li class="story-moment"/).slice(1);
         assert.equal(moments.length, project.story.length, `${project.slug}: one list item per story moment`);
         for (const [index, moment] of project.story.entries()) {
+            const published = (moment.visuals ?? []).filter(visual => !visual.local);
             assert.ok(text(moments[index]).includes(normalize(moment.title)), `${project.slug}: moments render in order`);
             const groups = [...moments[index].matchAll(/<div class="composition"[^>]*>([\s\S]*?)<\/div>/g)];
             assert.deepEqual(groups.map(([tag]) => attributes(tag.match(/<div\b[^>]*>/)[0])['aria-label']),
-                (moment.visuals ?? []).map(visual => visual.alt), `${project.slug}: compositions stay with "${moment.title}"`);
+                published.map(visual => visual.alt), `${project.slug}: compositions stay with "${moment.title}"`);
             for (const [position, [, inner]] of groups.entries()) {
-                const items = manifest[moment.visuals[position].composition].items;
+                const items = manifest[published[position].composition].items;
                 assert.equal((inner.match(/<img\b/g) ?? []).length, items.length, `${project.slug}: every slide piece is placed`);
             }
         }
         const images = [...page.matchAll(/<img\b[^>]*>/g)].map(([tag]) => attributes(tag));
-        assert.equal(images.length > 0, project.story.some(moment => moment.visuals), `${project.slug}: shows slide visuals when it has them`);
+        assert.equal(images.length > 0, project.story.some(moment => moment.visuals?.some(visual => !visual.local)), `${project.slug}: shows published slide visuals when it has them`);
         const sources = new Set();
         for (const image of images) {
             assert.equal(image.alt, '', `${project.slug}: pieces are described by their composition`);
@@ -383,6 +384,7 @@ test('slide compositions sit inside their story moments, local, described once, 
         }
         assert.equal(sources.size, images.length, `${project.slug}: each piece appears once`);
         assert.doesNotMatch(page, /data-expand|data-loupe|<dialog\b|zoom-in/, `${project.slug}: visuals are not zoomable`);
+        assert.doesNotMatch(page, /local-work\//, `${project.slug}: employer visuals awaiting clearance stay out of production`);
     }
     const cards = [...main(html).matchAll(/<article class="work-card"[\s\S]*?<\/article>/g)].map(([card]) => card);
     for (const [index, project] of p.projects.entries()) {
@@ -503,18 +505,35 @@ test('read-along statements keep their word spacing when split into spans', () =
     for (const statement of statements) assert.ok(rendered.includes(normalize(statement)), `Read-along lost spacing: ${statement}`);
 });
 
-test('composition edges break into a single ring of whole pixel cells', () => {
-    const { pixelEdgeRects, EDGE_KEEP } = loadScript('../src/scripts/pixel-edge.ts');
-    const [width, height, cell] = [1000, 360, 11];
+test('composition edges dissolve gently through a narrow band of pixels, only for multi-image groups', () => {
+    const { pixelEdgeRects, EDGE_BAND, EDGE_FLOOR } = loadScript('../src/scripts/pixel-edge.ts');
+    const [width, height, cell] = [1000, 360, 4.4];
     const plain = value => JSON.parse(JSON.stringify(value));
-    const { cols, rows, depth, rects } = plain(pixelEdgeRects(width, height, cell, 7));
-    assert.equal(depth, 1, 'The edge is one pixel block deep');
-    assert.deepEqual(rects[0], [depth * cell, depth * cell, (cols - 2 * depth) * cell, (rows - 2 * depth) * cell], 'The interior stays solid');
-    assert.ok(rects.every(([x, y, w, h]) => x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= width + 1e-6 && y + h <= height + 1e-6));
-    const ringSize = ring => 2 * (cols - 2 * ring) + 2 * (rows - 2 * ring) - 4;
-    const kept = rects.slice(1).map(([x, y]) => Math.min(x / cell, y / cell, cols - 1 - x / cell, rows - 1 - y / cell));
-    const density = Array.from({ length: depth }, (_, ring) => kept.filter(value => value === ring).length / ringSize(ring));
-    assert.ok(density[0] > EDGE_KEEP[0] - .15 && density[0] < EDGE_KEEP[0] + .15, 'The edge keeps a balanced share of its pixels');
+    const { cols, rows, band, rects } = plain(pixelEdgeRects(width, height, cell, 7));
+    assert.equal(band, EDGE_BAND, 'Large frames use the full band');
+    assert.ok(rects.every(([x, y, w, h]) => x >= -1e-6 && y >= -1e-6 && w > 0 && h > 0 && x + w <= width + 1e-6 && y + h <= height + 1e-6));
+    const kept = new Set();
+    for (const [x, y, w] of rects) for (let c = Math.round(x / cell); c < Math.round((x + w) / cell); c++) kept.add(`${c},${Math.round(y / cell)}`);
+    for (let row = band; row < rows - band; row++) {
+        for (let col = band; col < cols - band; col++) assert.ok(kept.has(`${col},${row}`), 'The interior stays solid');
+    }
+    const density = Array.from({ length: band }, (_, ring) => {
+        let total = 0, on = 0;
+        for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+            if (Math.min(col, row, cols - 1 - col, rows - 1 - row) !== ring) continue;
+            total++; if (kept.has(`${col},${row}`)) on++;
+        }
+        return on / total;
+    });
+    assert.ok(density[0] > EDGE_FLOOR - .1 && density[0] < EDGE_FLOOR + .25, 'The outermost cells thin out gently, not vanish');
+    for (let ring = 1; ring < band; ring++) assert.ok(density[ring] > density[ring - 1], 'Density ramps up towards the image');
+    assert.ok(density[band - 1] > .9, 'The inner edge of the band is nearly solid');
     assert.deepEqual(plain(pixelEdgeRects(width, height, cell, 7).rects), rects, 'The pattern is stable for a frame');
-    assert.deepEqual(plain(pixelEdgeRects(40, 40, cell, 1).rects), [[0, 0, 40, 40]], 'Tiny frames stay whole');
+    assert.deepEqual(plain(pixelEdgeRects(20, 20, cell, 1).rects), [[0, 0, 20, 20]], 'Tiny frames stay whole');
+    const manifest = JSON.parse(readFileSync(new URL('../src/assets/work/compositions.json', import.meta.url), 'utf8'));
+    for (const project of p.projects.filter(project => project.stage === 'case-study')) {
+        const frames = [...main(read(`work/${project.slug}/index.html`)).matchAll(/<div class="composition-frame"([^>]*)>/g)].map(([, attrs]) => attrs.includes('data-pixel-edge'));
+        const expected = project.story.flatMap(moment => (moment.visuals ?? []).filter(visual => !visual.local)).map(visual => manifest[visual.composition].items.length > 1);
+        assert.deepEqual(frames, expected, `${project.slug}: only multi-image groups dissolve`);
+    }
 });

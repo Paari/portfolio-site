@@ -5,6 +5,7 @@ import { pipeline } from 'node:stream';
 // Only these local review files are served, and only by the development server.
 export function reviewMedia() {
     const root = new URL('../.local/review/', import.meta.url);
+    const workRoot = new URL('../.local/work/', import.meta.url);
     const names = new Set(['spatial-desktop.mp4', 'spatial-desktop.jpg', 'ai-prototyping.mp4', 'ai-prototyping.jpg']);
     return {
         name: 'local-review-media',
@@ -13,6 +14,19 @@ export function reviewMedia() {
             const base = server.config.base.replace(/\/?$/, '/');
             server.middlewares.use((request, response, next) => {
                 const path = request.url?.split('?')[0];
+                const localWork = `${base}local-work/`;
+                if (path?.startsWith(localWork)) {
+                    // Employer case-study images awaiting clearance: .webp files under .local/work only.
+                    const name = path.slice(localWork.length);
+                    const file = /^[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(name) ? fileURLToPath(new URL(name, workRoot)) : '';
+                    if (!file || !existsSync(file)) {
+                        response.writeHead(404).end('Unknown local work image.');
+                        return;
+                    }
+                    response.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'no-store' });
+                    pipeline(createReadStream(file), response, () => undefined);
+                    return;
+                }
                 if (!path?.startsWith(`${base}review-media/`)) return next();
                 const name = path.slice(`${base}review-media/`.length);
                 if (!names.has(name)) {

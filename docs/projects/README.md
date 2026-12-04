@@ -34,7 +34,7 @@ seed of the Decentralized file sync concept.
 | # | Project | Note | Site page | Stage | On homepage |
 | --- | --- | --- | --- | --- | --- |
 | 01 | Canvas desktop | [microsoft/canvas-desktop.md](microsoft/canvas-desktop.md) | `/work/canvas-desktop/` | Case study (needs detail) | Yes |
-| 02 | Microsoft account home | [microsoft/account-home.md](microsoft/account-home.md) | `/work/account-home/` | Case study (needs detail) | Yes |
+| 02 | Microsoft account home | [microsoft/account-home.md](microsoft/account-home.md) | `/work/account-home/` | Case study (visuals local until cleared) | Yes |
 | 03 | AI across Microsoft products | [microsoft/ai-across-microsoft.md](microsoft/ai-across-microsoft.md) | `/work/ai-across-microsoft/` | Placeholder | No |
 | 04 | Developer experience on Windows | [microsoft/windows-developer-experience.md](microsoft/windows-developer-experience.md) | `/work/windows-developer-experience/` | Placeholder | No |
 | 05 | PixSeat | [before-microsoft/pixseat.md](before-microsoft/pixseat.md) | `/work/pixseat/` | Case study | Yes |
@@ -75,8 +75,10 @@ while the site's text stays live. Images are not zoomable.
 - On the page, each composition sits in a frame whose shape stays between
   1.25:1 and 3:1 (1:1 to 2:1 on small screens) and whose height is capped, so
   groups fit the reading column. Very wide rows are cropped at the sides. The
-  frame's edges break into a single ring of whole `--pixel-size` cells, about
-  half of them kept (see `src/scripts/pixel-edge.ts`), and in the light theme the frame multiplies
+  edges of groups with several images dissolve gently through a short band of
+  small cells (0.4 x `--pixel-size`, 4 cells deep) whose density ramps from
+  about a third at the edge to solid inside; single images keep a clean edge (see
+  `src/scripts/pixel-edge.ts`), and in the light theme the frame multiplies
   into the paper so white slide backgrounds disappear.
 - Compositions are static: no reveal animation and no scroll-linked motion
   (both were removed for smoothness). Without JavaScript the edges stay square.

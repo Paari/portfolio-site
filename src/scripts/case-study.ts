@@ -1,6 +1,6 @@
 import { clamp } from './pixel';
 import { pixelCell } from './kinetic';
-import { pixelEdgeMask } from './pixel-edge';
+import { EDGE_CELL, pixelEdgeMask } from './pixel-edge';
 
 export function mountCaseStudy() {
     const root = document.querySelector<HTMLElement>('[data-case-study]');
@@ -39,12 +39,13 @@ export function mountCaseStudy() {
     addEventListener('resize', schedule);
     update();
 
-    // Composition edges dissolve into whole --pixel-size cells, re-cut whenever a frame resizes.
-    const frames = [...root.querySelectorAll<HTMLElement>('.composition-frame')];
+    // Composition edges dissolve into small pixel cells, re-cut whenever a frame resizes.
+    // Only groups of several images get the dissolve; a single image keeps its clean edge.
+    const frames = [...root.querySelectorAll<HTMLElement>('.composition-frame[data-pixel-edge]')];
     const sizes = new WeakMap<HTMLElement, string>();
     const cut = (target: HTMLElement, index: number) => {
         const { width, height } = target.getBoundingClientRect();
-        const cell = pixelCell();
+        const cell = Math.max(3, pixelCell() * EDGE_CELL);
         const key = `${Math.round(width)}x${Math.round(height)}@${cell}`;
         if (!width || !height || sizes.get(target) === key) return;
         sizes.set(target, key);
