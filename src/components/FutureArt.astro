@@ -1,0 +1,173 @@
+---
+// Pixel scenes for the Future concepts, in the about desk's outline style, standing on the same dotted floor.
+// Decorative: no text nodes (words are drawn as pixels), and they play only while [data-live] (in view).
+// - spatial (multitasking): the cursor picks a piece of work up from the laptop, carries it to the phone and into
+//   AR glasses, then puts it back where it was.
+// - making (NoDesign): a noun-heavy app's chrome dissolves pixel by pixel and verbs take its place.
+// - intent (fluid continuity): devices linked to each other, not to a server; one piece of work composes across them.
+import { artBitmap, hash, textBitmap } from '../scripts/pixel';
+interface Props { kind: 'spatial' | 'making' | 'intent' }
+const { kind } = Astro.props;
+type Cell = [number, number];
+const box = (x: number, y: number, w: number, h: number): Cell[] => {
+    const cells: Cell[] = [];
+    for (let i = x; i < x + w; i++) cells.push([i, y], [i, y + h - 1]);
+    for (let j = y + 1; j < y + h - 1; j++) cells.push([x, j], [x + w - 1, j]);
+    return cells;
+};
+const fill = (x: number, y: number, w: number, h: number): Cell[] =>
+    Array.from({ length: w * h }, (_, i) => [x + (i % w), y + Math.floor(i / w)] as Cell);
+const dots = (x0: number, x1: number, y: number, step = 2): Cell[] =>
+    Array.from({ length: Math.floor((x1 - x0) / step) + 1 }, (_, i) => [x0 + i * step, y] as Cell);
+const column = (x: number, y0: number, y1: number, step = 2): Cell[] =>
+    Array.from({ length: Math.floor((y1 - y0) / step) + 1 }, (_, i) => [x, y0 + i * step] as Cell);
+const drawing = (rows: string[], x: number, y: number): Cell[] => artBitmap(rows).cells.map(c => [x + c.x, y + c.y]);
+const word = (text: string, y: number): Cell[] => {
+    const bitmap = textBitmap([text]);
+    const x = Math.round(32 - bitmap.cols / 2);
+    return bitmap.cells.map(c => [x + c.x, y + c.y]);
+};
+const width = (text: string) => textBitmap([text]).cols;
+const cursor = ['#....', '##...', '###..', '####.', '#####', '..##.', '...#.'];
+const FLOOR = 30;
+
+// Each layer is a class and its cells. --d is a stable random order for pixel-by-pixel plays.
+type Layer = [string, Cell[]];
+const scenes: Record<Props['kind'], Layer[]> = {
+    spatial: [
+        ['fa-floor', dots(0, 63, FLOOR)],
+        ['fa-device fa-laptop', [...box(5, 18, 18, 11), ...fill(2, 29, 24, 1)]],
+        ['fa-device fa-phone', [...box(31, 18, 8, 12), ...fill(34, 19, 2, 1)]],
+        ['fa-device fa-glasses', [...box(43, 25, 8, 5), ...box(53, 25, 8, 5), ...fill(51, 26, 2, 1), [42, 25], [61, 25]]],
+    ],
+    making: [
+        ['fa-floor', dots(0, 63, FLOOR)],
+        ['fa-window', box(3, 3, 58, 27)],
+        ['fa-chrome', [
+            ...box(6, 6, 10, 3), ...box(17, 6, 10, 3), ...box(28, 6, 10, 3), [53, 7], [55, 7], [57, 7],
+            ...fill(6, 11, 8, 1), ...fill(6, 13, 6, 1), ...fill(6, 15, 8, 1), ...fill(6, 17, 5, 1),
+            ...box(17, 11, 12, 7), ...box(31, 11, 12, 7), ...box(45, 11, 13, 7),
+            ...box(17, 21, 8, 3), ...box(27, 21, 8, 3), ...box(37, 21, 8, 3), ...box(48, 20, 10, 7),
+        ]],
+        ['fa-verb fa-verb--1', [...word('FOCUS', 11), ...fill(32 - Math.round(width('FOCUS') / 2), 21, width('FOCUS'), 1)]],
+        ['fa-verb fa-verb--2', [...word('REFINE', 11), ...fill(32 - Math.round(width('REFINE') / 2), 21, width('REFINE'), 1)]],
+        ['fa-verb fa-verb--3', [...word('COMMIT', 11), ...fill(32 - Math.round(width('COMMIT') / 2), 21, width('COMMIT'), 1)]],
+    ],
+    intent: [
+        ['fa-floor', dots(0, 63, FLOOR)],
+        ['fa-cloud', drawing(['....####....', '..##....##..', '.#........#.', '#..........#', '.##########.'], 26, 1)],
+        ['fa-cross', [[29, 0], [33, 0], [30, 1], [32, 1], [31, 2], [30, 3], [32, 3], [29, 4], [33, 4]]],
+        ['fa-link', [...dots(11, 59, 11), ...column(11, 13, 17), ...column(29, 13, 17), ...column(44, 13, 13), ...column(59, 13, 21)]],
+        ['fa-device', [...box(3, 18, 18, 11), ...fill(1, 29, 22, 1), ...box(26, 19, 7, 11), ...box(37, 15, 16, 15),
+            ...box(57, 24, 6, 6), ...fill(58, 23, 4, 1)]],
+        ['fa-part fa-part--1', [...fill(5, 20, 9, 5), ...fill(15, 20, 4, 1), ...fill(15, 22, 3, 1), ...fill(15, 24, 4, 1)]],
+        ['fa-part fa-part--2', [...fill(28, 22, 3, 1), ...fill(28, 24, 3, 1), ...fill(28, 26, 3, 1)]],
+        ['fa-part fa-part--3', [...fill(39, 17, 12, 7), ...fill(39, 26, 8, 1)]],
+        ['fa-part fa-part--4', fill(59, 26, 2, 2)],
+    ],
+};
+const layers = scenes[kind];
+const rect = ([x, y]: Cell, index: number) => ({ x: x + .07, y: y + .07, d: hash(x * 31 + y * 17 + index * .01).toFixed(3) });
+---
+<svg class={`future-art future-art--${kind}`} viewBox="0 0 64 36" aria-hidden="true" focusable="false">
+    <g class="fa-scene">
+        {layers.map(([name, cells]) => <g class={name}>
+            {cells.map((cell, index) => { const r = rect(cell, index); return <rect x={r.x} y={r.y} width=".86" height=".86" style={`--d: ${r.d}`}/>; })}
+        </g>)}
+        {kind === 'spatial' && <g class="fa-carry">
+            {fill(0, 0, 6, 3).map(([x, y]) => <rect class={y === 1 && x > 0 && x < 5 ? 'fa-card-line' : 'fa-card'} x={x + .07} y={y + .07} width=".86" height=".86"/>)}
+            {drawing(cursor, 4, 2).map(([x, y]) => <rect class="fa-hand" x={x + .07} y={y + .07} width=".86" height=".86"/>)}
+        </g>}
+        {kind === 'intent' && <g class="fa-packet"><rect x=".07" y=".07" width=".86" height=".86"/></g>}
+    </g>
+</svg>
+
+<style>
+    .future-art { display: block; width: 100%; height: auto; overflow: visible; shape-rendering: crispEdges; color: var(--ink); }
+    .future-art rect { fill: currentColor; }
+    .fa-floor { color: rgb(var(--ink-rgb) / .35); }
+    .fa-scene { translate: calc(var(--px, 0) * 1px) calc(var(--py, 0) * .6px); transition: translate .5s var(--ease); }
+    .fa-device { transition: color .3s var(--ease); }
+
+    /* Multitasking: work you can pick up, carry, and put back. The device holding it lights up. */
+    .fa-carry { transform: translate(12px, 21px); }
+    .fa-card { fill: rgb(var(--b)) !important; }
+    .fa-card-line { fill: var(--paper) !important; opacity: .7; }
+    .fa-hand { fill: var(--ink) !important; }
+    .fa-laptop { color: rgb(var(--b)); }
+
+    /* NoDesign: the chrome dims back, the first verb rests in red. */
+    .fa-window { color: rgb(var(--ink-rgb) / .8); }
+    .fa-chrome { color: rgb(var(--ink-rgb) / .3); }
+    .fa-verb { color: rgb(var(--r)); }
+    .fa-verb--2, .fa-verb--3 { display: none; }
+
+    /* Fluid continuity: no server in the middle; the work composes across the devices. */
+    .fa-cloud { color: rgb(var(--ink-rgb) / .3); }
+    .fa-cross { color: rgb(var(--r)); }
+    .fa-link { color: rgb(var(--ink-rgb) / .45); }
+    .fa-part { color: rgb(var(--g)); }
+    .fa-packet { display: none; }
+
+    @media (prefers-reduced-motion: no-preference) {
+        :global([data-live]) .fa-carry { animation: fa-carry 10s steps(4, end) infinite; }
+        :global([data-live]) .fa-laptop { animation: fa-laptop 10s steps(1, end) infinite; }
+        :global([data-live]) .fa-phone { animation: fa-phone 10s steps(1, end) infinite; }
+        :global([data-live]) .fa-glasses { animation: fa-glasses 10s steps(1, end) infinite; }
+        @keyframes fa-carry {
+            0%, 8% { transform: translate(12px, 21px); }
+            14% { transform: translate(12px, 8px); }
+            24% { transform: translate(32px, 8px); }
+            30%, 42% { transform: translate(32px, 22px); }
+            48% { transform: translate(32px, 8px); }
+            58% { transform: translate(44px, 8px); }
+            64%, 76% { transform: translate(44px, 26px); }
+            82% { transform: translate(44px, 8px); }
+            92% { transform: translate(12px, 8px); }
+            98%, 100% { transform: translate(12px, 21px); }
+        }
+        @keyframes fa-laptop { 0%, 10% { color: rgb(var(--b)); } 11%, 97% { color: var(--ink); } 98%, 100% { color: rgb(var(--b)); } }
+        @keyframes fa-phone { 0%, 30% { color: var(--ink); } 31%, 44% { color: rgb(var(--b)); } 45%, 100% { color: var(--ink); } }
+        @keyframes fa-glasses { 0%, 64% { color: var(--ink); } 65%, 78% { color: rgb(var(--b)); } 79%, 100% { color: var(--ink); } }
+
+        /* NoDesign: nouns dissolve pixel by pixel, then one verb at a time, then the chrome rebuilds. */
+        :global([data-live]) .fa-chrome { color: rgb(var(--ink-rgb) / .7); }
+        :global([data-live]) .fa-chrome rect { animation: fa-chrome 9s steps(1, end) infinite; animation-delay: calc(var(--d) * 1.3s); }
+        :global([data-live]) .fa-verb { display: inline; }
+        :global([data-live]) .fa-verb rect { opacity: 0; animation: 9s steps(1, end) infinite; animation-delay: calc(var(--d) * .45s); }
+        :global([data-live]) .fa-verb--1 rect { animation-name: fa-verb-1; }
+        :global([data-live]) .fa-verb--2 rect { animation-name: fa-verb-2; }
+        :global([data-live]) .fa-verb--3 rect { animation-name: fa-verb-3; }
+        @keyframes fa-chrome { 0%, 26% { opacity: 1; } 27%, 90% { opacity: 0; } 91%, 100% { opacity: 1; } }
+        @keyframes fa-verb-1 { 0%, 38% { opacity: 0; } 39%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+        @keyframes fa-verb-2 { 0%, 57% { opacity: 0; } 58%, 72% { opacity: 1; } 73%, 100% { opacity: 0; } }
+        @keyframes fa-verb-3 { 0%, 74% { opacity: 0; } 75%, 88% { opacity: 1; } 89%, 100% { opacity: 0; } }
+
+        /* Fluid continuity: a packet hops device to device over the local links; each part lights as it lands. */
+        :global([data-live]) .fa-packet { display: inline; color: rgb(var(--g)); animation: fa-packet 8s steps(3, end) infinite; }
+        :global([data-live]) .fa-part rect { animation: 8s steps(1, end) infinite; }
+        :global([data-live]) .fa-part--1 rect { animation-name: fa-part-1; }
+        :global([data-live]) .fa-part--2 rect { animation-name: fa-part-2; }
+        :global([data-live]) .fa-part--3 rect { animation-name: fa-part-3; }
+        :global([data-live]) .fa-part--4 rect { animation-name: fa-part-4; }
+        :global([data-live]) .fa-link { animation: fa-link 8s steps(1, end) infinite; }
+        @keyframes fa-packet {
+            0% { transform: translate(11px, 17px); opacity: 1; }
+            6% { transform: translate(11px, 11px); }
+            14% { transform: translate(29px, 11px); }
+            18% { transform: translate(29px, 18px); }
+            22% { transform: translate(29px, 11px); }
+            28% { transform: translate(44px, 11px); }
+            32% { transform: translate(44px, 14px); }
+            36% { transform: translate(44px, 11px); }
+            42% { transform: translate(59px, 11px); }
+            48% { transform: translate(59px, 22px); opacity: 1; }
+            49%, 100% { transform: translate(59px, 22px); opacity: 0; }
+        }
+        @keyframes fa-part-1 { 0%, 3% { opacity: .15; } 4%, 88% { opacity: 1; } 89%, 100% { opacity: .15; } }
+        @keyframes fa-part-2 { 0%, 17% { opacity: .15; } 18%, 88% { opacity: 1; } 89%, 100% { opacity: .15; } }
+        @keyframes fa-part-3 { 0%, 31% { opacity: .15; } 32%, 88% { opacity: 1; } 89%, 100% { opacity: .15; } }
+        @keyframes fa-part-4 { 0%, 47% { opacity: .15; } 48%, 88% { opacity: 1; } 89%, 100% { opacity: .15; } }
+        @keyframes fa-link { 0%, 49% { color: rgb(var(--ink-rgb) / .45); } 50%, 88% { color: rgb(var(--g)); } 89%, 100% { color: rgb(var(--ink-rgb) / .45); } }
+    }
+</style>

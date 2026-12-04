@@ -19,6 +19,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
                 <span class="brand-name-anchor" data-pixel-name-anchor>{brand.name}</span>
             </a>
             <div class="header-end">
+                <a class="header-book" href="#contact">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+                        <path d="M4 1h2v2H4ZM10 1h2v2h-2ZM1 3h14v3H1ZM1 6h2v7H1ZM13 6h2v7h-2ZM1 13h14v2H1Z"/>
+                        <path class="header-book-day" d="M5 8h3v3H5Z"/>
+                    </svg>
+                    <span class="header-book-label">{contact.cta.label}</span>
+                </a>
                 {era !== 'future' && <a class="header-future" href={era === 'present' ? '#future' : `${base}future/`}>{p.story.futureShortcut}<span aria-hidden="true"> ↗</span></a>}
                 <details class="chapter-menu">
                     <summary>{p.labels.chapters}</summary>
@@ -41,6 +48,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
                     </svg>
                 </button>
             </div>
+            <div class="header-edge" aria-hidden="true"><span class="header-edge-fill"></span><span class="header-edge-head"></span></div>
         </header>
         <main id="main" tabindex="-1"><slot/></main>
         <PixelTransition/>
@@ -66,6 +74,34 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     import { mountKinetics } from '../scripts/kinetic';
     mountVisualEffects();
     mountKinetics();
+    // The header's edge is a row of pixels that fills as you read, with a mark where each chapter begins.
+    const header = document.querySelector<HTMLElement>('.time-header');
+    const edge = header?.querySelector<HTMLElement>('.header-edge');
+    if (header && edge) {
+        const PITCH = 6;
+        const chapters = ['present', 'past', 'future', 'contact'].map(id => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+        const marks = chapters.map(() => edge.appendChild(document.createElement('i')));
+        let frame = 0;
+        const read = () => {
+            frame = 0;
+            const length = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+            const width = edge.clientWidth;
+            const filled = Math.round((scrollY / length) * width / PITCH) * PITCH;
+            header.style.setProperty('--edge-fill', `${filled}px`);
+            header.dataset.edgeChannel = String(Math.floor(scrollY / 480) % 3);
+            chapters.forEach((chapter, i) => {
+                const at = Math.round((Math.min(length, chapter.getBoundingClientRect().top + scrollY - header.offsetHeight) / length) * width / PITCH) * PITCH;
+                const mark = marks[i]!;
+                mark.style.left = `${Math.min(width - PITCH, Math.max(0, at))}px`;
+                mark.toggleAttribute('data-passed', at <= filled);
+            });
+        };
+        const schedule = () => { if (!frame) frame = requestAnimationFrame(read); };
+        addEventListener('scroll', schedule, { passive: true });
+        addEventListener('resize', schedule);
+        new ResizeObserver(schedule).observe(document.body);
+        read();
+    }
     const menu = document.querySelector<HTMLDetailsElement>('.chapter-menu');
     menu?.addEventListener('click', event => {
         if (event.target instanceof Element && event.target.closest('a')) menu.open = false;

@@ -1,0 +1,165 @@
+---
+// Small pixel-art drawings for the about scene. Each character in a drawing names a part (# outline, k key,
+// t tail...) so it can be coloured and animated on its own. Drawings animate while a [data-art-host] ancestor is [data-live]
+// (the active step) or a [data-art-host] ancestor is hovered. Decorative.
+interface Props { kind: 'coffee' | 'keyboard' | 'mouse' | 'notebook' | 'books' | 'cats' }
+const { kind } = Astro.props;
+const drawings: Record<string, string[]> = {
+    keyboard: [
+        '############################',
+        '#..........................#',
+        '#.k.k.k.k.k.k.k.k.k.k.k.k..#',
+        '#..........................#',
+        '#..k.k.k.k.k.k.k.k.k.k.k.k.#',
+        '#..........................#',
+        '#.k.k.k.k.k.v.k.k.k.k.k.k..#',
+        '#..........................#',
+        '#.....k.k.kkkkkkkkk.k.k....#',
+        '#..........................#',
+        '############################',
+    ],
+    mouse: [
+        '.......ww.......',
+        '......w..w......',
+        '.......w........',
+        '......####......',
+        '.....#....#.....',
+        '.z..#bb....#....',
+        'z...#bb....#....',
+        '.z.#.......#....',
+        '...#........#...',
+        '...#........#...',
+        '..#.........#...',
+        '..#.........#...',
+        '..#........#....',
+        '..##########....',
+        '.#..........#...',
+        '.############...',
+    ],
+    notebook: [
+        '..o...o...o...o......',
+        '.#################...',
+        '.#...............#.p.',
+        '.#.###...........#.p.',
+        '.#.#x#.lllllllll.#.p.',
+        '.#.###...........#.p.',
+        '.#...............#.p.',
+        '.#.###...........#.p.',
+        '.#.#x#.llllll....#.p.',
+        '.#.###...........#.p.',
+        '.#...............#.p.',
+        '.#.###...........#.p.',
+        '.#.#.#.qqqqqqq...#.p.',
+        '.#.###...........#.n.',
+        '.#...............#...',
+        '.#################...',
+    ],
+    coffee: [
+        '...s..s..s....',
+        '..s..s..s.....',
+        '...s..s..s....',
+        '..............',
+        '.##########...',
+        '.#........###.',
+        '.#........#.#.',
+        '.#........###.',
+        '.#........#...',
+        '..#......#....',
+        '...######.....',
+        '#############.',
+    ],
+    cats: [
+        '..#.....#...........',
+        '..##...##...........',
+        '..#.#.#.#...........',
+        '.#.......#..........',
+        '.#.e...e.#..........',
+        '.#...n...#..........',
+        '..#.....#.......t...',
+        '..#.....#......t....',
+        '.#.......#.....t....',
+        '#.........#...t.....',
+        '#.........#..t......',
+        '#.........#.t.......',
+        '#..........#........',
+        '.##########.........',
+    ],
+};
+const parts = (rows: string[]) => {
+    const groups = new Map<string, { x: number; y: number }[]>();
+    rows.forEach((row, y) => [...row].forEach((char, x) => {
+        if (char === '.') return;
+        groups.set(char, [...(groups.get(char) ?? []), { x, y }]);
+    }));
+    return { width: Math.max(...rows.map(row => row.length)), height: rows.length, groups: [...groups] };
+};
+const names: Record<string, string> = { '#': 'line' };
+const channels = ['r', 'g', 'b'];
+// Book spines on a shelf: [x, width, height].
+const spines: [number, number, number][] = [[5, 5, 14], [11, 4, 12], [16, 6, 15]];
+// Each book in outline, like the other drawings: a coloured band near the top and a short title line.
+const bookCells = spines.map(([x, width, height]) => {
+    const top = 16 - height;
+    const cells: { x: number; y: number; part: string }[] = [];
+    for (let i = x; i < x + width; i++) cells.push({ x: i, y: top, part: 'line' }, { x: i, y: 15, part: 'line' });
+    for (let j = top + 1; j < 15; j++) cells.push({ x, y: j, part: 'line' }, { x: x + width - 1, y: j, part: 'line' });
+    for (let i = x + 1; i < x + width - 1; i++) cells.push({ x: i, y: top + 2, part: 'band' });
+    for (let i = x + 1; i < x + width - 2; i++) cells.push({ x: i, y: top + 5, part: 'title' });
+    return cells;
+});
+const drawing = drawings[kind];
+const art = drawing && parts(drawing);
+---
+{art && <svg class={`pixel-art pixel-art--${kind}`} viewBox={`0 0 ${art.width} ${art.height}`} style={`--rows: ${art.height}`} aria-hidden="true" focusable="false">
+    {art.groups.map(([char, cells]) => <g class={`px px-${names[char] ?? char}`}>
+        {cells.map(cell => <rect x={cell.x} y={cell.y} width="1" height="1" style={`--x: ${cell.x}; --y: ${cell.y}`}/>)}
+    </g>)}
+</svg>}
+{kind === 'books' && <svg class="pixel-art pixel-art--books" viewBox="0 0 27 17" style="--rows: 17" aria-hidden="true" focusable="false">
+    {bookCells.map((cells, book) => <g class="book" style={`--i: ${book}`}>
+        {cells.map(cell => <rect class={cell.part === 'band' ? `book-band book-band--${channels[book]}` : `book-${cell.part}`} x={cell.x} y={cell.y} width="1" height="1"/>)}
+    </g>)}
+    {Array.from({ length: 13 }, (_, i) => <rect class="shelf" x={1 + i * 2} y="16" width="1" height="1"/>)}
+</svg>}
+<style>
+    .pixel-art { display: block; height: calc(var(--rows) * var(--art-unit, 6px)); width: auto; max-width: 100%; overflow: visible; shape-rendering: crispEdges; }
+    .pixel-art :global(rect) { transform-box: fill-box; transform-origin: center; }
+    .pixel-art :global(:is(.px-line, .px-k, .px-b, .px-e, .px-t, .px-o, .px-p) rect) { fill: var(--ink); }
+    .pixel-art :global(.px-s rect) { fill: rgb(var(--ink-rgb) / .4); }
+    .pixel-art :global(.px-w rect) { fill: rgb(var(--ink-rgb) / .55); }
+    .pixel-art :global(.px-l rect) { fill: rgb(var(--ink-rgb) / .25); }
+    .pixel-art :global(.px-q rect) { fill: rgb(var(--ink-rgb) / .35); }
+    .pixel-art :global(:is(.px-v, .px-n) rect) { fill: rgb(var(--r)); }
+    .pixel-art :global(.px-x rect) { fill: rgb(var(--g)); opacity: 0; transition: opacity .2s var(--ease); transition-delay: calc(var(--y) * 50ms); }
+    .pixel-art :global(.px-z rect) { fill: rgb(var(--b)); opacity: 0; }
+    .book-line { fill: var(--ink); }
+    .book-band--r { fill: rgb(var(--r)); }
+    .book-band--g { fill: rgb(var(--g)); }
+    .book-band--b { fill: rgb(var(--b)); }
+    .book-title { fill: rgb(var(--ink-rgb) / .35); }
+    .shelf { fill: rgb(var(--ink-rgb) / .5); }
+    .pixel-art--cats :global(.px-t) { transform-box: view-box; transform-origin: 12.5px 11.5px; }
+    .book { transition: translate .35s var(--ease); transition-delay: calc(var(--i) * 70ms); }
+    :global([data-art-host]:is([data-live], :hover)) .pixel-art--notebook :global(.px-x rect) { opacity: 1; }
+    @media (prefers-reduced-motion: no-preference) {
+        :global([data-art-host]:is([data-live], :hover)) .pixel-art--keyboard :global(:is(.px-k, .px-v) rect) { animation: art-key 1.2s ease-in-out infinite; animation-delay: calc(var(--x) * 45ms); }
+        :global([data-art-host]:is([data-live], :hover)) .pixel-art--mouse :global(.px-b rect) { animation: art-click .8s steps(1, end) infinite; }
+        :global([data-art-host]:is([data-live], :hover)) .pixel-art--mouse :global(.px-z rect) { animation: art-spark .8s steps(1, end) infinite; }
+        :global([data-art-host]:is([data-live], :hover)) .pixel-art--mouse :global(.px-w) { animation: art-wiggle .5s steps(2, end) infinite; }
+        /* The notebook: the last to-do is being written, pixel by pixel. */
+        :global([data-art-host]:is([data-live], :hover)) .pixel-art--notebook :global(.px-q rect) { animation: art-write 2.8s steps(1, end) infinite; animation-delay: calc(var(--x) * 140ms); }
+        /* The coffee keeps steaming. */
+        :global([data-art-host]:is([data-live], :hover)) .pixel-art--coffee :global(.px-s rect) { animation: art-steam 1.8s ease-in-out infinite; animation-delay: calc(var(--x) * -330ms + var(--y) * 200ms); }
+        .pixel-art--cats :global(.px-e) { animation: art-blink 4.5s steps(1, end) infinite; }
+        :global([data-art-host]:is([data-live], :hover)) .pixel-art--cats :global(.px-t) { animation: art-wag .5s ease-in-out infinite alternate; }
+        :global([data-art-host]:is([data-live], :hover)) .book { translate: 0 -1.5px; }
+        @keyframes art-key { 0%, 40%, 100% { translate: 0 0; } 20% { translate: 0 .4px; opacity: .45; } }
+        @keyframes art-click { 0%, 100% { translate: 0 0; } 50% { translate: .4px 0; } }
+        @keyframes art-spark { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+        @keyframes art-wiggle { to { translate: .5px 0; } }
+        @keyframes art-write { 0%, 20% { opacity: 0; } 21%, 100% { opacity: 1; } }
+        @keyframes art-steam { 0%, 100% { translate: 0 0; opacity: .9; } 50% { translate: .5px -1px; opacity: .3; } }
+        @keyframes art-blink { 0%, 94% { scale: 1 1; } 96% { scale: 1 .15; } }
+        @keyframes art-wag { from { rotate: -14deg; } to { rotate: 10deg; } }
+    }
+</style>

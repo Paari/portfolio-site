@@ -1,15 +1,18 @@
 ---
 import WorkCard from './WorkCard.astro';
+import Words from './Words.astro';
 import { content } from '../site-content';
-const { story, projects, past } = content.portfolio;
+const { story, projects, past, journey } = content.portfolio;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const groupTitle = (project: typeof projects[number]) => past[project.collection].title;
 const startsGroup = (index: number) => index === 0 || projects[index - 1]?.collection !== projects[index]?.collection;
 ---
 <section id="past" class="rewind-archive" data-rewind tabindex="-1" aria-labelledby="rewind-heading"
     style={`--rewind-count:${projects.length}`}>
+    <canvas class="past-veil" aria-hidden="true"></canvas>
     <div class="rewind-stage container">
         <p class="rewind-intro" data-rewind-intro aria-hidden="true" hidden></p>
+        <p class="rewind-invitation"><span data-read-along><Words text={journey.title}/></span><span class="rewind-invitation-arrow" aria-hidden="true">↑</span></p>
         <aside class="rewind-rail">
             <span class="eyebrow" data-scramble>{past.eyebrow}</span>
             <h2 id="rewind-heading" data-pixel-trace data-pixel-host>{story.past}</h2>

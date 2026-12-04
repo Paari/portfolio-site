@@ -3,7 +3,6 @@ import Portfolio from '../layouts/Portfolio.astro';
 import PixelHero from '../components/PixelHero.astro';
 import Passes from '../components/Passes.astro';
 import RewindArchive from '../components/RewindArchive.astro';
-import AboutMe from '../components/AboutMe.astro';
 import FutureChapter from '../components/FutureChapter.astro';
 import Words from '../components/Words.astro';
 import portrait from '../assets/paritosh-pixels.png';
@@ -32,8 +31,7 @@ const { home } = p;
         <canvas class="hero-flip-canvas" aria-hidden="true"></canvas>
     </div>
     </section>
-    <AboutMe/>
-    <Passes content={p.craft} journey={p.journey}/>
+    <Passes/>
     <RewindArchive/>
     <section class="story-pivot container" data-kinetic-type data-pixel-host>
         <span class="eyebrow" data-scramble>{p.story.pivotLabel}</span>

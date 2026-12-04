@@ -1,5 +1,5 @@
 ---
-import TimeIllustration from './TimeIllustration.astro';
+import FutureArt from './FutureArt.astro';
 import Words from './Words.astro';
 import { content } from '../site-content';
 interface Props { embedded?: boolean; }
@@ -16,9 +16,9 @@ const ConceptHeading = embedded ? 'h3' : 'h2';
         <div class="intro-columns"><p class="standfirst" data-read-along><Words text={future.introduction}/></p><p>{future.body}</p></div>
     </header>
     <div class="container future-notebook">
-        {future.experiments.map(experiment => <section class="experiment" data-pixel-host>
-            <div class="experiment-art" data-interactive-preview role="img" aria-label={future.illustration}>
-                <div class="preview-surface"><TimeIllustration kind={experiment.kind}/></div>
+        {future.experiments.map(experiment => <section class="experiment" data-pixel-host data-number={experiment.number}>
+            <div class="experiment-art" role="img" aria-label={future.illustration}>
+                <FutureArt kind={experiment.kind}/>
             </div>
             <div class="experiment-copy">
                 <span class="eyebrow" data-scramble>{experiment.number} / {future.status}{experiment.draft && <> / {content.portfolio.labels.draft}</>}</span>
@@ -30,32 +30,23 @@ const ConceptHeading = embedded ? 'h3' : 'h2';
     </div>
 </section>
 <script>
-    import { pixelScatter } from '../scripts/pixel';
+    // Each scene plays only while it is on screen; the pointer tilts it a little, a pixel at most.
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const watch = new IntersectionObserver(entries => entries.forEach(entry => {
+        (entry.target as HTMLElement).toggleAttribute('data-live', entry.isIntersecting);
+    }), { rootMargin: '-10% 0px' });
     document.querySelectorAll<HTMLElement>('.future-chapter .experiment').forEach(card => {
-        const pixels = [...card.querySelectorAll<HTMLElement>('.diagram-pixel')];
-        const reset = () => pixels.forEach(pixel => { pixel.style.transform = ''; });
-        card.addEventListener('pointermove', event => {
-            if (motion.matches || event.pointerType === 'touch') {
-                reset();
-                return;
-            }
-            pixels.forEach(pixel => {
-                const parent = pixel.offsetParent?.getBoundingClientRect();
-                if (!parent) return;
-                const effect = pixelScatter(parent.left + pixel.offsetLeft + pixel.offsetWidth / 2 - event.clientX,
-                    parent.top + pixel.offsetTop + pixel.offsetHeight / 2 - event.clientY, pixel.offsetWidth, 1);
-                const [x, y] = effect.offsets[0];
-                pixel.style.transform = `translate(${x * 3}px, ${y * 3}px)`;
-            });
+        watch.observe(card);
+        const art = card.querySelector<HTMLElement>('.experiment-art');
+        if (!art) return;
+        const reset = () => { art.style.removeProperty('--px'); art.style.removeProperty('--py'); };
+        art.addEventListener('pointermove', event => {
+            if (motion.matches || event.pointerType === 'touch') return;
+            const box = art.getBoundingClientRect();
+            art.style.setProperty('--px', ((event.clientX - box.left) / box.width * 2 - 1).toFixed(2));
+            art.style.setProperty('--py', ((event.clientY - box.top) / box.height * 2 - 1).toFixed(2));
         }, { passive: true });
-        card.addEventListener('pointerleave', reset);
-        card.addEventListener('pointercancel', reset);
-        card.addEventListener('pointerdown', event => { if (event.pointerType === 'touch') reset(); });
-        card.addEventListener('focusout', reset);
-        window.addEventListener('blur', reset);
-        window.addEventListener('scroll', reset, { passive: true });
-        document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
-        motion.addEventListener('change', reset);
+        art.addEventListener('pointerleave', reset);
+        art.addEventListener('pointercancel', reset);
     });
 </script>

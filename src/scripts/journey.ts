@@ -3,8 +3,8 @@ import { clamp, hash, readPalette, rgba, type Palette, type RGB } from './pixel'
 // The opening: one pixel on the page colour, then the name assembling from it, then the page drawing itself.
 // blink: the first pixel alone; name: the rest of the name appears; reveal: the page appears around it.
 export const OPENING_TIMINGS = {
-    first: { blink: 1500, name: 2100, reveal: 1500 },
-    repeat: { blink: 700, name: 1100, reveal: 900 },
+    first: { blink: 2600, name: 2100, reveal: 1500 },
+    repeat: { blink: 1100, name: 1100, reveal: 900 },
 } as const;
 export type OpeningTiming = typeof OPENING_TIMINGS[keyof typeof OPENING_TIMINGS];
 

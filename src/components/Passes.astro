@@ -1,70 +1,86 @@
 ---
-// The bridge from About to the work: "That's me.", the cursor that assembles as you read how I work,
-// then the invitation into the journey. The cursor also sets the shared --pixel-size.
+// A little about me, in five beats: coffee, design, engineering, words, and people. A cursor assembles beside
+// them as you scroll. Its red pixels rise out of the coffee as steam and settle as design, green builds row by
+// row as engineering, blue lifts in as words, and they lock together for people. The pointer nudges the pixels.
+// On wide screens the beats travel horizontally: each comes in from the right, scrolls up through its sub-steps if
+// it is taller than the screen, and as it leaves, breaks into pixels that gather into the cursor's shape. The cursor frame also publishes the shared --pixel-size. Copy comes from portfolio.about in docs/CONTENT.md.
+import PixelArt from './PixelArt.astro';
 import Words from './Words.astro';
-import type { SiteContent } from '../site-content';
-
-interface Props {
-    content: SiteContent['portfolio']['craft'];
-    journey: SiteContent['portfolio']['journey'];
-}
-
-const { content, journey } = Astro.props;
-const channels = ['r', 'g', 'b', 'k'] as const;
+import { content } from '../site-content';
+const { about, journey } = content.portfolio;
+const channels = ['k', 'r', 'g', 'b', 'k'] as const;
+// The desk: every interest is also an object that lands on a shared desk when its beat arrives. The coffee cup
+// comes first: it lands once its steam has become the cursor, and keeps steaming.
+const desk = [
+    { kind: 'coffee' as const, beat: 0, position: 0, channel: channels[0], drop: 0.55 },
+    ...about.steps.flatMap((step, beat) => step.interests.map((item, position) => ({
+        kind: item.kind, beat, position, channel: channels[beat], drop: beat - 0.45,
+    }))),
+];
 ---
-
-<section class="passes" aria-labelledby="passes-heading" data-passes>
+<section id="about" class="about-me passes" aria-labelledby="about-heading" data-passes>
     <header class="container passes-lead">
-        <p class="passes-statement" data-read-along><Words text={journey.from}/></p>
-        <h2 id="passes-heading" class="eyebrow" data-scramble>{content.heading}</h2>
+        <span class="eyebrow" data-scramble>{about.eyebrow}</span>
+        <h2 id="about-heading" class="about-title">{about.title}</h2>
+        <p class="passes-intro">{about.intro}</p>
     </header>
+    <div class="passes-scroll">
     <div class="container passes-body">
         <div class="passes-stage">
             <div class="passes-frame">
                 <canvas class="passes-canvas" aria-hidden="true"></canvas>
             </div>
         </div>
-
         <ol class="passes-steps" data-passes-track>
-            {
-                content.steps.map((s, i) => (
-                    <li class={`step step--${channels[i]}`} data-step={i} id={`step-${channels[i]}`}>
-                        <h3 class="step-title">{s.title}</h3>
-                        <p class="step-body">{s.body}</p>
-                    </li>
-                ))
-            }
+            {about.steps.map((step, index) => <li class={`step step--${channels[index]}`} data-step={index} data-art-host
+                style={`--chars: ${step.word.length}`}>
+                <div class="step-main">
+                    <p class="step-meta"><span class="step-ticks" aria-hidden="true">{about.steps.map((_, k) =>
+                        <i data-channel={channels[k]} data-state={k < index ? 'past' : k === index ? 'active' : 'ahead'}></i>)}</span>{step.label}</p>
+                    <h3 class="step-word">{step.word}</h3>
+                    <p class="step-statement">{step.statement}</p>
+                    <p class="step-body">{step.body}</p>
+                </div>
+                {step.interests.length > 0 && <div class="step-notes">
+                    <p class="step-notes-label">{about.desk}</p>
+                    <ul class="step-interests">{step.interests.map((item, position) => <li data-kind={item.kind} style={`--k: ${position}`}>
+                        <span class="step-art"><PixelArt kind={item.kind}/></span>
+                        <div class="step-interest">
+                            <strong>{item.title}</strong>
+                            <p>{item.body}</p>
+                            {item.books && <ol class="step-books">{item.books.map(book => <li><cite>{book.title}</cite><span>{book.author}</span></li>)}</ol>}
+                        </div>
+                    </li>)}</ul>
+                </div>}
+            </li>)}
         </ol>
+        <div class="passes-desk" aria-hidden="true">
+            {desk.map(item => <div class={`desk-item desk-item--${item.kind} desk-item--${item.channel}`} data-beat={item.beat} data-drop={item.drop}
+                data-art-host style={`--k: ${item.position}`}><PixelArt kind={item.kind}/></div>)}
+            <span class="desk-surface"></span>
+        </div>
+    </div>
     </div>
     <div class="container passes-close">
-        <h2 class="passes-invitation" data-read-along><Words text={journey.title}/></h2>
-        <svg class="passes-arrow" viewBox="0 0 7 9" aria-hidden="true" focusable="false"><path d="M3 0h1v6H3zM0 4h1v1H0zM1 5h1v1H1zM2 6h3v1H2zM5 5h1v1H5zM6 4h1v1H6zM3 7h1v2H3z"/></svg>
+        <p class="passes-statement" data-read-along><Words text={journey.from}/></p>
     </div>
 </section>
 
 <script>
     import {
-        readPalette,
-        rgba,
-        clamp,
-        lerp,
-        smooth,
-        easeOut,
-        hash,
-        fitCanvas,
-        artBitmap,
-        POINTER_GRID,
-        measurePointerCell,
-        type Palette,
+        readPalette, rgba, clamp, lerp, smooth, easeOut, hash, fitCanvas, artBitmap, pixelScatter,
+        POINTER_GRID, measurePointerCell, type Palette,
     } from '../scripts/pixel';
 
     const section = document.querySelector<HTMLElement>('[data-passes]');
     const canvas = section?.querySelector<HTMLCanvasElement>('.passes-canvas');
     const frame = section?.querySelector<HTMLElement>('.passes-frame');
     const track = section?.querySelector<HTMLElement>('[data-passes-track]');
+    const scroller = section?.querySelector<HTMLElement>('.passes-scroll');
+    const body = section?.querySelector<HTMLElement>('.passes-body');
     const steps = section ? [...section.querySelectorAll<HTMLElement>('[data-step]')] : [];
 
-    if (section && canvas && frame && track) {
+    if (section && canvas && frame && track && scroller && body) {
         // The picture they resolve into: the pointer of a thing someone is using.
         const art = artBitmap([
             '#...........',
@@ -85,11 +101,39 @@ const channels = ['r', 'g', 'b', 'k'] as const;
             '.....###....',
             '......##....',
         ]);
+        // Where it starts: a cup of coffee at the foot of the frame.
+        const cup = artBitmap([
+            '##########..',
+            '#........###',
+            '#........#.#',
+            '#........###',
+            '.#......#...',
+            '..######....',
+        ]);
         const COLS = POINTER_GRID.cols;
         const ROWS = POINTER_GRID.rows;
-        const OX = 4; // where the art sits inside the frame
+        const OX = 4; // where the cursor sits inside the frame
         const OY = 2;
+        const CUP_X = 3;
+        const CUP_Y = 14;
         const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const fine = window.matchMedia('(pointer: fine)');
+        const wide = window.matchMedia('(min-width: 900px) and (min-height: 640px)');
+        const header = document.querySelector<HTMLElement>('.time-header');
+        let horizontal = false;
+        let span = 1;
+        // The horizontal scroll, in pixels: a short lead-in while the steam rises, then for each beat a settle, a
+        // vertical scroll through whatever does not fit the stage, another settle, and the move to the next beat.
+        interface Beat { arrive: [number, number]; lift: number; over: number; leave: number; move: number }
+        let lead = 1;
+        let beats: Beat[] = [];
+        const desk = section?.querySelector<HTMLElement>('.passes-desk');
+        const deskItems = desk ? [...desk.querySelectorAll<HTMLElement>('.desk-item')] : [];
+        const keyboard = desk?.querySelector<HTMLElement>('.desk-item--keyboard');
+        const cat = desk?.querySelector<HTMLElement>('.desk-item--cats');
+        const coffee = desk?.querySelector<HTMLElement>('.desk-item--coffee');
+        const catBeat = Number(cat?.dataset.beat ?? -1);
+        const items = steps.map(step => [...step.querySelectorAll<HTMLElement>('.step-interests > li')].map(element => ({ element, top: 0 })));
 
         let palette: Palette = readPalette();
         let ctx: CanvasRenderingContext2D;
@@ -100,14 +144,10 @@ const channels = ['r', 'g', 'b', 'k'] as const;
         let shown = -1;
         let raf = 0;
         let visible = false;
+        const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, on: 0, target: 0 };
 
-        // Misregistration of each channel before the final pass, in cells.
-        // Red sits to the left, Green slightly top, Blue sits clearly to the right.
-        const OFFSETS = [
-            [-1.2, -0.35],
-            [0.1, -0.75],
-            [1.25, 0.55],
-        ];
+        // Misregistration of each channel before the final beat, in cells.
+        const OFFSETS = [[-1.2, -0.35], [0.1, -0.75], [1.25, 0.55]];
 
         const measure = () => {
             const r = frame.getBoundingClientRect();
@@ -117,17 +157,222 @@ const channels = ['r', 'g', 'b', 'k'] as const;
             ctx = fitCanvas(canvas, size.w, size.h);
         };
 
+        // Horizontal beats: the section pins and its vertical scroll moves the beats sideways.
+        const configure = () => {
+            horizontal = wide.matches && !motion.matches;
+            section.toggleAttribute('data-horizontal', horizontal);
+            scroller.style.height = '';
+            steps.forEach(step => {
+                step.style.transform = ''; step.style.transformOrigin = ''; step.style.opacity = ''; step.style.visibility = '';
+                step.style.removeProperty('-webkit-mask-image'); step.style.removeProperty('mask-image'); delete step.dataset.mask;
+            });
+            deskItems.forEach(item => { item.removeAttribute('data-on'); item.removeAttribute('data-live'); });
+            if (!horizontal) return;
+            // The cat sits on the keyboard, two rows in.
+            if (desk && keyboard && cat) {
+                desk.style.setProperty('--cat-x', `${keyboard.offsetLeft + keyboard.offsetWidth * 0.56 - cat.offsetWidth / 2}px`);
+                desk.style.setProperty('--cat-y', `${keyboard.offsetHeight * (9 / 11)}px`);
+            }
+            const unit = innerHeight * 0.52;
+            const settle = unit * 0.3;
+            const stage = track.clientHeight;
+            lead = unit * 0.6;
+            let y = lead;
+            let previous = { start: 0, length: lead };
+            beats = steps.map((step, i) => {
+                const last = i === steps.length - 1;
+                const over = Math.max(0, Math.ceil(step.offsetHeight - stage));
+                // The hand-over takes about a screen of scroll, so a beat glides in rather than jumping into place.
+                const beat = {
+                    arrive: [previous.start + previous.length * 0.7, y + settle * 0.5] as [number, number],
+                    lift: y + settle, over,
+                    leave: y + settle + over + (last ? unit * 0.5 : settle),
+                    move: last ? 0 : unit * 1.1,
+                };
+                previous = { start: beat.leave, length: beat.move };
+                y = beat.leave + beat.move;
+                items[i]?.forEach(item => { item.top = item.element.offsetTop; });
+                return beat;
+            });
+            span = y;
+            scroller.style.height = `${body.offsetHeight + span}px`;
+            buildMasks();
+        };
+        // Each beat holds the middle of its share of the scroll, then hands over to the next one.
+        // A leaving beat breaks into pixels: cached masks remove more and more squares, left side first, as it slides
+        // into the cursor. The masks share one random order, so a removed square never comes back.
+        const LEVELS = 12;
+        let masks: string[] = [];
+        let maskKey = '';
+        // One set of masks covers the widest and tallest beat; each beat uses it from its top-left corner.
+        const buildMasks = () => {
+            const width = Math.ceil(Math.max(0, ...steps.map(step => step.offsetWidth)));
+            const height = Math.ceil(Math.max(0, ...steps.map(step => step.offsetHeight)));
+            section.style.setProperty('--mask-size', `${width}px ${height}px`);
+            const cellSize = Math.max(6, Math.round(cell * POINTER_GRID.fill * 0.5));
+            const key = `${width}x${height}@${cellSize}`;
+            if (!width || !height || key === maskKey) return;
+            maskKey = key;
+            const cols = Math.ceil(width / cellSize);
+            const rows = Math.ceil(height / cellSize);
+            const order: number[] = [];
+            for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) order.push(hash(y * cols + x + 3) * 0.6 + (x / cols) * 0.4);
+            // Each level is a blob URL, decoded up front, so swapping masks mid-scroll never stalls a frame.
+            const paper = document.createElement('canvas');
+            paper.width = width;
+            paper.height = height;
+            const pen = paper.getContext('2d');
+            if (!pen) return;
+            const previous = masks;
+            masks = [];
+            void Promise.all(Array.from({ length: LEVELS }, (_, level) => {
+                const cut = level / LEVELS;
+                pen.clearRect(0, 0, width, height);
+                pen.fillStyle = '#000';
+                order.forEach((arrival, i) => {
+                    if (arrival < cut) return;
+                    pen.fillRect((i % cols) * cellSize, Math.floor(i / cols) * cellSize, cellSize, cellSize);
+                });
+                return new Promise<string>(resolve => paper.toBlob(blob => resolve(blob ? URL.createObjectURL(blob) : ''), 'image/png'));
+            })).then(async urls => {
+                if (maskKey !== key) return urls.forEach(url => url && URL.revokeObjectURL(url));
+                await Promise.all(urls.map(url => { const image = new Image(); image.src = url; return image.decode().catch(() => undefined); }));
+                masks = urls.map(url => url ? `url(${url})` : '');
+                steps.forEach(step => delete step.dataset.mask);
+                previous.forEach(url => { const href = url.slice(4, -1); if (href.startsWith('blob:')) URL.revokeObjectURL(href); });
+                lastDrawn = -1;
+                schedule();
+            });
+        };
+        const mask = (step: HTMLElement, amount: number) => {
+            const level = Math.min(LEVELS - 1, Math.floor(amount * LEVELS));
+            const image = level > 0 ? masks[level] ?? '' : '';
+            if (step.dataset.mask === String(level)) return;
+            step.dataset.mask = String(level);
+            step.style.setProperty('-webkit-mask-image', image);
+            step.style.setProperty('mask-image', image);
+        };
+
+        // Incoming beats wait off the right edge of the screen. The current beat scrolls up through its sub-steps if it
+        // is taller than the stage. A leaving beat breaks into pixels and gathers into the cursor while the cursor
+        // takes its shape: everything shrinks toward the cursor's centre, including what was above or below the stage.
+        const place = (p: number) => {
+            if (!horizontal) {
+                // In the vertical flow, sub-steps play as they scroll into view.
+                const line = innerHeight * 0.85;
+                const active = clamp(Math.round(beatAt(p)), 0, steps.length - 1);
+                steps.forEach((step, i) => step.toggleAttribute('data-arrived', i <= active));
+                items.flat().forEach(item => item.element.toggleAttribute('data-shown', item.element.getBoundingClientRect().top < line));
+                return;
+            }
+            const s = clamp(beatAt(p), 0, steps.length - 1);
+            const y = p * span;
+            const trackBox = track.getBoundingClientRect();
+            const frameBox = frame.getBoundingClientRect();
+            const cursorX = frameBox.left + frameBox.width / 2;
+            const cursorY = frameBox.top + frameBox.height / 2;
+            const stage = trackBox.height;
+            const offscreen = innerWidth - trackBox.left;
+            steps.forEach((step, i) => {
+                const beat = beats[i];
+                if (!beat) return;
+                const d = i - s;
+                const leaving = d < 0;
+                const amount = leaving ? clamp(-d) : 0;
+                const lift = clamp((y - beat.lift) / Math.max(1, beat.over)) * beat.over;
+                if (leaving) {
+                    const originX = step.offsetWidth * 0.35;
+                    step.style.transformOrigin = `${originX}px ${lift + stage / 2}px`;
+                    const x = amount * (cursorX - (trackBox.left + originX));
+                    const shift = -lift + amount * (cursorY - (trackBox.top + stage / 2));
+                    step.style.transform = `translate3d(${x}px, ${shift}px, 0) scale(${1 - amount * 0.72})`;
+                } else {
+                    step.style.transformOrigin = '';
+                    step.style.transform = `translate3d(${d * offscreen}px, ${-lift}px, 0)`;
+                }
+                // The beat's word trails in letter by letter and closes up as it lands.
+                step.style.setProperty('--enter', clamp(d).toFixed(3));
+                step.toggleAttribute('data-arrived', d < 0.5);
+                mask(step, clamp(amount / 0.85));
+                // Sub-steps play once the beat has landed, and only when they have scrolled into view.
+                const landed = leaving || d < 0.15;
+                items[i]?.forEach(item => {
+                    item.element.toggleAttribute('data-shown', leaving || (landed && item.top - lift < stage - 120));
+                });
+                const opacity = leaving ? clamp((1 - amount) / 0.15) : clamp(1 - d * 1.4);
+                step.style.opacity = String(opacity);
+                step.style.visibility = opacity > 0.01 ? '' : 'hidden';
+            });
+            // The desk fills up: each beat's objects drop in as it arrives and stay. The current beat's objects are lit
+            // and play; when the cat lands on the keyboard, the keys go off too.
+            const current = Math.round(s);
+            deskItems.forEach(item => {
+                const beat = Number(item.dataset.beat);
+                const on = s >= Number(item.dataset.drop);
+                item.toggleAttribute('data-on', on);
+                item.toggleAttribute('data-live', current === beat || (item === coffee && on) || (item === keyboard && current === catBeat));
+            });
+        };
+
         const readProgress = () => {
+            if (horizontal) return clamp(((header?.offsetHeight ?? 0) - scroller.getBoundingClientRect().top) / span);
             const r = track.getBoundingClientRect();
             const line = window.innerHeight * 0.55;
             return clamp((line - r.top) / r.height);
         };
 
-        const draw = (p: number) => {
-            ctx.clearRect(0, 0, size.w, size.h);
+        // The beat position: -0.5 at the start of the scene, then each beat holds its whole number while it settles
+        // and scrolls, and hands over to the next in between. Text and cursor both follow it, so a beat's words
+        // dissolve into the cursor at the moment the cursor takes that beat's shape.
+        const beatAt = (p: number) => {
+            if (horizontal) {
+                const y = p * span;
+                if (y < lead) return -0.5 + 0.5 * (y / lead);
+                for (const [i, beat] of beats.entries()) {
+                    if (y < beat.leave) return i;
+                    if (beat.move && y < beat.leave + beat.move) return i + smooth(0, 1, (y - beat.leave) / beat.move);
+                }
+                return steps.length - 1;
+            }
+            const n = steps.length;
+            const raw = p * n - 0.5;
+            if (raw <= 0) return raw;
+            if (raw >= n - 1) return n - 1;
+            const base = Math.floor(raw);
+            return base + smooth(0.3, 0.7, raw - base);
+        };
 
-            const register = 1 - easeOut(smooth(0.76, 0.92, p));
+        const draw = (s: number) => {
+            ctx.clearRect(0, 0, size.w, size.h);
             const px = cell * POINTER_GRID.fill;
+
+            // Coffee first: the cup is there until its steam has become the cursor.
+            const cupAlpha = 1 - smooth(0.35, 0.9, s);
+            if (cupAlpha > 0.01) {
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.fillStyle = rgba(palette.ink, cupAlpha);
+                cup.cells.forEach(c => ctx.fillRect((CUP_X + c.x) * cell + (cell - px) / 2, (CUP_Y + c.y) * cell + (cell - px) / 2, px, px));
+            }
+
+            const register = 1 - easeOut(smooth(3.15, 3.9, s));
+            const mouthX = (CUP_X + 4.5) * cell;
+            const mouthY = CUP_Y * cell;
+            const steamAlpha = cupAlpha * (1 - smooth(-0.1, 0.5, s));
+            if (steamAlpha > 0.01) {
+                ctx.globalCompositeOperation = 'source-over';
+                const time = motion.matches ? 0.4 : performance.now() / 2200;
+                for (let j = 0; j < 15; j++) {
+                    const column = j % 3;
+                    const phase = (time + j / 15 + column * 0.17) % 1;
+                    const sway = Math.round(Math.sin(phase * 7 + column * 2) * 0.6);
+                    const x = mouthX + (column - 1) * cell * 2.2 + sway * cell * 0.5;
+                    const y = mouthY - cell * (1.2 + phase * 6.5);
+                    const a = Math.sin(phase * Math.PI) * steamAlpha * 0.55;
+                    ctx.fillStyle = rgba(palette.ink, a);
+                    const sp = px * 0.7;
+                    ctx.fillRect(Math.round((x - sp / 2) / (cell / 2)) * (cell / 2), Math.round((y - sp / 2) / (cell / 2)) * (cell / 2), sp, sp);
+                }
+            }
             ctx.globalCompositeOperation = palette.blend;
 
             art.cells.forEach((c, i) => {
@@ -135,11 +380,13 @@ const channels = ['r', 'g', 'b', 'k'] as const;
                 const ty = (OY + c.y) * cell + cell / 2;
                 const rnd = hash(i + 1);
                 const rnd2 = hash(i + 101);
+                const { offsets } = pixelScatter(tx - pointer.x, ty - pointer.y, cell, pointer.on);
 
                 for (let k = 0; k < 3; k++) {
                     const offset = OFFSETS[k];
                     const chColor = palette.channels[k];
-                    if (!offset || !chColor) continue;
+                    const nudge = offsets[k];
+                    if (!offset || !chColor || !nudge) continue;
                     const [ox, oy] = offset;
                     if (ox === undefined || oy === undefined) continue;
                     let x = tx + ox * cell * register;
@@ -147,24 +394,25 @@ const channels = ['r', 'g', 'b', 'k'] as const;
                     let a = 1;
 
                     if (k === 0) {
-                        // Design: scattered pixels find their place.
-                        const t = easeOut(smooth(0.02 + rnd * 0.06, 0.2 + rnd * 0.04, p));
-                        const sx = (rnd - 0.5) * COLS * cell * 1.1;
-                        const sy = (rnd2 - 0.5) * ROWS * cell * 0.9;
-                        x = lerp(size.w / 2 + sx, x, t);
-                        y = lerp(size.h / 2 + sy, y, t);
-                        a = lerp(0.35, 1, t);
+                        // Coffee to design: steam rises out of the cup, then settles into place.
+                        const rise = smooth(-0.5 + rnd * 0.25, -0.15 + rnd * 0.25, s);
+                        const t = easeOut(smooth(0.1 + rnd * 0.35, 0.55 + rnd * 0.4, s));
+                        const sx = mouthX + (rnd - 0.5) * cell * 6 + Math.sin(rnd * 12 + s * 6) * cell * 0.6;
+                        const sy = mouthY - (1.5 + rnd2 * 9) * cell * rise;
+                        x = lerp(sx, x, t);
+                        y = lerp(sy, y, t);
+                        a = rise * lerp(0.5, 1, t);
                     } else if (k === 1) {
-                        // Code: laid down row by row from the bottom up.
+                        // Design to engineering: laid down row by row from the bottom up.
                         const rowFromBottom = 1 - c.y / art.rows;
-                        const start = 0.27 + rowFromBottom * 0.15;
-                        const t = smooth(start, start + 0.04, p);
+                        const start = 1.05 + rowFromBottom * 0.6;
+                        const t = smooth(start, start + 0.3, s);
                         y -= (1 - easeOut(t)) * cell * 1.5;
                         a = t;
                     } else {
-                        // Words: blue enters lifted into place from the right.
-                        const start = 0.52 + (c.x / art.cols) * 0.1;
-                        const t = easeOut(smooth(start, start + 0.08, p));
+                        // Engineering to words: lifted into place from the right.
+                        const start = 2.05 + (c.x / art.cols) * 0.5;
+                        const t = easeOut(smooth(start, start + 0.4, s));
                         x += (1 - t) * cell * 2.5;
                         y += (1 - t) * cell * 5;
                         a = t;
@@ -172,28 +420,38 @@ const channels = ['r', 'g', 'b', 'k'] as const;
 
                     if (a <= 0.01) continue;
                     ctx.fillStyle = rgba(chColor, a);
-                    ctx.fillRect(x - px / 2, y - px / 2, px, px);
+                    ctx.fillRect(x + nudge[0] - px / 2, y + nudge[1] - px / 2, px, px);
                 }
             });
         };
 
         const setActive = (p: number) => {
-            const idx = Math.min(steps.length - 1, Math.floor(p * steps.length));
-            if (idx === shown) return;
-            shown = idx;
-            steps.forEach((el, i) => el.classList.toggle('is-active', i === idx));
-            section.dataset.active = String(idx);
+            const index = clamp(Math.round(beatAt(p)), 0, steps.length - 1);
+            if (index === shown) return;
+            shown = index;
+            steps.forEach((step, i) => {
+                step.classList.toggle('is-active', i === index);
+                step.toggleAttribute('data-live', i === index);
+            });
+            section.dataset.active = String(index);
         };
 
         const tick = () => {
             raf = 0;
             if (!visible || document.hidden || motion.matches) return;
+            // Follow the scroll exactly: easing it here made the beats lag, then jump to catch up.
             const target = readProgress();
-            progress = lerp(progress, target, 0.14);
-            if (Math.abs(progress - target) < 0.0005) progress = target;
+            progress = target;
+            pointer.on = lerp(pointer.on, pointer.target, 0.15);
+            pointer.x = lerp(pointer.x, pointer.tx, 0.22);
+            pointer.y = lerp(pointer.y, pointer.ty, 0.22);
+            const nudging = pointer.on > 0.002 || pointer.target > 0;
             setActive(target);
-            if (progress !== lastDrawn) {
-                draw(progress);
+            // Steam drifts on its own while the cup is on screen.
+            const steaming = beatAt(progress) < 0.5;
+            if (progress !== lastDrawn || nudging || steaming) {
+                draw(beatAt(progress));
+                place(progress);
                 lastDrawn = progress;
             }
             raf = requestAnimationFrame(tick);
@@ -205,16 +463,79 @@ const channels = ['r', 'g', 'b', 'k'] as const;
         const refresh = () => {
             progress = readProgress();
             setActive(progress);
-            draw(motion.matches ? 1 : progress);
+            draw(motion.matches ? steps.length - 1 : beatAt(progress));
+            place(progress);
             lastDrawn = motion.matches ? 1 : progress;
             schedule();
         };
 
+        // The pointer pushes the cursor's pixels apart, channel by channel, then lets them settle.
+        canvas.addEventListener('pointermove', event => {
+            if (motion.matches || !fine.matches) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            if (pointer.target === 0) { pointer.x = x; pointer.y = y; }
+            pointer.tx = x;
+            pointer.ty = y;
+            pointer.target = 1;
+            schedule();
+        }, { passive: true });
+        const release = () => { pointer.target = 0; schedule(); };
+        canvas.addEventListener('pointerleave', release);
+        canvas.addEventListener('pointercancel', release);
+
+        // Kinetic type: split into letters or words for motion. Assistive technology reads the original text from a
+        // visually hidden copy; the animated copy is aria-hidden.
+        const split = (element: Element | null, by: 'letters' | 'words') => {
+            if (!element || element.querySelector('.kin')) return;
+            const text = (element.textContent ?? '').trim();
+            const real = document.createElement('span');
+            real.className = 'visually-hidden';
+            real.textContent = text;
+            const copy = document.createElement('span');
+            copy.className = 'kin';
+            copy.setAttribute('aria-hidden', 'true');
+            let count = 0;
+            text.split(/\s+/).forEach((part, index, parts) => {
+                const word = document.createElement('span');
+                word.className = 'kin-w';
+                if (by === 'words') {
+                    word.style.setProperty('--i', String(index));
+                    word.textContent = part;
+                } else {
+                    [...part].forEach(letter => {
+                        const span = document.createElement('span');
+                        span.className = 'kin-l';
+                        span.style.setProperty('--i', String(count++));
+                        span.textContent = letter;
+                        word.append(span);
+                    });
+                }
+                copy.append(word);
+                if (index < parts.length - 1) copy.append(' ');
+            });
+            copy.style.setProperty('--n', String(count));
+            element.replaceChildren(real, copy);
+        };
+        steps.forEach(step => {
+            split(step.querySelector('.step-word'), 'letters');
+            split(step.querySelector('.step-statement'), 'words');
+            step.querySelectorAll('.step-interest strong').forEach(title => split(title, 'letters'));
+        });
+        const kinetic = () => section.toggleAttribute('data-kinetic', !motion.matches);
+        kinetic();
+        motion.addEventListener('change', kinetic);
+
         section.dataset.enhanced = '';
         measure();
+        configure();
         refresh();
+        const reconfigure = () => { measure(); configure(); refresh(); };
+        window.addEventListener('resize', reconfigure);
+        wide.addEventListener('change', reconfigure);
+        void document.fonts.ready.then(reconfigure);
 
-        // Only animate while the section is on screen; no scroll listeners.
         new IntersectionObserver(([entry]) => {
             visible = Boolean(entry?.isIntersecting);
             if (!visible && raf) {
@@ -236,6 +557,8 @@ const channels = ['r', 'g', 'b', 'k'] as const;
         motion.addEventListener('change', () => {
             if (raf) cancelAnimationFrame(raf);
             raf = 0;
+            pointer.on = pointer.target = 0;
+            configure();
             refresh();
         });
         document.addEventListener('visibilitychange', () => {
@@ -247,113 +570,174 @@ const channels = ['r', 'g', 'b', 'k'] as const;
 </script>
 
 <style>
-    .passes {
-        padding-block: clamp(56px, 8vw, 120px) clamp(32px, 5vw, 72px);
-        border-top: 1px solid var(--line);
-    }
+    .passes { padding-block: clamp(56px, 8vw, 120px) clamp(48px, 7vw, 110px); counter-reset: beat; overflow-x: clip; }
+    .passes-lead { display: grid; gap: 18px; margin-bottom: clamp(32px, 5vw, 72px); }
+    .about-title { margin: 0; font-family: var(--font-pixel); font-size: clamp(2.6rem, 6vw, 6rem); line-height: .92; letter-spacing: -.05em; color: var(--ink); }
+    .passes-intro { max-width: 30ch; margin: 0; font-size: clamp(1.4rem, 2.6vw, 2.4rem); line-height: 1.15; letter-spacing: -.04em; color: var(--ink); }
 
-    /* Editorial lines, lit word by word as you read. */
-    .passes-lead { display: grid; gap: 18px; margin-bottom: clamp(24px, 4vw, 48px); }
-    .passes-statement, .passes-invitation {
-        max-width: 18ch; margin: 0; font-family: var(--font-sans, inherit); font-weight: 450;
-        font-size: clamp(2.2rem, 5vw, 4.6rem); line-height: 1.02; letter-spacing: -.05em; color: var(--ink);
-    }
-    .passes-close { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-block: clamp(48px, 8vw, 120px) 0; }
-    .passes-invitation { max-width: 16ch; }
-    .passes-arrow { flex: none; width: calc(var(--pixel-size, 8px) * 2.4); fill: rgb(var(--b)); shape-rendering: crispEdges; }
-    @media (prefers-reduced-motion: no-preference) {
-        .passes-arrow { animation: passes-nudge 1.6s steps(4, end) infinite; }
-        @keyframes passes-nudge { 50% { translate: 0 calc(var(--pixel-size, 8px) * .5); } }
-    }
-
-    .passes-body {
-        display: grid;
-        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-        gap: clamp(2rem, 6vw, 6rem);
-    }
-
+    .passes-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(2rem, 5vw, 5rem); }
     .passes-stage {
-        position: sticky;
-        top: 15svh;
-        height: min(70svh, 560px);
-        display: none;
-        grid-template-columns: minmax(0, 1fr);
-        place-items: center;
+        position: sticky; top: calc(var(--story-header) + 4svh); height: calc(92svh - var(--story-header));
+        display: none; grid-template-rows: minmax(0, 1fr) auto; align-content: center; gap: 18px;
     }
-
     .passes[data-enhanced] .passes-stage { display: grid; }
+    .passes-frame { width: 100%; height: min(60svh, 520px); display: grid; place-items: center; align-self: center; }
+    .passes-canvas { display: block; cursor: crosshair; touch-action: pan-y; }
+    /* The beat's index sits in its own heading line: five pixels, this beat's lit in its colour, then its number. */
+    .step-ticks { order: -1; display: flex; gap: 3px; }
+    .step-ticks i { --channel: var(--ink-rgb); width: 7px; height: 7px; box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / .35); }
+    .step-ticks [data-channel="r"] { --channel: var(--r); }
+    .step-ticks [data-channel="g"] { --channel: var(--g); }
+    .step-ticks [data-channel="b"] { --channel: var(--b); }
+    .step-ticks [data-state="past"] { background: var(--ink); box-shadow: none; }
+    .step-ticks [data-state="active"] { background: rgb(var(--channel)); box-shadow: none; }
 
-    .passes-frame {
-        width: 100%;
-        height: min(60svh, 480px);
-        display: grid;
-        place-items: center;
-    }
-
-    .passes-canvas {
-        display: block;
-    }
-
-    .passes-steps {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
-
+    .passes-steps { margin: 0; padding: 0; list-style: none; }
     .step {
-        min-height: clamp(280px, 42svh, 440px);
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
+        --channel-text: var(--ink);
+        counter-increment: beat; counter-reset: sub; min-height: 88svh; display: grid; align-content: center; gap: clamp(14px, 1.6vw, 22px);
+        padding-block: 40px; transition: opacity .45s var(--ease);
+    }
+    .step--r { --channel-text: var(--r-text); }
+    .step--g { --channel-text: var(--g-text); }
+    .step--b { --channel-text: var(--b-text); }
+    /* A beat: the main idea first, its sub-steps (the things I love) beneath it. */
+    .step { grid-template-columns: minmax(0, 1fr); }
+    .step-main { display: grid; gap: clamp(12px, 1.6vw, 20px); container-type: inline-size; }
+    .step-meta { display: flex; align-items: center; gap: 12px; margin: 0; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+    .step-meta::before { content: counter(beat, decimal-leading-zero); font-family: var(--font-pixel); font-size: 1.1rem; letter-spacing: 0; color: var(--channel-text); }
+    /* The beat's word fills the column: the longer the word, the smaller it gets. */
+    .step-word {
+        margin: 0; font-family: var(--font-pixel); font-weight: 500; text-transform: uppercase; line-height: .86; letter-spacing: -.04em;
+        font-size: min(6.5rem, 100cqi / (var(--chars) * .78)); color: var(--ink); transition: color .4s var(--ease), letter-spacing .7s var(--ease), translate .7s var(--ease);
+    }
+    .step-statement { max-width: 26ch; margin: 0; font-size: clamp(1.2rem, 1.9vw, 1.7rem); font-weight: 450; line-height: 1.2; letter-spacing: -.035em; color: rgb(var(--ink-rgb) / .72); }
+    .step-body { max-width: 50ch; margin: 0; font-size: .95rem; line-height: 1.6; color: rgb(var(--ink-rgb) / .5); }
+    /* Notes: a beat's interests under "On my desk", a pixel chevron pointing down to the desk. In the vertical flow
+       each note shows its drawing; on wide screens the drawings sit on the shared desk instead. */
+    .step-notes { display: grid; gap: 16px; padding-top: clamp(16px, 2.4svh, 26px);
+        background: repeating-linear-gradient(90deg, var(--line) 0 3px, transparent 3px 6px) top left / 100% 3px no-repeat; }
+    .step-notes-label { display: flex; align-items: center; gap: 12px; margin: 0; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+    .step-notes-label::after { content: ''; width: 3px; height: 3px; margin-bottom: 6px; color: var(--channel-text); background: currentColor; box-shadow: 3px 3px, 6px 6px, 9px 3px, 12px 0; }
+    .step-interests { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 20px clamp(24px, 3vw, 48px); margin: 0; padding: 0; list-style: none; --art-unit: 4px; }
+    .step-interests > li { counter-increment: sub; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-items: start; }
+    .step-interests > li[data-kind="books"] { grid-column: 1 / -1; }
+    .step-art { display: grid; justify-items: start; padding-top: 4px; }
+    .step-interest { display: grid; gap: 6px; }
+    .step-interest strong { display: flex; align-items: baseline; gap: 10px; font-size: clamp(1.2rem, 1.6vw, 1.5rem); font-weight: 500; line-height: 1.1; letter-spacing: -.035em; color: var(--ink); }
+    .step-interest p { margin: 0; max-width: 40ch; font-size: .88rem; line-height: 1.5; color: rgb(var(--ink-rgb) / .55); }
+    .step-books { display: grid; gap: 4px; max-width: 36rem; margin: 6px 0 0; padding: 0; list-style: none; }
+    .step-books li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 16px; padding: 5px 0 5px 12px; border-left: 3px solid var(--ink); }
+    .step-books li:nth-child(1) { --b: 0; border-color: rgb(var(--r)); }
+    .step-books li:nth-child(2) { --b: 1; border-color: rgb(var(--g)); }
+    .step-books li:nth-child(3) { --b: 2; border-color: rgb(var(--b)); }
+    .step-books cite { font-style: normal; font-size: 1rem; font-weight: 450; line-height: 1.25; letter-spacing: -.02em; color: var(--ink); }
+    .step-books span { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .06em; text-transform: uppercase; text-align: right; color: var(--ink-soft); }
+
+    /* The desk (wide screens only): one object per interest, in a row on a pixel desk-top. Objects drop in, squash,
+       and settle as their beat arrives, and stay; the current beat's objects are lit and play, the rest rest. */
+    .passes-desk { display: none; }
+    .desk-item { --channel-text: var(--ink); position: relative; z-index: 1; opacity: 0; translate: 0 -24px; transform-origin: 50% 100%; transition: opacity .25s var(--ease), translate .25s var(--ease); }
+    .desk-item--r { --channel-text: var(--r-text); }
+    .desk-item--g { --channel-text: var(--g-text); }
+    .desk-item--b { --channel-text: var(--b-text); }
+    .desk-item[data-on] { opacity: 1; translate: 0 0; animation: desk-drop .8s var(--ease) both; animation-delay: calc(var(--k) * 200ms); }
+    .desk-item :global(.pixel-art) { transition: opacity .4s var(--ease); }
+    .desk-item[data-on]:not([data-live]) :global(.pixel-art) { opacity: .45; }
+    .desk-item--cats { position: absolute; left: var(--cat-x, 50%); bottom: calc(var(--desk-floor) + var(--cat-y, 0px)); z-index: 2; }
+    .desk-surface { position: absolute; left: 0; right: 0; bottom: calc(var(--desk-floor) - 6px); height: 3px; background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px); opacity: .4; }
+    @keyframes desk-drop {
+        0% { opacity: 0; translate: 0 -180px; scale: .96 1.1; }
+        45% { opacity: 1; translate: 0 0; scale: 1.14 .8; }
+        65% { translate: 0 -10px; scale: .95 1.07; }
+        82% { translate: 0 0; scale: 1.03 .97; }
+        100% { opacity: 1; translate: 0 0; scale: 1 1; }
     }
 
-    .step--r.is-active .step-title { color: var(--r-text); }
-    .step--g.is-active .step-title { color: var(--g-text); }
-    .step--b.is-active .step-title { color: var(--b-text); }
-
-    .step-title {
-        font-family: var(--font-pixel);
-        font-weight: 500;
-        font-size: clamp(2.75rem, 6vw, 5.25rem);
-        line-height: 1;
-        letter-spacing: -0.01em;
-        margin: 0 0 1.25rem;
-        text-transform: uppercase;
+    /* Kinetic type. The script splits the beat word and sub-step titles into letters and the statement into words;
+       assistive technology reads the original text. Motion runs only with [data-kinetic] (motion allowed). */
+    .passes :global(.kin-w) { display: inline-block; white-space: nowrap; }
+    .passes :global(.kin-l) { display: inline-block; }
+    /* The beat's word arrives spread out behind the beat and closes up as it lands. */
+    .passes[data-horizontal] .step-word :global(.kin-l) { translate: calc(var(--enter, 0) * var(--i) * .55em) 0; }
+    /* The statement rises in word by word once the beat arrives. */
+    .passes[data-kinetic] .step-statement :global(.kin-w) { transition: opacity .5s var(--ease), translate .6s var(--ease); transition-delay: calc(120ms + var(--i) * 40ms); }
+    .passes[data-kinetic] .step:not([data-arrived]) .step-statement :global(.kin-w) { opacity: 0; translate: 0 .6em; transition-delay: 0s; }
+    /* Each sub-step plays its own line: the keyboard types, the mouse stands upright, focus converges, books
+       drop onto the shelf, and the cat hops across. */
+    .passes[data-kinetic] .step-interests > li { transition: opacity .45s var(--ease); transition-delay: calc(var(--k) * 160ms); }
+    .passes[data-kinetic] .step-interests > li:not([data-shown]) { opacity: 0; transition-delay: 0s; }
+    .passes[data-kinetic] .step-interest strong :global(.kin-l) {
+        --delay: calc(var(--k) * 160ms + 140ms + var(--i) * 26ms);
+        transition: opacity .3s var(--ease), translate .65s var(--ease), rotate .65s cubic-bezier(.3, 1.45, .55, 1); transition-delay: var(--delay);
     }
+    .passes[data-kinetic] .step-interests > li:not([data-shown]) .step-interest strong :global(.kin-l) { opacity: 0; transition-duration: 0s; transition-delay: 0s; }
+    .passes[data-kinetic] [data-kind="notebook"]:not([data-shown]) strong :global(.kin-l) { translate: calc((var(--i) - var(--n) / 2) * .45em) 0; }
+    .passes[data-kinetic] [data-kind="keyboard"] strong :global(.kin-l) { --delay: calc(var(--k) * 160ms + 160ms + var(--i) * 42ms); transition: opacity 0s linear var(--delay); }
+    .passes[data-kinetic] [data-kind="keyboard"][data-shown] strong :global(.kin-l) { animation: kin-caret .05s steps(1, end) backwards var(--delay); }
+    .passes[data-kinetic] [data-kind="mouse"] strong :global(.kin-l) { transform-origin: 10% 90%; }
+    .passes[data-kinetic] [data-kind="mouse"]:not([data-shown]) strong :global(.kin-l) { rotate: -90deg; }
+    .passes[data-kinetic] [data-kind="books"]:not([data-shown]) strong :global(.kin-l) { translate: 0 -.9em; }
+    .passes[data-kinetic] [data-kind="books"] .step-books li { transition: opacity .4s var(--ease), translate .55s var(--ease); transition-delay: calc(420ms + var(--b) * 120ms); }
+    .passes[data-kinetic] [data-kind="books"]:not([data-shown]) .step-books li { opacity: 0; translate: -1.2rem 0; transition-delay: 0s; }
+    .passes[data-kinetic] [data-kind="cats"][data-shown] strong :global(.kin-l) { animation: kin-hop .5s var(--ease) backwards var(--delay); }
+    @keyframes kin-caret { from { color: var(--paper); background: rgb(var(--g)); } }
+    .passes[data-kinetic] .step.is-active .step-notes-label::after { animation: kin-point 1.1s var(--ease) infinite; }
+    @keyframes kin-point { 50% { translate: 0 4px; } }
+    @keyframes kin-hop { 0% { translate: 0 .2em; } 45% { translate: 0 -.4em; } 100% { translate: 0 0; } }
 
-    .step-body {
-        font-size: clamp(1rem, 1.5vw, 1.2rem);
-        line-height: 1.55;
-        color: var(--ink-soft);
-        max-width: 34ch;
-        margin: 0;
+    /* Scrolling through the beats: the current one is bold and coloured, the rest step back. */
+    .passes[data-enhanced] .step:not(.is-active) { opacity: .18; }
+    .passes[data-enhanced] .step:not(.is-active) .step-word { letter-spacing: .02em; translate: calc(var(--pixel-size, 8px) * -.5) 0; }
+    .step.is-active .step-word { color: var(--channel-text); }
+
+    .passes-close { padding-top: clamp(32px, 6vw, 96px); }
+    .passes-statement { max-width: 18ch; margin: 0; font-size: clamp(2.6rem, 6vw, 5.6rem); font-weight: 450; line-height: 1; letter-spacing: -.055em; color: var(--ink); }
+
+    /* Horizontal beats on wide screens: a pinned stage, beats side by side. The script sets the scroll length: about
+       half a screen per beat, plus whatever a beat needs to scroll through its sub-steps. */
+    .passes[data-horizontal] { overflow-x: clip; }
+    .passes[data-horizontal] .passes-body { position: sticky; top: var(--story-header); height: calc(100svh - var(--story-header)); align-items: stretch; }
+    .passes[data-horizontal] .passes-stage { position: relative; top: auto; height: 100%; z-index: 0; }
+    .passes[data-horizontal] .passes-steps { position: relative; height: 100%; overflow: visible clip; }
+    .passes[data-horizontal] .step { position: absolute; inset: 0 0 auto; z-index: 1; min-height: 100%; padding-block: 0; transition: none; will-change: transform, opacity;
+        grid-template-columns: minmax(0, 1fr); align-content: center;
+        -webkit-mask-size: var(--mask-size, 100% 100%); mask-size: var(--mask-size, 100% 100%); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+        -webkit-mask-position: 0 0; mask-position: 0 0; }
+    .passes[data-horizontal] .step:not(.is-active) .step-word { letter-spacing: -.04em; translate: none; }
+    /* The stage sits above the desk; a beat is centred on the stage and only scrolls if it is taller. */
+    .passes[data-horizontal] .passes-body {
+        --art-unit: clamp(4px, .72svh, 7px); --desk-floor: 14px; --desk-h: calc(var(--art-unit) * 17 + 48px);
+        grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr); grid-template-rows: minmax(0, 1fr) var(--desk-h); row-gap: 0;
     }
+    .passes[data-horizontal] .passes-stage, .passes[data-horizontal] .passes-steps { grid-row: 1; }
+    .passes[data-horizontal] .step-art { display: none; }
+    .passes[data-horizontal] .step-interests > li { grid-template-columns: minmax(0, 1fr); }
+    .passes[data-horizontal] .passes-desk {
+        grid-row: 2; grid-column: 1 / -1; position: relative; z-index: 2; display: flex; align-items: flex-end;
+        padding: 0 8% var(--desk-floor) 6%; pointer-events: none;
+    }
+    /* Notebook on the left, keyboard and mouse together in the middle, books on the right. The cat may rise above
+       the desk row when it sits on the keyboard. */
+    .passes[data-horizontal] .desk-item--keyboard, .passes[data-horizontal] .desk-item--books { margin-left: auto; }
+    .passes[data-horizontal] .desk-item--notebook { margin-left: clamp(28px, 3.4vw, 56px); }
+    .passes[data-horizontal] .desk-item--mouse { margin-left: clamp(20px, 2.4vw, 36px); }
+    .passes[data-horizontal] .step-word { font-size: min(5.25rem, 100cqi / (var(--chars) * .78)); }
 
     @media (max-width: 767px) {
-        .passes-body {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 0;
-        }
-
-        .passes-stage {
-            top: 0;
-            height: auto;
-            padding-block: 1rem;
-            background: var(--paper);
-            z-index: 1;
-        }
-
-        .passes-frame {
-            height: 38svh;
-        }
-
-        .step {
-            min-height: 60svh;
-        }
+        .passes-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
+        .passes-stage { top: var(--story-header); height: auto; z-index: 1; padding-block: 12px; background: var(--paper); grid-template-columns: auto; grid-template-rows: auto; align-items: center; }
+        .passes-frame { width: 150px; height: 176px; }
+        .step { min-height: 75svh; grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+        .step-interests > li { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+        .step-interests > li { row-gap: 12px; }
+        .step-books li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+        .step-books span { text-align: left; }
     }
-
     @media (prefers-reduced-motion: reduce) {
-        .passes-stage { position: static; }
-        .step { min-height: auto; padding-block: 40px; }
+        .passes-stage { position: static; height: auto; }
+        .step { min-height: auto; }
+        .passes[data-enhanced] .step:not(.is-active) { opacity: 1; }
+        .step-word, .step { transition: none; }
     }
 </style>

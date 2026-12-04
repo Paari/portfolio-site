@@ -1,7 +1,7 @@
 @view-transition { navigation: auto; }
 
 html:has(.portfolio) { background-image: none; }
-.portfolio { --art-paper: rgb(var(--ink-rgb) / .025); --story-header: 100px; font-size: 1rem; }
+.portfolio { --art-paper: rgb(var(--ink-rgb) / .025); --story-header: 64px; font-size: 1rem; }
 .container { width: min(100% - 112px, 1440px); margin-inline: auto; }
 .eyebrow { font-family: var(--font-mono); font-size: .65rem; line-height: 1.6; letter-spacing: .07em; text-transform: uppercase; }
 .portfolio a { text-decoration: none; }
@@ -12,7 +12,22 @@ html:has(.portfolio) { background-image: none; }
 .portfolio h2.eyebrow { font-size: .65rem; letter-spacing: .07em; }
 .skip-link { position: fixed; top: -100px; left: 16px; z-index: 150; padding: 12px; color: var(--paper); background: var(--ink); }
 .skip-link:focus { top: 16px; }
-.time-header { position: sticky; top: 0; z-index: 40; min-height: 100px; display: flex; align-items: center; justify-content: space-between; gap: 24px; background: var(--paper); border-bottom: 1px solid var(--line); view-transition-name: time-header; }
+.time-header { position: sticky; top: 0; z-index: 40; min-height: var(--story-header); display: flex; align-items: center; justify-content: space-between; gap: 24px; background: color-mix(in srgb, var(--paper), var(--past-tone) calc(var(--past-dim, 0) * 100%)); view-transition-name: time-header; }
+/* The header's edge: pixels instead of a rule. They fill with ink as you read; the leading pixel cycles through
+   red, green, and blue; a taller mark shows where each chapter begins. */
+.header-edge { --edge-pixel: 3px; position: absolute; left: 0; right: 0; bottom: 0; height: var(--edge-pixel); pointer-events: none;
+    background: repeating-linear-gradient(90deg, var(--line) 0 var(--edge-pixel), transparent var(--edge-pixel) 6px); }
+.header-edge-fill { position: absolute; inset: 0 auto 0 0; width: var(--edge-fill, 0px); background: repeating-linear-gradient(90deg, var(--ink) 0 var(--edge-pixel), transparent var(--edge-pixel) 6px); }
+.header-edge-head { --head: var(--r); position: absolute; bottom: 0; left: var(--edge-fill, 0px); width: 6px; height: 6px; background: rgb(var(--head)); transition: background-color .3s; }
+.time-header[data-edge-channel="1"] .header-edge-head { --head: var(--g); }
+.time-header[data-edge-channel="2"] .header-edge-head { --head: var(--b); }
+.header-edge i { position: absolute; bottom: 0; width: var(--edge-pixel); height: 9px; background: var(--line); }
+.header-edge i[data-passed] { background: var(--ink); }
+.header-book { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: .75rem; font-weight: 500; white-space: nowrap; color: var(--paper); background: var(--ink); }
+.header-book svg { flex: none; }
+.header-book-day { transition: fill .2s; }
+.header-book:hover .header-book-day, .header-book:focus-visible .header-book-day { fill: rgb(var(--r)); }
+.header-book:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .time-header.container { width: 100%; padding-inline: max(56px, calc((100vw - 1440px) / 2)); }
 .brand-name-anchor { display: inline-flex; align-items: center; width: 160px; height: 44px; }
 .header-future { font-size: .75rem; white-space: nowrap; padding-block: 12px; }
@@ -23,7 +38,7 @@ html:has(.portfolio) { background-image: none; }
 .time-brand:hover .brand-pixels i:nth-child(2) { background: rgb(var(--g)); }
 .time-brand:hover .brand-pixels i:nth-child(3) { background: rgb(var(--b)); }
 .chapter-menu { position: relative; }
-.chapter-menu > summary { cursor: pointer; font-size: .75rem; padding: 10px 0; }
+.chapter-menu > summary { cursor: pointer; font-size: .75rem; padding: 10px 0; white-space: nowrap; }
 .chapter-menu-panel { position: absolute; z-index: 5; top: calc(100% + 12px); right: 0; width: min(250px, calc(100vw - 40px)); padding: 22px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 12px 30px rgb(var(--ink-rgb) / .06); }
 .time-header nav { display: flex; flex-direction: column; gap: 20px; align-items: start; }
 .time-header nav a { display: flex; gap: 7px; align-items: center; color: var(--ink-soft); font-size: .8rem; }
@@ -98,9 +113,28 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 /* A group title arrives large in the middle of the stage, then settles into the rail (src/scripts/story.ts). */
 .rewind-intro { position: absolute; top: 0; left: 0; z-index: 5; margin: 0; transform-origin: 0 0; pointer-events: none; opacity: 0; font-family: var(--font-pixel); font-size: clamp(3.5rem, 9vw, 9rem); line-height: .95; letter-spacing: -.05em; color: var(--ink); will-change: transform, opacity; }
 .rewind-intro[hidden] { display: none; }
+/* The journey invitation opens the archive. Pinned, it sinks away as you scroll: from here, time runs backwards. */
+.rewind-invitation { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 0 0 clamp(32px, 5vw, 64px);
+    font-size: clamp(2.6rem, 6vw, 5.6rem); font-weight: 450; line-height: 1; letter-spacing: -.055em; color: var(--ink); }
+.rewind-invitation > span:first-child { max-width: 16ch; }
+.rewind-invitation-arrow { flex: none; font-family: var(--font-pixel); font-size: .6em; color: rgb(var(--b)); }
+.rewind-archive[data-rewind-enhanced] .rewind-invitation {
+    position: absolute; z-index: 4; left: 0; right: 0; top: 50%; margin: 0; pointer-events: none;
+    opacity: var(--invite, 1); translate: 0 calc(-50% + var(--invite-sink, 0) * 45svh);
+}
+.rewind-archive[data-rewind-enhanced] .rewind-rail { opacity: var(--rail, 1); }
+/* Past the invitation the past arrives pixel by pixel (a fixed veil painted by story.ts), and the header takes its tone. */
+.past-veil { display: none; }
+.rewind-archive[data-rewind-enhanced] { position: relative; }
+.rewind-archive[data-rewind-enhanced] .past-veil { display: block; position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; pointer-events: none; visibility: hidden; }
+.rewind-archive[data-rewind-enhanced] .rewind-stage { z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+    .rewind-invitation-arrow { animation: invitation-rise 1.6s steps(4, end) infinite; }
+    @keyframes invitation-rise { 50% { translate: 0 calc(var(--pixel-size, 8px) * -.5); } }
+}
 .rewind-archive[data-rewind-enhanced] .rewind-window { height: 100%; overflow: hidden; }
-.rewind-archive[data-rewind-enhanced] .rewind-track { display: flex; flex-direction: column; will-change: transform; }
-.rewind-archive[data-rewind-enhanced] .rewind-panel { flex: 0 0 var(--rewind-height); min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; border: 0; padding-block: 32px; }
+.rewind-archive[data-rewind-enhanced] .rewind-track { display: flex; flex-direction: column-reverse; will-change: transform; }
+.rewind-archive[data-rewind-enhanced] .rewind-panel { flex: 0 0 var(--rewind-height); min-height: 0; display: flex; flex-direction: column; justify-content: center; border: 0; padding-block: 32px; }
 .rewind-archive[data-rewind-enhanced] .work-image { height: min(43svh, 380px); }
 .rewind-archive[data-rewind-enhanced] .work-card a { gap: 32px; }
 .work-image img { display: block; width: 100%; height: 100%; padding: 6%; object-fit: contain; object-position: center; background: rgb(var(--ink-rgb) / .03); filter: grayscale(1); transition: filter .35s var(--ease); }
@@ -165,24 +199,33 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 .timeline .role { font-size: .8rem; color: var(--ink-soft); }
 .timeline p { font-size: .85rem; }
 .future-notebook { padding-bottom: 80px; }
-.experiment { display: grid; grid-template-columns: 1fr 1fr; gap: 7%; padding-block: 48px; border-top: 1px solid var(--line); align-items: center; }
-.experiment:nth-child(even) .experiment-art { order: 2; }
-.experiment-art { height: 420px; border: 1px solid var(--line); overflow: hidden; }
-.experiment :is(h2, h3) { margin-top: 24px; font-size: clamp(2.4rem, 4vw, 4.5rem); line-height: 1.05; }
-.experiment p { font-size: .9rem; margin-top: 18px; }
-.experiment .question { font-size: 1.1rem; color: var(--ink); margin-top: 24px; }
-.experiment .principle { padding-top: 22px; border-top: 1px solid var(--line); font-family: var(--font-mono); font-size: .7rem; margin-top: 24px; }
 .future-intro :is(h1, h2) { font-family: var(--font-pixel); white-space: pre-line; margin-top: 30px; font-size: clamp(3.2rem, 7.7vw, 8rem); }
-.future-chapter .experiment { --concept-rgb: var(--b); --concept-color: var(--b-text); }
-.future-chapter .experiment:nth-child(2) { --concept-rgb: var(--r); --concept-color: var(--r-text); }
-.future-chapter .experiment:nth-child(3) { --concept-rgb: var(--g); --concept-color: var(--g-text); }
-.future-chapter .experiment-art { --art-paper: rgb(var(--concept-rgb) / .09); --art-accent: var(--concept-color); --art-shadow: rgb(var(--concept-rgb) / .14); border-color: rgb(var(--concept-rgb) / .3); }
-.future-chapter .experiment-copy > .eyebrow { color: var(--concept-color); }
-.experiment-link { display: inline-block; margin-top: 22px; padding-bottom: 4px; border-bottom: 1px solid rgb(var(--concept-rgb)); font-family: var(--font-mono); font-size: .72rem; color: var(--ink); text-decoration: none; }
-.experiment-link span { display: inline-block; margin-left: .35em; transition: transform .3s var(--ease); }
+/* Each concept: a large pixel number in its colour, the question as the hook, and a pixel scene on graph paper
+   standing on the desk's dotted floor. Concepts are divided by a row of pixels, like the header's edge. */
+.experiment {
+    --concept-rgb: var(--b); --concept-color: var(--b-text);
+    display: grid; grid-template-columns: clamp(5rem, 9vw, 9rem) minmax(0, 5fr) minmax(0, 6.5fr); column-gap: clamp(20px, 3vw, 48px);
+    align-items: start; padding-block: clamp(48px, 7vw, 96px);
+    background: repeating-linear-gradient(90deg, var(--line) 0 3px, transparent 3px 6px) top left / 100% 3px no-repeat;
+}
+.experiment:nth-child(2) { --concept-rgb: var(--r); --concept-color: var(--r-text); }
+.experiment:nth-child(3) { --concept-rgb: var(--g); --concept-color: var(--g-text); }
+.experiment::before { content: attr(data-number); grid-column: 1; grid-row: 1; font-family: var(--font-pixel); font-size: clamp(4rem, 8.5vw, 8.5rem); line-height: .8; letter-spacing: -.04em; color: rgb(var(--concept-rgb)); }
+.experiment-copy { grid-column: 2; grid-row: 1; display: grid; justify-items: start; }
+.experiment-art { grid-column: 3; grid-row: 1; padding: clamp(16px, 2.4vw, 32px) clamp(12px, 2vw, 28px) 4px;
+    background: radial-gradient(circle, rgb(var(--concept-rgb) / .28) 1px, transparent 1.4px) 0 0 / 14px 14px, rgb(var(--concept-rgb) / .05); }
+.experiment-copy > .eyebrow { color: var(--concept-color); }
+.experiment :is(h2, h3) { margin-top: 18px; font-family: var(--font-pixel); font-size: clamp(1.6rem, 2.4vw, 2.4rem); line-height: 1; letter-spacing: -.02em; color: var(--concept-color); }
+.experiment p { font-size: .9rem; line-height: 1.6; margin-top: 16px; max-width: 46ch; }
+.experiment .question { margin-top: 18px; font-size: clamp(1.6rem, 2.6vw, 2.6rem); font-weight: 450; line-height: 1.08; letter-spacing: -.045em; color: var(--ink); max-width: 20ch; }
+.experiment .principle { position: relative; margin-top: 24px; padding: 12px 14px 12px 28px; font-family: var(--font-mono); font-size: .7rem; line-height: 1.6; color: var(--ink);
+    background: rgb(var(--concept-rgb) / .07); box-shadow: inset 3px 0 rgb(var(--concept-rgb)); }
+.experiment .principle::before { content: ''; position: absolute; left: 14px; top: 18px; width: 5px; height: 5px; background: rgb(var(--concept-rgb)); }
+.experiment-link { display: inline-flex; align-items: center; margin-top: 24px; padding: 10px 14px; font-family: var(--font-mono); font-size: .72rem; color: var(--paper); background: var(--ink); text-decoration: none; transition: background-color .2s var(--ease); }
+.experiment-link:hover, .experiment-link:focus-visible { background: rgb(var(--concept-rgb)); }
+.experiment-link span { display: inline-block; margin-left: .45em; transition: transform .3s var(--ease); }
 .experiment-link:hover span, .experiment-link:focus-visible span { transform: translate(2px, -2px); }
-.future-chapter .question { border-left: 2px solid var(--concept-color); padding-left: 16px; }
-.future-chapter .diagram-pixel { transition: transform .24s var(--ease); }
+.experiment-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: no-preference) {
     ::view-transition-old(root) { animation: time-out .35s ease-in both; }
@@ -203,7 +246,8 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
     .header-end { gap: 12px; }
     .footer-conversation { gap: 30px; }
     .timeline li { grid-template-columns: .9fr 1.2fr 1.4fr; gap: 20px; }
-    .experiment-art { height: 340px; }
+    .experiment { grid-template-columns: clamp(4rem, 8vw, 6rem) minmax(0, 1fr); row-gap: 28px; }
+    .experiment-art { grid-column: 2; grid-row: 2; }
 }
 @media (max-width: 999px) {
     .rewind-stage { grid-template-columns: 1fr; gap: 20px; }
@@ -211,9 +255,9 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
     .rewind-rail h2 { white-space: normal; }
 }
 @media (max-width: 700px) {
-    .portfolio { --story-header: 80px; }
+    .portfolio { --story-header: 56px; }
     .container { width: calc(100% - 40px); }
-    .time-header { min-height: 80px; gap: 10px; padding-block: 16px; }
+    .time-header { gap: 10px; padding-block: 8px; }
     .time-header.container { padding-inline: 20px; }
     .brand-name-anchor { width: 85px; }
     .header-future { font-size: .65rem; }
@@ -223,6 +267,8 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
     .header-end { gap: 8px; }
     .chapter-menu > summary { font-size: .65rem; }
     .chapter-menu-panel { right: -48px; }
+    .header-book { padding: 9px; }
+    .header-book-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .time-theme { padding: 8px; }
     .present-hero { min-height: calc(100svh - 80px); padding-block: 28px; }
     .hero-coordinate { font-size: .55rem; gap: 7px; }
@@ -251,10 +297,18 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
     .archive-section { padding-bottom: 24px; }
     .timeline li { grid-template-columns: 1fr; gap: 12px; padding-block: 24px; }
     .journey-section { padding-bottom: 56px; }
-    .experiment { grid-template-columns: 1fr; gap: 30px; padding-block: 36px; }
-    .experiment:nth-child(even) .experiment-art { order: 0; }
-    .experiment-art { height: 300px; }
+    .experiment { grid-template-columns: minmax(0, 1fr); row-gap: 20px; padding-block: 40px; }
+    .experiment::before { font-size: 3.5rem; }
+    .experiment-copy { grid-column: 1; grid-row: 3; }
+    .experiment-art { grid-column: 1; grid-row: 2; }
     .experiment-copy > .eyebrow { font-size: .56rem; }
+}
+@media (max-width: 360px) {
+    .time-header { gap: 6px; }
+    .header-end { gap: 6px; }
+    .brand-name-anchor { width: 78px; }
+    .time-brand { gap: 5px; }
+    .header-book, .time-theme { padding: 7px; }
 }
 
 /* Shared kinetic vocabulary (src/scripts/kinetic.ts); every effect is optional. */

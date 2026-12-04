@@ -42,7 +42,7 @@ site unless explicitly labelled v1-only.
 The user has explicitly restored the v1 scroll-built cursor and footer pixel
 transition in v2. Keep their shared geometry, opposite-theme palettes, joined
 footer silhouette, pointer repulsion, and reduced-motion/visibility behavior.
-Use the short `portfolio.craft` narrative, not the old service-section copy.
+Use the `portfolio.about` beats for that passage, not the old service-section copy.
 
 The pixel name is also explicitly restored. Keep the Escape-dismissible, every-reload
 pixel opening (longer first visit, faster repeats) intentional and bounded.
@@ -66,14 +66,21 @@ or additional page/name fade or zoom. Suppress native transition snapshots
 only while the opening is active.
 The user explicitly requested the scroll story that follows: as you scroll,
 the name's own pixels flip (turning over with an RGB back) and rearrange into
-"A little about me.", an illustrated About section (coffee, mechanical
-keyboard, vertical mouse, productivity and psychology, three books, cats) with
-hover micro-animations, then a bridge in readable editorial type (not pixel
-flips): "That's me.", the scroll-built cursor assembling beside Design / Code /
-Words / People, and "Let me take you through my journey." Then the archive
-introduces each group ("At Microsoft.", then "Before that.") large in the
-middle of the stage before it settles into the rail, with cards moving up
-with the scroll, never against it. The name no longer docks into the header. Reduced motion skips the
+"A little about me.", then one bold, kinetic about scene: five beats (Coffee,
+Design, Engineering, Words, People) with large pixel words, statements, and
+the interests woven in (productivity and psychology, mechanical keyboard and
+vertical mouse, three books, cats), while the scroll-built cursor assembles
+beside them, its first pixels rising as steam from a cup of coffee. "That's
+me." closes it in readable editorial type. On wide screens the beats travel
+horizontally, entering from the right, scrolling up through their sub-steps
+when taller than the screen while their interests drop onto a shared desk
+along the bottom (the cat lands on the keyboard last), and breaking into pixels that gather into the
+cursor as they leave. From "Let me take you back in time, through my journey."
+time runs backwards: the past's pixel veil starts only once that line has gone; the archive moves against the scroll (content
+comes down from above), introducing each group ("At Microsoft.", then "Before
+that.") large in the middle before it settles into the rail. After the last
+card sinks away and the past has fully cleared, "That was then. What comes
+next?" and the Future scroll up normally again, never overlapping the veil. The name no longer docks into the header. Reduced motion skips the
 opening and keeps the flips and archive in normal flow. Preserve native links, focus/scroll cleanup, the
 semantic name fallback, and source-driven `portfolio.motion` labels.
 
@@ -125,8 +132,10 @@ they live in `.local/work/` with their own `compositions.json`, are marked
 
 - Stay monochrome with restrained RGB interaction accents. Preserve the hero's
   pixel wordmark and pointer-driven RGB blend.
-- Keep the persistent v2 header/name anchor, collapsed Chapters menu, and
-  direct Future shortcut. Pixel flips are intentional; native scrolling,
+- Keep the persistent v2 header/name anchor, collapsed Chapters menu, direct
+  Future shortcut, and the header's "Book a free call" action (`contact.cta`
+  label, to `#contact`). The header's bottom edge is a pixel reading-progress
+  row with chapter marks, not a plain rule. Pixel flips are intentional; native scrolling,
   small-screen flow, no-JavaScript links, and reduced-motion access must work.
 - Use natural content heights outside the hero, enhanced archive, and cursor
   passage. Do not hide concept rationale or career history to reduce copy.

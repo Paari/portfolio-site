@@ -166,10 +166,14 @@ const pixelLines = z.array(z.string().min(1).refine(line => [...line].every(char
 const letters = (value: string) => value.toUpperCase().replace(/[^A-Z]/g, '');
 const spells = (lines: string[], sentence: string) => letters(lines.join(' ')) === letters(sentence);
 const aboutBook = z.object({ title: text, author: text }).strict();
-const aboutItem = z.object({
-    kind: z.enum(['coffee', 'keyboard', 'mouse', 'mind', 'books', 'cats']),
-    label: text, title: text, body: text, books: z.array(aboutBook).length(3).optional(),
-}).strict().refine(item => (item.kind === 'books') === Boolean(item.books), { message: 'Only the books card lists books.' });
+const aboutInterest = z.object({
+    kind: z.enum(['keyboard', 'mouse', 'notebook', 'books', 'cats']),
+    title: text, body: text, books: z.array(aboutBook).length(3).optional(),
+}).strict().refine(item => (item.kind === 'books') === Boolean(item.books), { message: 'Only the books interest lists books.' });
+const aboutStep = z.object({
+    word: z.string().regex(/^[A-Za-z]+$/), label: text, statement: text, body: text,
+    interests: z.array(aboutInterest).max(2),
+}).strict();
 const concept = z.object({
     summary: text, problem: text,
     pressures: z.tuple([topic, topic, topic]),
@@ -209,8 +213,9 @@ const schema = z.object({
             explore: text, backFuture: text, problem: text, ambition: text, practice: text, ideas: text, open: text, sketch: text,
         }).strict(),
         about: z.object({
-            title: text, flip: pixelLines, eyebrow: text, intro: text,
-            items: z.array(aboutItem).length(6),
+            title: text, flip: pixelLines, eyebrow: text, intro: text, desk: text,
+            // Coffee, design, engineering, words, and people: the cursor's five beats, in order.
+            steps: z.array(aboutStep).length(5),
         }).strict().refine(value => spells(value.flip, value.title), { message: 'The about flip must spell its title.' }),
         journey: z.object({ from: text, title: text }).strict(),
         home: z.object({
@@ -219,10 +224,6 @@ const schema = z.object({
             body: text, note: text, workIntro: text, illustration: text, coordinate: text,
             past: z.object({ label: text, title: text, description: text, action: text }).strict(),
             future: z.object({ label: text, title: text, description: text, action: text }).strict(),
-        }).strict(),
-        craft: z.object({
-            heading: text,
-            steps: z.tuple([topic, topic, topic, topic]),
         }).strict(),
         past: z.object({
             metaTitle: text, eyebrow: text, title: text, introduction: text, body: text,

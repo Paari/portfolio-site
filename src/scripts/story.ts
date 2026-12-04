@@ -1,45 +1,117 @@
-import { clamp, lerp, smooth } from './pixel';
+import { clamp, fitCanvas, hash, lerp, readPalette, rgba, smooth } from './pixel';
 
 export const REWIND_MEDIA = '(min-width: 1000px) and (min-height: 720px)';
 
-// The archive's scroll is a sequence of steps, each one stage high. A group starts with an intro step: its title
-// appears large in the middle of the stage, then travels into the rail as the group's first card fades in.
-// Each project then holds a step; the track slides up to the next project within a group, moving with the scroll.
+// The archive travels back in time, so it moves against the scroll: content comes down from above.
+// Its scroll is a sequence of steps, each one stage high:
+// - prelude: "Let me take you back in time" sinks away on its own; the reversal starts here;
+// - veil: once it has gone, the past arrives pixel by pixel and the rail appears;
+// - intro: a group's title drops into the middle of the stage, then settles into the rail as its first card
+//   descends; the previous group's cards sink away first;
+// - panel: a project holds the stage; the next one in its group comes down from above;
+// - outro: the last cards sink away, the rail fades, and the past clears;
+// - rest: an empty, bright beat, so what comes next only scrolls in once the past has fully cleared.
 type Step =
+    | { kind: 'prelude' }
+    | { kind: 'veil' }
+    | { kind: 'rest'; index: number }
     | { kind: 'intro'; title: string; from: number; to: number; first: boolean }
-    | { kind: 'panel'; index: number; moves: boolean };
+    | { kind: 'panel'; index: number; moves: boolean }
+    | { kind: 'outro'; index: number };
 
 export function rewindSteps(collections: string[], titles: string[]): Step[] {
-    const steps: Step[] = [];
+    const steps: Step[] = [{ kind: 'prelude' }, { kind: 'veil' }];
     collections.forEach((collection, index) => {
         if (index === 0 || collections[index - 1] !== collection) {
             steps.push({ kind: 'intro', title: titles[index] ?? '', from: Math.max(0, index - 1), to: index, first: index === 0 });
         }
         steps.push({ kind: 'panel', index, moves: collections[index + 1] === collection });
     });
+    steps.push({ kind: 'outro', index: collections.length - 1 }, { kind: 'rest', index: collections.length - 1 });
     return steps;
 }
 
-// The track's offset: projects stack downwards and the track rises as you scroll, like the rest of the page.
-export function trackOffset(track: number, lift: number, height: number) {
-    return (-track + lift * .18) * height;
+// The track's offset in a column-reversed track: as the track advances, it moves down. Lift moves cards a little
+// further: negative while they arrive from above, positive while they sink away.
+export function trackOffset(track: number, lift: number, count: number, height: number) {
+    return (-(count - 1) + track + lift * .18) * height;
 }
+
+// How far a group's last card travels while it leaves, in stage heights.
+const LAST_TRAVEL = .55;
 
 // Where the archive is at a scroll position measured in steps.
 export function rewindState(steps: Step[], position: number) {
     const at = clamp(position, 0, steps.length - .0001);
     const step = steps[Math.floor(at)]!;
     const u = at - Math.floor(at);
-    if (step.kind === 'panel') {
-        return { track: step.index + (step.moves ? u : 0), title: '', titleIn: 0, move: 1, cards: 1, lift: 0 };
+    // dim darkens the page behind the archive: travelling into the past.
+    const base = { track: 0, title: '', titleIn: 0, move: 1, cards: 1, lift: 0, invite: 0, sink: 1, rail: 1, dim: 1 };
+    if (step.kind === 'prelude') {
+        return { ...base, cards: 0, invite: 1 - smooth(.1, .75, u), sink: smooth(0, .9, u), rail: 0, dim: 0 };
     }
-    const titleIn = step.first ? 1 : smooth(0, .3, u);
-    const cards = step.first ? smooth(.82, 1, u) : clamp(1 - smooth(0, .25, u) + smooth(.82, 1, u));
-    // Cards leave upwards and the next group rises in from below, so everything keeps moving with the scroll.
-    const lift = (step.first || u >= .5 ? 1 : -1) * (1 - cards);
+    if (step.kind === 'veil') return { ...base, cards: 0, sink: 1, rail: smooth(.45, .95, u), dim: smooth(0, .85, u) };
+    if (step.kind === 'outro') {
+        return { ...base, track: step.index + LAST_TRAVEL, cards: 0, lift: 1, rail: 1 - smooth(.1, .55, u), dim: 1 - smooth(.15, .7, u) };
+    }
+    if (step.kind === 'rest') return { ...base, track: step.index + LAST_TRAVEL, cards: 0, lift: 1, rail: 0, dim: 0 };
+    if (step.kind === 'panel') {
+        if (step.moves) return { ...base, track: step.index + u };
+        // A group's last card never holds: it keeps moving with the scroll and fades away as it goes.
+        return { ...base, track: step.index + LAST_TRAVEL * u, cards: 1 - smooth(.35, .95, u) };
+    }
+    // A group's title drops into the middle on its own; its first card then arrives from above.
+    const cards = smooth(.82, 1, u);
+    const from = step.first ? step.from : step.from + LAST_TRAVEL;
     return {
-        track: lerp(step.from, step.to, smooth(.3, .6, u)),
-        title: step.title, titleIn, move: smooth(.55, .95, u), cards, lift,
+        ...base,
+        track: lerp(from, step.to, smooth(.3, .6, u)),
+        title: step.title, titleIn: smooth(0, .3, u), move: smooth(.55, .95, u), cards,
+        lift: -(1 - cards),
+    };
+}
+
+// The past arrives pixel by pixel: squares of the past's tone fill the screen in a random order, top first.
+// A few squares at the moving front flash red, green, or blue before they settle into the tone.
+function pastVeil(canvas: HTMLCanvasElement) {
+    let context: CanvasRenderingContext2D | undefined;
+    let cell = 12;
+    let tone = '';
+    let channels: string[] = [];
+    let shown = -1;
+    return {
+        measure() {
+            context = fitCanvas(canvas, innerWidth, innerHeight);
+            cell = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pixel-size')) || 12;
+            const probe = document.createElement('i');
+            probe.style.cssText = 'position:absolute;visibility:hidden;background:var(--past-tone)';
+            document.body.append(probe);
+            tone = getComputedStyle(probe).backgroundColor;
+            channels = readPalette().channels.map(channel => rgba(channel, .9));
+            probe.remove();
+            shown = -1;
+        },
+        paint(dim: number) {
+            if (!context || Math.abs(dim - shown) < .004) return;
+            shown = dim;
+            canvas.style.visibility = dim > 0 ? 'visible' : 'hidden';
+            context.clearRect(0, 0, innerWidth, innerHeight);
+            if (dim <= 0) return;
+            context.fillStyle = tone;
+            if (dim >= 1) { context.fillRect(0, 0, innerWidth, innerHeight); return; }
+            const cols = Math.ceil(innerWidth / cell);
+            const rows = Math.ceil(innerHeight / cell);
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    const index = y * cols + x;
+                    const arrival = hash(index + 17) * .75 + (y / rows) * .25;
+                    if (arrival > dim) continue;
+                    const flash = dim - arrival < .07 && hash(index + 91) < .1;
+                    context.fillStyle = flash ? channels[index % 3] ?? tone : tone;
+                    context.fillRect(x * cell, y * cell, cell, cell);
+                }
+            }
+        },
     };
 }
 
@@ -57,12 +129,15 @@ export function mountRewind(root: HTMLElement) {
     const groupTitle = root.querySelector<HTMLElement>('[data-rewind-group-title]');
     const groupCount = root.querySelector<HTMLElement>('[data-rewind-group-count]');
     const intro = root.querySelector<HTMLElement>('[data-rewind-intro]');
+    const invitation = root.querySelector<HTMLElement>('.rewind-invitation');
     const dots = [...root.querySelectorAll<HTMLElement>('.rewind-dots li')];
-    if (!stage || !viewport || !track || !controls || !counter || !previous || !next || !header || !group || !groupTitle || !groupCount || !intro || !panels.length) {
+    const veilCanvas = root.querySelector<HTMLCanvasElement>('.past-veil');
+    if (!stage || !viewport || !track || !controls || !counter || !previous || !next || !header || !group || !groupTitle || !groupCount || !intro || !invitation || !veilCanvas || !panels.length) {
         throw new Error('The rewind archive is missing a required element.');
     }
     const layout = matchMedia(REWIND_MEDIA);
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const veil = pastVeil(veilCanvas);
     const steps = rewindSteps(panels.map(panel => panel.dataset.collection ?? ''), panels.map(panel => panel.dataset.collectionTitle ?? ''));
     let enabled = false;
     let height = 1;
@@ -77,7 +152,8 @@ export function mountRewind(root: HTMLElement) {
         groupCount.textContent = `${pad(members.indexOf(panel) + 1)} / ${pad(members.length)}`;
         dots.forEach((dot, i) => { dot.dataset.state = i < index ? 'past' : i === index ? 'active' : 'ahead'; });
     };
-    // The large title is laid out with the rail title's line breaks, then moved and scaled onto it.
+    // The large title is laid out with the rail title's line breaks; it drops into the middle, then moves and
+    // scales onto the rail title.
     const placeIntro = (title: string, move: number, shown: number) => {
         if (groupTitle.textContent !== title) groupTitle.textContent = title;
         if (intro.textContent !== title) intro.textContent = title;
@@ -88,7 +164,7 @@ export function mountRewind(root: HTMLElement) {
         const box = stage.getBoundingClientRect();
         const target = groupTitle.getBoundingClientRect();
         const startX = (box.width - intro.offsetWidth) / 2;
-        const startY = (box.height - intro.offsetHeight) / 2;
+        const startY = (box.height - intro.offsetHeight) / 2 - (1 - shown) * box.height * .35;
         const x = lerp(startX, target.left - box.left, move);
         const y = lerp(startY, target.top - box.top, move);
         intro.style.transform = `translate(${x}px, ${y}px) scale(${lerp(1, ratio, move)})`;
@@ -103,9 +179,18 @@ export function mountRewind(root: HTMLElement) {
         const position = Math.max(0, top - root.getBoundingClientRect().top) / height;
         root.style.setProperty('--archive-progress', String(clamp(position / Math.max(1, steps.length - 1))));
         const state = rewindState(steps, position);
-        track.style.transform = `translateY(${trackOffset(state.track, state.lift, height)}px)`;
+        track.style.transform = `translateY(${trackOffset(state.track, state.lift, panels.length, height)}px)`;
         track.style.opacity = String(state.cards);
-        if (state.title) {
+        root.style.setProperty('--invite', String(state.invite));
+        root.style.setProperty('--invite-sink', String(state.sink));
+        root.style.setProperty('--rail', String(state.rail));
+        document.documentElement.style.setProperty('--past-dim', String(state.dim));
+        veil.paint(state.dim);
+        const kind = steps[Math.floor(clamp(position, 0, steps.length - .0001))]?.kind;
+        if (kind === 'prelude' || kind === 'veil') {
+            intro.style.opacity = '0';
+            groupTitle.style.opacity = '0';
+        } else if (state.title) {
             placeIntro(state.title, state.move, state.titleIn);
             shownTitle = state.title;
         } else {
@@ -146,6 +231,9 @@ export function mountRewind(root: HTMLElement) {
             root.style.removeProperty('--rewind-span');
             root.style.removeProperty('--rewind-height');
             root.style.removeProperty('--archive-progress');
+            for (const property of ['--invite', '--invite-sink', '--rail']) root.style.removeProperty(property);
+            document.documentElement.style.removeProperty('--past-dim');
+            veil.paint(0);
             track.style.transform = '';
             track.style.opacity = '';
             groupTitle.style.opacity = '';
@@ -159,6 +247,7 @@ export function mountRewind(root: HTMLElement) {
         height = stage.getBoundingClientRect().height;
         root.style.setProperty('--rewind-height', `${height}px`);
         root.style.setProperty('--rewind-span', `${steps.length * height}px`);
+        veil.measure();
         update();
     };
     // Previous and Next go to a project's own step, past any group intro.
@@ -178,7 +267,7 @@ export function mountRewind(root: HTMLElement) {
     window.addEventListener('resize', configure);
     layout.addEventListener('change', configure);
     motion.addEventListener('change', configure);
-    document.addEventListener('themechange', configure);
+    document.addEventListener('themechange', () => { veil.measure(); configure(); });
     document.addEventListener('visibilitychange', update);
     configure();
     void document.fonts.ready.then(configure);

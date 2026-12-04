@@ -31,8 +31,8 @@ requested a personal portfolio organized around Present / Past / Future,
 with work detail pages and a hiring/collaboration path. The sections below
 this update document the tagged v1 implementation, not v2's page structure.
 
-- `src/pages/index.astro`: continuous Present -> About -> cursor bridge ->
-  rewind archive -> pivot -> Future.
+- `src/pages/index.astro`: continuous Present -> About (cursor beats) ->
+  reversed archive -> pivot -> Future.
 - Pixel flips (`src/scripts/flip.ts`, `src/scripts/flip-scenes.ts`): a scene is
   a tall section with a sticky stage; scrolling through it moves every filled
   square of one pixel phrase to a square of the next, each turning over (RGB
@@ -42,22 +42,44 @@ this update document the tagged v1 implementation, not v2's page structure.
   hero fades. Phrases use the wordmark glyphs in `pixel.ts` (`PIXEL_CHARACTERS`);
   the schema checks they spell their sentence. Reduced motion, no JavaScript,
   or a stage that does not fit keep plain text in normal flow.
-- `src/components/AboutMe.astro`: `portfolio.about` cards with pixel-art SVG
-  drawings defined as character grids, hover micro-animations (steam, key
-  wave, click, blink and tail wag, books lift, checklist ticks), and
-  scroll-arrival where supported. The heading is visually hidden after the hero
-  flip, which already shows it.
+- `src/components/PixelArt.astro`: pixel-art SVG drawings (keyboard, mouse,
+  mind, books, cats) defined as character grids, all drawn at one pixel scale
+  (`--art-unit` per grid row) so they read consistently. In the about beats
+  they are captioned objects, not hoverable cards. They animate while a
+  `[data-art-host]` ancestor is `[data-live]` (the active beat) or hovered.
 - `src/components/RewindArchive.astro`, `src/scripts/story.ts`: bounded desktop
-  visual rewind with native scroll and Previous/Next controls. The scroll is a
-  sequence of one-stage steps (`rewindSteps`/`rewindState`): each group starts
-  with an intro step where `.rewind-intro` shows its title large in the middle,
-  then moves and scales it onto the rail's group title before the group's
-  first card fades in; each project then holds a step. Projects stack
-  downwards and the track rises as you scroll (`trackOffset`); a group's cards
-  drift up as they leave and the next group rises in. The wheel is
+  visual rewind with native scroll and Previous/Next controls. It runs back in
+  time, against the scroll: the column-reversed track moves down as you scroll
+  (`trackOffset`), so content arrives from above. The scroll is a sequence of
+  one-stage steps (`rewindSteps`/`rewindState`): a prelude where the journey
+  invitation (`.rewind-invitation`, `portfolio.journey.title`) sinks away on
+  its own; a veil step where, only once it has gone, the past arrives and the
+  rail appears; per group, an intro where `.rewind-intro` drops the title
+  into the middle and then moves and scales it onto the rail's group title
+  while the previous cards sink and the group's first card descends; one step
+  per project; an outro where the last cards sink, the rail fades, and the past
+  clears; and an empty rest step, so the pivot only scrolls up once the past
+  has fully cleared and never overlaps the veil. A group's last card never holds: it keeps
+  moving through its step and fades as it goes (`LAST_TRAVEL`). Past the
+  invitation the past arrives pixel by pixel: `.past-veil`, a fixed canvas,
+  fills with squares of the theme's `--past-tone` in a random, top-first order
+  (a few squares at the moving front flash red, green, or blue),
+  and `--past-dim` on the root tints the header to match; both clear again in
+  the outro. Cards are centred in the stage. A test checks visible cards never move
+  up while scrolling down. The wheel is
   never intercepted. Small/short/reduced-motion screens get normal document flow.
 - `src/components/FutureChapter.astro`: shared concepts on home and the
-  dedicated Future route, with RGB accents and pointer-local pixel scattering.
+  dedicated Future route. Each concept has a large pixel number in its colour
+  (CSS `attr(data-number)`, so no extra text), its title in pixel type, the
+  question as the hook, a principle "stamp", and a pixel scene on graph paper
+  (`FutureArt.astro`) standing on the about desk's dotted floor. The scenes
+  have no text nodes (words are drawn with `textBitmap`) and play only while
+  in view (`data-live`); the pointer tilts them by a pixel. Multitasking: the
+  cursor carries a piece of work from laptop to phone to AR glasses and back.
+  NoDesign: noun chrome dissolves pixel by pixel and the verbs FOCUS, REFINE,
+  COMMIT take its place. Fluid continuity: a crossed-out cloud, devices linked
+  peer to peer, one piece of work composing across them. Reduced motion shows a
+  still frame of each.
 - `src/pages/past.astro`: "At Microsoft." and "Before that." chapters
   (explicit project `collection`) and a visible career timeline.
 - `src/pages/future.astro`: independent concepts with visible rationale; each
@@ -151,10 +173,10 @@ over the hidden name canvas while it runs.
 `PixelJourney.astro` owns the bounded opening;
 `src/scripts/journey.ts` paints its deterministic frames.
 `portfolio.motion` owns labels. The opening runs on every homepage load:
-5.1 seconds initially and 2.7 seconds on repeats. `portfolio-intro-seen`
+6.2 seconds initially and 3.1 seconds on repeats. `portfolio-intro-seen`
 selects the pace, never suppresses the opening. It starts on the page colour
 of the active theme with a single pixel at the first pixel of the "P"
-(`blink`: 1.5/0.7 seconds, blinking briefly, labelled just above it). The
+(`blink`: 2.6/1.1 seconds, blinking briefly, labelled just above it). The
 rest of the name then lights pixel by pixel in a seeded random order,
 sparse and slow, then accelerating (`name`: 2.1/1.1 seconds). Finally the
 page draws itself: stationary patches reveal in a random-dominant pattern with
@@ -193,13 +215,64 @@ Keep cleanup on pagehide for back/forward-cache restoration.
 
 The user explicitly requested a persistent header in the revised architecture.
 The header shows the brand name as text; the hero name no longer docks into it.
+It is compact (`--story-header`: 64px, 56px on small screens) and takes the
+past's tone while the archive is pinned, rather than reading as a separate bar.
+The user asked for the primary action in the header: `.header-book` ("Book a
+free call", `contact.cta.label`, calendar icon) links to the footer's booking
+call at `#contact`; below 700px only its icon shows, keeping the accessible
+name. Instead of a bottom rule, `.header-edge` is a row of small pixels that
+fills with ink as you read the page, with a taller mark where each chapter
+(Present, Past, Future, Contact) begins and a leading pixel cycling through
+red, green, and blue (script in `Portfolio.astro`).
 
 The user subsequently requested the v1 cursor and footer animation back:
-`Passes.astro` is the bridge between About and the archive: `portfolio.journey.from`
-("That's me.") and the `portfolio.craft` heading, the Design / Code / Words /
-People passage with the cursor assembling beside it, then `journey.title` with
-a nudging pixel arrow. Both journey lines are editorial type with read-along
-words; the user found pixel lettering too heavy for sentences.
+`Passes.astro` is the about scene (`#about`, `portfolio.about`): an intro, then
+five beats (Coffee, Design, Engineering, Words, People), each with a large
+pixel word sized to fit its column, a statement, and a body on the left; its
+interests are notes beneath it under `portfolio.about.desk` ("On my desk").
+On wide screens the same interests are also objects on a shared desk along
+the bottom of the scene (`.passes-desk`, decorative `PixelArt`, no labels).
+The coffee cup lands first, once the cursor's cup has turned to steam, and
+keeps steaming; the notebook (a to-do list with checks ticking in and a line
+being written, plus a pen: productivity and journaling) comes with Design.
+Each beat's objects drop in,
+squash, and settle as the beat arrives, then stay, so the desk fills up as you
+scroll (coffee and notebook, keyboard and mouse, books); the current beat's objects are
+lit and animate while the rest dim. The cat lands on the keyboard last, and
+the keys type under it. In the vertical flow the desk is hidden and each note
+shows its drawing. The copy is written so notes add to their beat rather than
+repeat it. Kinetic type (`[data-kinetic]`, motion allowed only): the script
+splits the beat word and note titles into letters and the statement into
+words at runtime, keeping the original text in a visually hidden copy, so
+built HTML and parity tests are unchanged. The beat word trails in and closes
+up as it lands (`--enter`); the statement rises word by word (`data-arrived`);
+each note title plays its own line once landed (`data-shown`): the keyboard
+types with a green caret, the vertical mouse's letters stand upright,
+productivity converges into focus, the books drop, the cat hops. Steam drifts above the coffee cup from the start. The active beat is bold and coloured, the others
+recede; each beat's heading line carries the index: five pixels with this
+beat's lit in its colour, then its number and label (`.step-ticks`). The cursor assembles across the
+beats: a cup is drawn first and the red pixels rise from it as steam before
+settling (design), green builds row by row (engineering), blue lifts in
+(words), and the channels register for people. On wide screens (900 x 640 and
+up, motion allowed) the beats run horizontally: `.passes-scroll` pins the body
+and only one beat is visible at a time. The script builds a timeline in pixels
+(`beats`): a short lead-in while the steam rises, then per beat a settle, a
+vertical scroll through whatever is taller than the stage above the desk
+(beats are centred and normally fit), another settle, and the move to the next beat (about 0.57 of a
+screen, so the next beat glides in); it sets the scroll length to match.
+Progress follows the scroll exactly and is read live each frame: easing it
+made the beats lag and then jump to catch up. Dissolve masks are pre-decoded
+blob URLs, so swapping levels mid-scroll does not stall a frame. The next beat waits off the right edge; a leaving beat
+shrinks toward the cursor's centre, in both axes, so content above or below
+the stage also gathers into the shape, and breaks into pixels: cached masks
+(12 levels, sized to the largest beat, one shared random order, left side
+first) remove more squares as it goes. Text and cursor share
+one beat position (`beatAt`), so a beat's words dissolve exactly while the
+cursor takes that beat's shape (steam before Design, green rows before
+Engineering, blue before Words, registration before People). The pointer pushes the
+cursor's pixels apart with `pixelScatter`. `portfolio.journey.from` ("That's
+me.") closes the scene in editorial type with read-along words; the user found
+pixel lettering too heavy for sentences.
 Its RGB assembly and measurement helper are retained. The shared portfolio
 shell renders `PixelTransition.astro` directly before the footer on every
 route. It uses the cursor frame when present; standalone routes resolve the

@@ -68,8 +68,9 @@ test('the continuous home story matches the content document in narrative order'
     assert.equal(text(main(html)), normalize([
         h.eyebrow, content.brand.name, h.firstLine, h.lastLine, h.introduction, s.pastPrompt, '↑',
         p.about.eyebrow, p.about.title, p.about.intro,
-        ...p.about.items.flatMap(item => [item.label, item.title, item.body, ...(item.books ?? []).flatMap(book => [book.title, book.author])]),
-        p.journey.from, p.craft.heading, ...p.craft.steps.flatMap(step => [step.title, step.body]), p.journey.title,
+        ...p.about.steps.flatMap(step => [step.label, step.word, step.statement, step.body,
+            ...(step.interests.length ? [p.about.desk] : []), ...step.interests.flatMap(item => [item.title, item.body, ...(item.books ?? []).flatMap(book => [book.title, book.author])])]),
+        p.journey.from, p.journey.title, '↑',
         p.past.eyebrow, s.past, s.pastNote, s.futureShortcut, '↗', s.history, '↗',
         s.position, '1 /', p.projects.length, s.previous, s.next,
         ...p.projects.flatMap((project, index) => [...(startsGroup(project, index) ? [chapterTitle(project)] : []), ...cardCopy(project)]),
@@ -80,7 +81,7 @@ test('the continuous home story matches the content document in narrative order'
 
 test('the rewind is progressive enhancement with native chapter and project navigation', () => {
     const home = main(html);
-    const order = ['id="present"', 'id="about"', 'data-passes', 'data-rewind', 'class="story-pivot', 'id="future"'];
+    const order = ['id="present"', 'id="about"', 'data-rewind', 'class="story-pivot', 'id="future"'];
     for (let i = 1; i < order.length; i++) assert.ok(home.indexOf(order[i - 1]) < home.indexOf(order[i]));
     assert.doesNotMatch(home, /data-rewind-enhanced|class="time-portals"/);
     const slugs = [...home.matchAll(/class="work-card"[\s\S]*?<a href="[^"]*\/work\/([^/]+)\//g)].map(([, slug]) => slug);
@@ -318,40 +319,61 @@ test('scrolling flips the name pixels into the next phrase, every square travell
     assert.notDeepEqual(pairCells(from, to, 7).map(pair => pair.delay), pairs.map(pair => pair.delay), 'Each visit flips in its own order');
 });
 
-test('the archive introduces each group with its title in the middle before it moves into the rail', () => {
+test('the archive runs back in time from the journey invitation, each group introduced in the middle', () => {
     const pixel = loadScript('../src/scripts/pixel.ts');
     const { rewindSteps, rewindState, trackOffset } = loadScript('../src/scripts/story.ts', { './pixel': pixel });
     const collections = p.projects.map(project => project.collection);
     const titles = p.projects.map(project => p.past[project.collection].title);
     const steps = rewindSteps(collections, titles);
-    const intros = steps.filter(step => step.kind === 'intro');
-    assert.deepEqual(Array.from(intros, step => step.title), [p.past.microsoft.title, p.past.before.title]);
-    assert.equal(steps.length, p.projects.length + intros.length);
-    const first = rewindState(steps, 0);
+    const kinds = Array.from(steps, step => step.kind);
+    assert.deepEqual(kinds.slice(0, 3), ['prelude', 'veil', 'intro']);
+    assert.deepEqual(kinds.slice(-2), ['outro', 'rest']);
+    assert.deepEqual(Array.from(steps.filter(step => step.kind === 'intro'), step => step.title), [p.past.microsoft.title, p.past.before.title]);
+    // The invitation sinks away on its own; no card, group title, or past yet.
+    const prelude = rewindState(steps, .1);
+    assert.ok(prelude.invite > .9 && prelude.cards === 0 && prelude.title === '' && prelude.dim === 0);
+    const gone = rewindState(steps, .99);
+    assert.ok(gone.invite === 0 && gone.dim === 0, 'The past only arrives once the invitation has completely gone');
+    const veiled = rewindState(steps, 1.95);
+    assert.ok(veiled.dim === 1 && veiled.rail > .9 && veiled.title === '', 'The past covers the page before the first title');
+    const first = rewindState(steps, 2);
     assert.equal(first.title, p.past.microsoft.title);
-    assert.equal(first.move, 0, 'The first title starts in the middle');
-    assert.equal(first.cards, 0, 'Cards wait for the title');
-    assert.equal(rewindState(steps, .999).move, 1, 'Then it settles into the rail');
+    assert.ok(first.move === 0 && first.cards === 0, 'The first title takes the middle on its own');
+    assert.equal(rewindState(steps, 2.999).move, 1, 'Then it settles into the rail');
     const second = steps.findIndex(step => step.kind === 'intro' && !step.first);
     const halfway = rewindState(steps, second + .45);
     assert.equal(halfway.title, p.past.before.title);
-    assert.ok(halfway.move < .1 && halfway.titleIn === 1 && halfway.cards < .1, 'The next group title takes the middle on its own');
-    assert.equal(rewindState(steps, second + 1.5).title, '', 'Projects follow without a title in the middle');
-    assert.equal(rewindState(steps, steps.length).track, p.projects.length - 1);
-    // Everything moves up with the scroll: the track rises, cards leave upwards and the next group rises in.
-    const offsets = [0, 1.5, 3, 5, steps.length - .01].map(at => { const state = rewindState(steps, at); return trackOffset(state.track, state.lift, 100); });
-    assert.ok(offsets.every((value, i) => i === 0 || value <= offsets[i - 1]), 'The track never moves down while scrolling down');
-    assert.ok(rewindState(steps, second + .15).lift < 0 && rewindState(steps, second + .9).lift > 0);
+    assert.ok(halfway.move < .1 && halfway.titleIn === 1 && halfway.cards < .1);
+    // Time runs backwards: visible cards only ever move down while scrolling down, arriving from above.
+    let previous = -Infinity;
+    for (let at = 1; at < steps.length; at += .01) {
+        const state = rewindState(steps, at);
+        if (state.cards < .05) continue;
+        const offset = trackOffset(state.track, state.lift, p.projects.length, 100);
+        assert.ok(offset >= previous - 1e-6, `The archive moved up at step ${at.toFixed(2)}`);
+        previous = offset;
+    }
+    // A group's last card never pins: it keeps moving through its whole step and fades as it goes.
+    for (const [at, step] of steps.entries()) {
+        if (step.kind !== 'panel' || step.moves) continue;
+        const [start, end] = [rewindState(steps, at + .05), rewindState(steps, at + .9)];
+        assert.ok(end.track > start.track + .3 && end.cards < .2, `Project ${step.index + 1} must not hold its place`);
+    }
+    // The past clears while the stage is still pinned; the last step is empty, so what comes next scrolls up alone.
+    const outro = rewindState(steps, steps.length - 1.2);
+    assert.ok(outro.cards < .05 && outro.rail < .05 && outro.dim === 0, 'It clears and brightens before the stage lets go');
+    const rest = rewindState(steps, steps.length - .99);
+    assert.ok(rest.cards === 0 && rest.rail === 0 && rest.dim === 0);
 });
 
 test('the v1 cursor supports the story and every page transitions directly into its footer', () => {
     const cursor = main(html).match(/<section\b[^>]*data-passes[^>]*>([\s\S]*?)<\/section>/)?.[1];
     assert.ok(cursor, 'The homepage must retain the scroll-assembled cursor');
     assert.match(cursor, /class="passes-frame"/);
-    assert.equal((cursor.match(/data-step="/g) ?? []).length, p.craft.steps.length);
-    assert.ok(main(html).indexOf('id="about"') < main(html).indexOf('data-passes'), 'The cursor bridges About and the journey');
+    assert.equal((cursor.match(/data-step="/g) ?? []).length, p.about.steps.length);
+    assert.match(main(html), /<section id="about"[^>]*data-passes/, 'The cursor assembles through the about beats');
     assert.ok(main(html).indexOf('data-passes') < main(html).indexOf('data-rewind'));
-    assert.match(cursor, /data-read-along/, 'The bridge lines are read word by word');
+    assert.match(cursor, /data-read-along/, 'The closing line is read word by word');
     assert.doesNotMatch(main(html), /data-pixel-flip\b/, 'The journey lines are editorial type, not a pixel flip');
     for (const page of pages) {
         assert.match(page.html, /data-pixel-transition\b[^>]*aria-hidden="true"[^>]*>\s*<canvas\b[\s\S]*?<\/canvas>\s*<\/div>\s*<footer\b[^>]*id="contact"/);
@@ -567,6 +589,11 @@ test('every page has source-driven metadata, navigation, hiring contact, and the
         })));
         assert.equal((nav.match(/aria-current="page"/g) ?? []).length, 1);
         assert.ok(nav.includes(`href="${page.era === 'present' ? '#present' : `${base}${page.era}/`}" aria-current="page"`));
+        // The primary action is always one step away: the header's booking link leads to the footer's booking call.
+        const book = page.html.match(/<a\b[^>]*class="header-book[^"]*"[^>]*>([\s\S]*?)<\/a>/);
+        assert.ok(book, `${page.path} must offer booking in the header`);
+        assert.equal(attributes(book[0]).href, '#contact');
+        assert.equal(text(book[1]), content.contact.cta.label);
         const button = attributes(page.html.match(/<button\b[^>]*data-theme-toggle[^>]*>/)[0]);
         assert.equal(button.type, 'button');
         assert.equal(button['aria-label'], content.theme.label);
