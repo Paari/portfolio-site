@@ -6,7 +6,7 @@ import { pipeline } from 'node:stream';
 export function reviewMedia() {
     const root = new URL('../.local/review/', import.meta.url);
     const workRoot = new URL('../.local/work/', import.meta.url);
-    const names = new Set(['spatial-desktop.mp4', 'spatial-desktop.jpg', 'ai-prototyping.mp4', 'ai-prototyping.jpg']);
+    const names = new Set(['spatial-desktop.mp4', 'spatial-desktop.jpg', 'ai-prototyping.mp4', 'ai-prototyping.jpg', 'ai-workflow.mp4', 'ai-workflow.jpg']);
     return {
         name: 'local-review-media',
         apply: 'serve',

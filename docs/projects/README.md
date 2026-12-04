@@ -33,10 +33,10 @@ seed of the Decentralized file sync concept.
 
 | # | Project | Note | Site page | Stage | On homepage |
 | --- | --- | --- | --- | --- | --- |
-| 01 | Canvas desktop | [microsoft/canvas-desktop.md](microsoft/canvas-desktop.md) | `/work/canvas-desktop/` | Case study (needs detail) | Yes |
+| 01 | Canvas desktop | [microsoft/canvas-desktop.md](microsoft/canvas-desktop.md) | `/work/canvas-desktop/` | Case study (visuals and recording local until cleared) | Yes |
 | 02 | Microsoft account home | [microsoft/account-home.md](microsoft/account-home.md) | `/work/account-home/` | Case study (visuals local until cleared) | Yes |
-| 03 | AI across Microsoft products | [microsoft/ai-across-microsoft.md](microsoft/ai-across-microsoft.md) | `/work/ai-across-microsoft/` | Placeholder | No |
-| 04 | Developer experience on Windows | [microsoft/windows-developer-experience.md](microsoft/windows-developer-experience.md) | `/work/windows-developer-experience/` | Placeholder | No |
+| 03 | AI across Microsoft products | [microsoft/ai-across-microsoft.md](microsoft/ai-across-microsoft.md) | `/work/ai-across-microsoft/` | Case study (visuals local until cleared) | Yes |
+| 04 | Developer experience on Windows | [microsoft/windows-developer-experience.md](microsoft/windows-developer-experience.md) | `/work/windows-developer-experience/` | Case study (visuals local until cleared) | No |
 | 05 | PixSeat | [before-microsoft/pixseat.md](before-microsoft/pixseat.md) | `/work/pixseat/` | Case study | Yes |
 | 06 | Scrappi | [before-microsoft/scrappi.md](before-microsoft/scrappi.md) | `/work/scrappi/` | Case study | Yes |
 | 07 | ISM FAST | [before-microsoft/ism-fast.md](before-microsoft/ism-fast.md) | `/work/ism-fast/` | Case study | Yes |
@@ -54,7 +54,8 @@ seed of the Decentralized file sync concept.
   team, skills and tools; challenge; timeline; deep dives; results; and learnings.
   Each note lists its slide node IDs so the source can be re-checked.
 - **Microsoft work:** the earlier profile and the role history already on the site,
-  plus your one-line descriptions. Two local review recordings exist in ignored
+  plus your descriptions, design files, presentations, and research boards (each
+  note lists them). Local review recordings exist in ignored
   `.local/review/`; they are development-only and not cleared for publication.
 - **Future:** existing concept copy, DoRemember's "The Vision" slide, and your list.
 

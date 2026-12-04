@@ -346,6 +346,26 @@ test('every work detail contains its source-backed story, or an explicit placeho
                 if (moment.stat) values.push(moment.stat.value, moment.stat.label);
                 if (moment.quote) values.push(moment.quote.text, moment.quote.source);
             }
+            // A system map replaces the generic illustration and renders every part as readable text.
+            if (project.system) {
+                values.push(project.system.caption, ...[project.system.centre, ...project.system.parts].flatMap(part => [part.label, part.title, part.body]));
+                assert.equal((page.html.match(/class="system-part"/g) ?? []).length, project.system.parts.length, `${project.slug}: system parts`);
+                assert.doesNotMatch(page.html, /class="time-art/, `${project.slug}: one explainer`);
+            } else {
+                assert.doesNotMatch(page.html, /class="system-map"/);
+            }
+            // The spatial canvas lists every working group as readable controls, inert until scripted.
+            if (project.canvas) {
+                values.push(project.canvas.caption, project.canvas.hint, project.canvas.overview,
+                    ...project.canvas.groups.flatMap(group => [group.name, group.note]));
+                const controls = [...page.html.matchAll(/<button\b[^>]*data-canvas-focus[^>]*>/g)].map(([tag]) => tag);
+                assert.equal(controls.length, project.canvas.groups.length, `${project.slug}: one control per working group`);
+                assert.ok(controls.every(control => /\sdisabled[\s>]/.test(control)), `${project.slug}: canvas controls wait for the script`);
+                assert.equal(attributes(page.html.match(/<div\b[^>]*data-canvas-stage[^>]*>/)[0])['aria-label'], project.canvas.label);
+                assert.doesNotMatch(page.html, /class="time-art|class="system-map"/, `${project.slug}: one explainer`);
+            } else {
+                assert.doesNotMatch(page.html, /data-spatial-canvas/);
+            }
             assert.doesNotMatch(markup, new RegExp(p.labels.placeholder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
         }
         for (const value of values) assert.ok(markup.includes(normalize(value)), `${project.slug}: missing ${value}`);
@@ -438,7 +458,7 @@ test('internal links resolve to built routes or existing anchors under the deplo
 });
 
 // Hashes of unconfirmed internal codenames and a private phone fragment, so this public test does not publish them.
-const blockedTerms = new Set(["d64d7197dff23532","c7f623bf946e4657","56bd0c039e278eba"]);
+const blockedTerms = new Set(["d64d7197dff23532","c7f623bf946e4657","56bd0c039e278eba","900816d53a4282ad"]);
 
 test('employer recordings, internal codenames, and private contact details cannot leak into the production build', () => {
     for (const page of pages) {

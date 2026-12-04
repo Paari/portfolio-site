@@ -43,8 +43,9 @@ const projectBase = {
     collection: z.enum(['microsoft', 'before']),
     kind: z.enum(['spatial', 'intent', 'archive', 'making']),
     context: text,
-    video: z.enum(['spatial-desktop', 'ai-prototyping']).optional(),
+    video: z.enum(['spatial-desktop', 'ai-prototyping', 'ai-workflow']).optional(),
     videoAlt: text.optional(),
+    videoIntro: text.optional(),
 };
 // A case study reads as one chronological story; visuals belong to the moment they illustrate.
 const quote = z.object({ text, source: text }).strict();
@@ -53,6 +54,17 @@ const storyMoment = z.object({
     stat: z.object({ value: text, label: text }).strict().optional(),
     quote: quote.optional(),
     visuals: z.array(visual).min(1).max(3).optional(),
+}).strict();
+// A holistic explainer: one role at the centre, three parts above it and three below.
+const systemPart = z.object({ label: text, title: text, body: text }).strict();
+const systemMap = z.object({ caption: text, centre: systemPart, parts: z.array(systemPart).length(6) }).strict();
+// An interactive spatial canvas: five working groups of windows, panned and zoomed through one viewport.
+const canvasWindow = z.object({
+    title: text, kind: z.enum(['code', 'terminal', 'browser', 'chat', 'document', 'slides', 'sheet']),
+}).strict();
+const spatialCanvas = z.object({
+    caption: text, label: text, hint: text, overview: text,
+    groups: z.array(z.object({ name: text, note: text, windows: z.array(canvasWindow).min(2).max(3) }).strict()).length(5),
 }).strict();
 const caseStudy = z.object({
     ...projectBase,
@@ -67,6 +79,8 @@ const caseStudy = z.object({
     metrics: z.array(z.object({ value: text, label: text }).strict()).optional(),
     learnings: z.array(topic).optional(),
     cover: workImage.optional(),
+    system: systemMap.optional(),
+    canvas: spatialCanvas.optional(),
 }).strict();
 const storyVisuals = (story: z.infer<typeof storyMoment>[]) => story.flatMap(moment => moment.visuals ?? []).map(visual => visual.composition);
 const placeholderProject = z.object({ ...projectBase, stage: z.literal('placeholder') }).strict();
@@ -132,6 +146,10 @@ const schema = z.object({
         projects: z.array(z.discriminatedUnion('stage', [caseStudy, placeholderProject])
             .refine(project => Boolean(project.video) === Boolean(project.videoAlt), {
                 message: 'A recording and its accessible description must be provided together.',
+            }).refine(project => !project.videoIntro || Boolean(project.video), {
+                message: 'A recording introduction needs a recording.',
+            }).refine(project => project.stage !== 'case-study' || !(project.system && project.canvas), {
+                message: 'A case study has one explainer: a system map or a spatial canvas.',
             }).refine(project => project.stage !== 'case-study'
                 || new Set(storyVisuals(project.story)).size === storyVisuals(project.story).length, {
                 message: 'Each composition belongs to one story moment.',

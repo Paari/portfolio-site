@@ -1,0 +1,128 @@
+---
+// A holistic explainer: the role at the centre, the surfaces, partners, and practices it holds together.
+// Copy comes from docs/CONTENT.md; the connectors and travelling pixels are decorative.
+interface Part { label: string; title: string; body: string }
+interface Props { caption: string; centre: Part; parts: Part[] }
+const { caption, centre, parts } = Astro.props;
+const channels = ['r', 'g', 'b'];
+---
+<figure class="system-map">
+    <ul class="system-grid">
+        <li class="system-centre">
+            <div class="system-core">
+                <span class="system-label">{centre.label}</span>
+                <strong>{centre.title}</strong>
+                <p>{centre.body}</p>
+            </div>
+        </li>
+        {parts.map((part, index) => <li class="system-part" data-side={index < 3 ? 'above' : 'below'} data-channel={channels[index % 3]} style={`--i: ${index}`}>
+            <span class="system-label"><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{part.label}</span>
+            <strong>{part.title}</strong>
+            <p>{part.body}</p>
+        </li>)}
+    </ul>
+    <figcaption>{caption}</figcaption>
+</figure>
+<style>
+    .system-map {
+        --cell: var(--pixel-size, 8px);
+        --core: clamp(150px, 15vw, 196px);
+        --stub: calc(var(--core) / 2);
+        --gap: clamp(14px, 2vw, 28px);
+        margin: clamp(48px, 6vw, 80px) 0 0;
+    }
+    .system-grid {
+        position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap);
+        margin: 0; padding: 0; list-style: none;
+    }
+    .system-grid::before {
+        content: ''; position: absolute; inset: 0; z-index: -1; opacity: .5; pointer-events: none;
+        background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: calc(var(--cell) * 4) calc(var(--cell) * 4);
+        mask-image: radial-gradient(ellipse at center, black, transparent 72%);
+    }
+    .system-centre { position: relative; grid-column: 1 / -1; grid-row: 2; display: grid; place-items: center; height: var(--core); }
+    /* The bus joins every column at the vertical centre of the core row. */
+    .system-centre::before {
+        content: ''; position: absolute; top: 50%; left: calc((100% - 2 * var(--gap)) / 6); right: calc((100% - 2 * var(--gap)) / 6); height: 1px; background: var(--ink);
+        transform-origin: center;
+    }
+    .system-core {
+        position: relative; z-index: 1; display: grid; justify-items: center; gap: 6px; width: min(100%, 30rem);
+        padding: clamp(16px, 2vw, 24px) clamp(18px, 2.4vw, 32px); background: var(--ink); color: var(--paper); text-align: center;
+    }
+    .system-core .system-label { color: var(--paper); opacity: .72; }
+    .system-core strong { font-family: var(--font-pixel); font-size: clamp(1.5rem, 2.6vw, 2.4rem); font-weight: 500; line-height: .95; letter-spacing: -.04em; }
+    .system-core p { max-width: 36ch; margin: 4px 0 0; font-size: .85rem; line-height: 1.5; color: var(--paper); opacity: .82; }
+
+    .system-part {
+        --channel: var(--r);
+        position: relative; display: grid; align-content: start; gap: 10px; padding: clamp(16px, 1.8vw, 24px);
+        border: 1px solid var(--line); background: var(--paper); transition: border-color .25s var(--ease), opacity .25s var(--ease), translate .3s var(--ease);
+    }
+    .system-part[data-channel="g"] { --channel: var(--g); }
+    .system-part[data-channel="b"] { --channel: var(--b); }
+    .system-part[data-side="above"] { grid-row: 1; }
+    .system-part[data-side="below"] { grid-row: 3; }
+    .system-label { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft); }
+    .system-label span { font-family: var(--font-pixel); font-size: .85rem; letter-spacing: 0; color: var(--ink); }
+    .system-part strong { font-size: clamp(1.05rem, 1.5vw, 1.3rem); font-weight: 500; line-height: 1.15; letter-spacing: -.03em; color: var(--ink); }
+    .system-part p { margin: 0; font-size: .85rem; line-height: 1.55; color: var(--ink-soft); }
+    /* Stub from each part to the bus, ending in a pixel port. */
+    .system-part::after {
+        content: ''; position: absolute; left: 50%; width: 1px; height: var(--stub); background: var(--ink);
+        transition: background-color .25s var(--ease), box-shadow .25s var(--ease);
+    }
+    .system-part[data-side="above"]::after { top: 100%; }
+    .system-part[data-side="below"]::after { bottom: 100%; }
+    /* A pixel travelling along the stub towards the centre. */
+    .system-part::before {
+        content: ''; position: absolute; z-index: 1; left: calc(50% - var(--cell) / 2 + .5px); width: var(--cell); height: var(--cell);
+        background: var(--ink); transition: background-color .25s var(--ease);
+    }
+    .system-part[data-side="above"]::before { top: calc(100% + var(--stub) - var(--cell) / 2); }
+    .system-part[data-side="below"]::before { bottom: calc(100% + var(--stub) - var(--cell) / 2); }
+
+    .system-part:hover { border-color: var(--ink); translate: 0 calc(var(--toward, 1) * var(--cell) * .5); }
+    .system-part[data-side="below"]:hover { --toward: -1; }
+    .system-part:hover::after { background: rgb(var(--channel)); box-shadow: 0 0 0 1px rgb(var(--channel) / .25); }
+    .system-part:hover::before { background: rgb(var(--channel)); }
+    .system-grid:has(.system-part:hover) .system-part:not(:hover) { opacity: .45; }
+
+    .system-map figcaption { margin-top: 14px; font-family: var(--font-mono); font-size: .6rem; color: var(--ink-faint); }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .system-part::before { animation: system-pulse 3.2s steps(8, jump-none) infinite; animation-delay: calc(var(--i) * -.53s); }
+        .system-part[data-side="below"]::before { animation-name: system-pulse-up; }
+        @keyframes system-pulse {
+            from { translate: 0 calc(var(--stub) * -1); opacity: 0; }
+            15% { opacity: 1; }
+            to { translate: 0 0; opacity: 1; }
+        }
+        @keyframes system-pulse-up {
+            from { translate: 0 var(--stub); opacity: 0; }
+            15% { opacity: 1; }
+            to { translate: 0 0; opacity: 1; }
+        }
+        /* Assemble as the map scrolls into view, where scroll-driven animation is supported. */
+        @supports (animation-timeline: view()) {
+            .system-part { animation: system-arrive linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+            .system-centre::before { animation: system-bus linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+            @keyframes system-arrive { from { opacity: 0; translate: 0 calc(var(--toward, 1) * var(--cell) * -3); } }
+            .system-part[data-side="below"] { --toward: -1; }
+            @keyframes system-bus { from { scale: 0 1; } }
+        }
+    }
+    @media (max-width: 760px) {
+        .system-map { --stub: 20px; }
+        .system-grid { grid-template-columns: minmax(0, 1fr); row-gap: 14px; padding-left: 20px; border-left: 1px solid var(--ink); }
+        .system-grid::before { display: none; }
+        .system-centre, .system-part[data-side] { grid-row: auto; grid-column: 1; }
+        .system-centre { height: auto; place-items: stretch; margin-bottom: 8px; }
+        .system-centre::before { display: none; }
+        .system-core { width: auto; justify-items: start; text-align: left; }
+        .system-part::after, .system-part[data-side]::after { top: 28px; bottom: auto; left: auto; right: 100%; width: var(--stub); height: 1px; }
+        .system-part::before, .system-part[data-side]::before { top: calc(28px - var(--cell) / 2 + .5px); bottom: auto; left: calc(var(--stub) * -1 - var(--cell) / 2); animation: none; }
+        .system-part:hover { translate: none; }
+    }
+</style>

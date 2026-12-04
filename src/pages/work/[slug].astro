@@ -1,6 +1,8 @@
 ---
 import Portfolio from '../../layouts/Portfolio.astro';
 import TimeIllustration from '../../components/TimeIllustration.astro';
+import SystemMap from '../../components/SystemMap.astro';
+import SpatialCanvas from '../../components/SpatialCanvas.astro';
 import Words from '../../components/Words.astro';
 import { compositions, content, workImages } from '../../site-content';
 import { localComposition } from '../../local-work';
@@ -82,12 +84,14 @@ const nameChars = Math.max(6, ...project.name.split(/\s+/).map(word => word.leng
                 </dl>
                 {study?.metrics && <section class="case-impact" aria-labelledby="impact-heading">
                     <h2 id="impact-heading" class="eyebrow">{labels.impact}</h2>
-                    <ul>{study.metrics.map(metric => <li>
+                    <ul>{study.metrics.map(metric => <li style={`--chars: ${metric.value.length}`}>
                         <strong data-count-up><span class="visually-hidden">{metric.value}</span><span aria-hidden="true">{metric.value}</span></strong><span>{metric.label}</span>
                     </li>)}</ul>
                 </section>}
             </header>
-            {!illustrated && <figure class="case-visual">
+            {study?.system && <SystemMap {...study.system}/>}
+            {study?.canvas && <SpatialCanvas {...study.canvas}/>}
+            {!illustrated && !study?.system && !study?.canvas && <figure class="case-visual">
                 <TimeIllustration kind={project.kind}/><figcaption>{labels.diagram}</figcaption>
             </figure>}
             {!study && <p class="placeholder-notice" role="note">{labels.placeholder}</p>}
@@ -161,6 +165,7 @@ const nameChars = Math.max(6, ...project.name.split(/\s+/).map(word => word.leng
 
             {project.video && import.meta.env.DEV && <section class="recording">
                 <div class="section-heading"><h2>{labels.media}</h2></div>
+                {project.videoIntro && <p class="recording-intro">{project.videoIntro}</p>}
                 <video controls playsinline preload="none" poster={`${base}review-media/${project.video}.jpg`} aria-label={project.videoAlt}>
                     <source src={`${base}review-media/${project.video}.mp4`} type="video/mp4"/>
                     <a href={`${base}review-media/${project.video}.mp4`}>{labels.mediaFallback}</a>

@@ -31,7 +31,8 @@ answers into the project notes and the site copy.
 5. **Canvas desktop.** Is "Canvas desktop" the name you want to use publicly? What
    period should we show (currently "2025 - 2026")? Can any visuals or the
    walkthrough recording be published, or should we create explanatory visuals?
-   Answer:
+   Answer: story, sources, and the recording supplied; the case study is written
+   with an interactive explainer. Name, period, and publication are still open.
 
 6. **Microsoft account home (your "HomePage" entry).** The case study now uses
    "Microsoft account home" and keeps the internal acronym off the site. Any shareable
@@ -41,12 +42,13 @@ answers into the project notes and the site copy.
 
 7. **AI usage across Microsoft products (your codenamed entry).** Is the codename
    public? [Default: the codename is kept off the site, and a test blocks it.]
-   What was your role, scope, and what can be shown?
-   Answer:
+   Answer: role, scope, and sources supplied; the case study is written (see 36-40).
 
 8. **Developer experience on Windows.** What was the scope, your role, timing,
    and what can be shared?
-   Answer:
+   Answer: the presentation and design file supplied; the case study is written.
+   Still open: exact period (assumed "2025 - 2026"), team, which aspects are in
+   active workstreams and whether they can be named, and publication.
 
 ## PixSeat
 
@@ -206,4 +208,33 @@ few moments were placed by inference. Please confirm or correct them.
 35. **User insights.** The friction points named are inferred from the files (finding a
     failed payment, unclear storage, not knowing what a free account includes). Can you
     confirm them or share the real top findings and how you gathered them?
+    Answer:
+
+## AI across Microsoft products
+
+36. **Publishing the visuals and recording.** The case study uses screens from the AI
+    usage card and design-system files, images from the AI workflow deck, and the
+    workflow recording. They show only on your local dev server. Are any cleared for
+    public use? [Default: none; production shows the system map and text only.]
+    Answer:
+
+37. **Dates.** The page says 2026 and dates only the decision review (Aug 2026, from the
+    Figma page "Present 25-Aug"). When did the card work and the AI workflow start, and
+    is the card released yet? [Default: "approved for development".]
+    Answer:
+
+38. **What can be said about AI usage.** The public copy avoids limit types, usage packs,
+    plan names, and prices, and describes the card as showing how much is left, when it
+    resets, and what to do next. Can any of those details be named publicly?
+    Answer:
+
+39. **The workflow, in public terms.** The copy says you set up the workflow, that
+    teammates explored other approaches in parallel, and that yours brought the
+    retrieval catalogue and the Figma bridge before the approaches were consolidated.
+    Is that the attribution you want? Are "two to three weeks to about a week" and
+    "groups of hundreds" fine to publish as written?
+    Answer:
+
+40. **Partner names.** Outlook, Copilot, and OneDrive are named as partner products.
+    Any others to add, or any to remove?
     Answer:

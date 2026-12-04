@@ -36,10 +36,11 @@
 
 .case-impact { margin-top: clamp(48px, 6vw, 88px); }
 .case-impact ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; margin: 18px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
-.case-impact li { display: grid; align-content: start; gap: 14px; padding: 22px var(--gutter) 6px 0; }
+.case-impact li { display: grid; align-content: start; gap: 14px; padding: 22px var(--gutter) 6px 0; container-type: inline-size; }
 .case-impact li + li { padding-left: var(--gutter); border-left: 1px solid var(--line); }
 .case-impact strong, .story-stat strong { font-family: var(--font-pixel); font-weight: 500; line-height: .85; letter-spacing: -.05em; color: var(--ink); white-space: nowrap; }
-.case-impact strong { font-size: clamp(3rem, 6.4vw, 6.4rem); }
+/* Longer values, such as phrases, shrink to fit their column rather than overflow it. */
+.case-impact strong { font-size: min(clamp(3rem, 6.4vw, 6.4rem), 100cqi / (var(--chars, 6) * .5)); }
 .case-impact li > span { max-width: 30ch; font-size: .85rem; line-height: 1.5; color: var(--ink-soft); }
 
 .case-visual { margin: clamp(48px, 6vw, 80px) 0 0; }
@@ -149,6 +150,7 @@
 
 .case-study .recording { margin-block: 45px; }
 .case-study .recording h2 { font-size: 1.5rem; }
+.case-study .recording-intro { max-width: 62ch; margin: 0 0 20px; color: var(--ink-soft); }
 .case-study .recording video { display: block; width: 100%; max-height: 680px; aspect-ratio: 16/9; background: #111; }
 .case-study .media-notice { margin-top: 12px; padding: 14px 18px; border-left: 2px solid rgb(var(--r)); background: rgb(var(--ink-rgb) / .03); font-family: var(--font-mono); font-size: .7rem; }
 .case-study .evidence { margin-top: clamp(64px, 8vw, 110px); padding: 24px 28px; background: rgb(var(--ink-rgb) / .035); }
@@ -180,7 +182,7 @@
     .case-facts > div:first-child { grid-column: 1 / -1; }
     .case-impact li, .case-impact li + li { padding: 18px 0 14px; border-left: 0; border-top: 1px solid var(--line); }
     .case-impact li:first-child { border-top: 0; }
-    .case-impact strong { font-size: 3.4rem; }
+    .case-impact strong { font-size: min(3.4rem, 100cqi / (var(--chars, 6) * .5)); }
     .case-part { grid-template-columns: 1fr; gap: 18px; }
     .case-story { --rail: 0px; }
     .story-moment { grid-template-columns: minmax(0, 1fr); }

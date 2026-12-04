@@ -47,7 +47,16 @@ this update document the tagged v1 implementation, not v2's page structure.
   then numbered chapters: context (the brief as a large question, a lead, a
   business/people/opportunity grid, contribution with skills and tools), one
   dated `story` (each moment may carry a figure, a quote, and up to two
-  visuals), the outcome, and learnings. `stage: "placeholder"` renders known
+  visuals), the outcome, and learnings. An optional `system` field (one centre,
+  exactly six parts) renders `SystemMap.astro`, a text-based explainer that
+  replaces the generic illustration at the top of the page. An optional
+  `canvas` field (five working groups) renders `SpatialCanvas.astro` and
+  `src/scripts/spatial-canvas.ts` instead: a viewport onto a canvas three
+  screens wide and two tall that pans by drag or arrow keys, settles on the
+  nearest group, marks off-screen groups at its edges, and shows a minimap.
+  Without JavaScript it shows the whole canvas with disabled controls; with
+  reduced motion it does not travel on its own. A project has one explainer.
+  An optional `videoIntro` introduces a local recording. `stage: "placeholder"` renders known
   context with a "case study in progress" notice and no evidence claim.
 - Case-study interactions are progressive: a stepped pixel reading-progress
   bar, a story rail that fills in whole cells with an RGB active marker, a
@@ -196,18 +205,23 @@ Microsoft contributions while retaining exploration/shipping caveats.
 The pre-Microsoft case studies come from the `Final` page of the Figma
 portfolio, read through the Figma MCP server; see
 [projects/README.md](projects/README.md) for sources, grouping, and status.
-Microsoft and Future entries are placeholders until the user adds details.
+Future entries are placeholders until the user adds details; every Microsoft
+project is now a case study.
 Tool availability and authentication can change, so check the current Figma
 connection when a task requires it. The supplied local PDF and profile informed
 the Microsoft summaries. The user authorized naming the pre-Microsoft projects.
 The supplied screenshot corroborates the Microsoft role progression; use
 Present for the ongoing role rather than claiming a future departure occurred.
 
-Two silent, 960x540 review copies and JPEG posters are prepared in ignored
-`.local/review/`: `spatial-desktop` and `ai-prototyping`. Employer case-study
-images (currently Microsoft account home) live in `.local/work/` with their own
+Review copies and JPEG posters are prepared in ignored `.local/review/`:
+`spatial-desktop`, `ai-prototyping`, and `ai-workflow`. Keep their audio:
+`spatial-desktop.mp4` is an unmodified copy of the supplied `canvas-desktop.mp4`,
+because an earlier transcode had dropped its sound. Employer case-study
+images (Microsoft account home, AI across Microsoft products, Canvas desktop, and
+Developer experience on Windows) live in `.local/work/` with their own
 `compositions.json`; story visuals marked `local: true` render only in
-development via `src/local-work.ts` and `/local-work/`. They are review
+development via `src/local-work.ts` (which re-reads the manifest when it
+changes) and `/local-work/`. They are review
 derivatives of the user-supplied recordings, not public assets. Production
 builds render an evidence notice instead of video. The Vite plugin in
 `scripts/review-media.mjs` serves only these named files during development,

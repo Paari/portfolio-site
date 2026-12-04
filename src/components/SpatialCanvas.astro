@@ -1,0 +1,208 @@
+---
+// An interactive explainer for the spatial desktop: working groups of windows on a canvas three
+// screens wide and two tall, seen through one viewport. Copy comes from docs/CONTENT.md; the windows
+// are decorative. Without JavaScript the whole canvas is shown at once and the controls stay disabled.
+interface Window { title: string; kind: 'code' | 'terminal' | 'browser' | 'chat' | 'document' | 'slides' | 'sheet' }
+interface Group { name: string; note: string; windows: Window[] }
+interface Props { caption: string; label: string; hint: string; overview: string; groups: Group[] }
+const { caption, label, hint, overview, groups } = Astro.props;
+const channels = ['r', 'g', 'b'];
+const percent = (value: number) => `${+(value * 100).toFixed(3)}%`;
+// Group boxes in fractions of the canvas, each a little smaller than one screen.
+const boxes = [{ x: .02, y: .05 }, { x: .36, y: .01 }, { x: .69, y: .08 }, { x: .13, y: .53 }, { x: .53, y: .55 }];
+const size = { w: .29, h: .41 };
+// Window arrangements inside a group, below its label. Odd groups are mirrored so the canvas feels arranged by hand.
+const layouts: Record<number, { x: number; y: number; w: number; h: number }[]> = {
+    2: [{ x: .02, y: .14, w: .62, h: .7 }, { x: .42, y: .34, w: .56, h: .62 }],
+    3: [{ x: 0, y: .14, w: .6, h: .62 }, { x: .46, y: .22, w: .54, h: .5 }, { x: .16, y: .6, w: .44, h: .4 }],
+};
+// Abstract content for each kind of window: bars as [indent, width] in tenths.
+const bodies: Record<Window['kind'], [number, number][]> = {
+    code: [[0, 5], [1, 4], [2, 6], [2, 3], [1, 5], [0, 2], [1, 4]],
+    terminal: [[0, 7], [0, 5], [0, 8], [0, 4], [0, 6], [0, 3]],
+    browser: [[0, 10], [0, 10], [0, 6], [0, 8]],
+    chat: [[0, 5], [4, 6], [0, 4], [3, 7]],
+    document: [[0, 6], [0, 10], [0, 9], [0, 10], [0, 7], [0, 8]],
+    slides: [[1, 6], [1, 8]],
+    sheet: [],
+};
+---
+<figure class="spatial-canvas" data-spatial-canvas data-mode="overview">
+    <div class="canvas-stage" role="group" aria-label={label} aria-describedby="canvas-hint" tabindex="0" data-canvas-stage>
+        <div class="canvas-world" data-canvas-world aria-hidden="true">
+            {groups.map((group, index) => {
+                const box = boxes[index]!;
+                const layout = layouts[group.windows.length]!;
+                return <div class="canvas-group" data-group={index} data-channel={channels[index % 3]}
+                    data-x={box.x} data-y={box.y} data-w={size.w} data-h={size.h}
+                    style={`left: ${percent(box.x)}; top: ${percent(box.y)}; width: ${percent(size.w)}; height: ${percent(size.h)}`}>
+                    <p class="canvas-group-label"><span class="canvas-port"></span>{group.name}</p>
+                    {group.windows.map((window, order) => {
+                        const place = layout[order]!;
+                        const x = index % 2 ? 1 - place.x - place.w : place.x;
+                        return <div class="canvas-window" data-kind={window.kind}
+                            style={`left: ${percent(x)}; top: ${percent(place.y)}; width: ${percent(place.w)}; height: ${percent(place.h)}`}>
+                            <span class="canvas-bar"><i></i><i></i><i></i><span>{window.title}</span></span>
+                            <span class="canvas-body">{bodies[window.kind].map(([indent, width]) =>
+                                <i style={`--x: ${indent / 10}; --w: ${width / 10}`}></i>)}</span>
+                        </div>;
+                    })}
+                </div>;
+            })}
+        </div>
+        <div class="canvas-edges" data-canvas-edges aria-hidden="true">
+            {groups.map((group, index) => <span class="canvas-edge" data-edge={index} data-channel={channels[index % 3]}>
+                <svg viewBox="0 0 5 5" aria-hidden="true" focusable="false"><path d="M1 0h1v1H1zM2 1h1v1H2zM3 2h1v1H3zM2 3h1v1H2zM1 4h1v1H1z"/></svg>
+                <span>{group.name}</span>
+            </span>)}
+        </div>
+        <div class="canvas-map" data-canvas-map aria-hidden="true">
+            {groups.map((_, index) => <span data-map-group={index} data-channel={channels[index % 3]}
+                style={`left: ${percent(boxes[index]!.x)}; top: ${percent(boxes[index]!.y)}; width: ${percent(size.w)}; height: ${percent(size.h)}`}></span>)}
+            <b data-map-view></b>
+        </div>
+    </div>
+    <div class="canvas-controls">
+        <ol class="canvas-groups">
+            {groups.map((group, index) => <li>
+                <button type="button" data-canvas-focus={index} data-channel={channels[index % 3]} aria-pressed="false" disabled>
+                    <span class="canvas-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                    <strong>{group.name}</strong>
+                    <span class="canvas-note">{group.note}</span>
+                </button>
+            </li>)}
+        </ol>
+        <button type="button" class="canvas-overview" data-canvas-overview aria-pressed="true" disabled>
+            <svg viewBox="0 0 7 7" aria-hidden="true" focusable="false"><path d="M0 0h3v1H1v2H0zM4 0h3v3H6V1H4zM0 4h1v2h2v1H0zM6 4h1v3H4V6h2z"/></svg>
+            <span>{overview}</span>
+        </button>
+    </div>
+    <p class="canvas-hint" id="canvas-hint">{hint}</p>
+    <figcaption>{caption}</figcaption>
+</figure>
+<script>
+    import { mountSpatialCanvas } from '../scripts/spatial-canvas';
+    mountSpatialCanvas();
+</script>
+<style>
+    .spatial-canvas { --cell: var(--pixel-size, 8px); margin: clamp(48px, 6vw, 80px) 0 0; }
+    .canvas-stage {
+        position: relative; overflow: hidden; aspect-ratio: 16 / 9; container-type: inline-size;
+        border: 1px solid var(--ink); background-color: var(--paper); cursor: grab; touch-action: pan-y; user-select: none;
+        background-image: radial-gradient(circle at center, rgb(var(--ink-rgb) / .16) 1px, transparent 1.5px);
+        background-size: calc(var(--cell) * 3) calc(var(--cell) * 3);
+    }
+    .canvas-stage:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+    .spatial-canvas[data-dragging] .canvas-stage { cursor: grabbing; }
+    /* The canvas: three screens wide and two tall. Without JavaScript it is shown whole. */
+    .canvas-world {
+        --inv: 3; position: absolute; top: 0; left: 0; width: 300%; height: 200%; font-size: 1.1cqi;
+        transform-origin: 0 0; transform: translate(0, 8.333%) scale(.3333);
+    }
+    [data-ready] .canvas-world { transition: transform .9s var(--ease); will-change: transform; }
+    [data-dragging] .canvas-world { transition: none; }
+    .canvas-group { position: absolute; transition: opacity .4s var(--ease); }
+    .canvas-group-label {
+        position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: .4em; margin: 0;
+        font-family: var(--font-pixel); font-size: max(2.4cqi, calc(1.3cqi * var(--inv))); line-height: 1; letter-spacing: -.03em; color: var(--ink);
+        white-space: nowrap; transition: font-size .6s var(--ease);
+    }
+    .canvas-group[data-group="1"] .canvas-group-label, .canvas-group[data-group="3"] .canvas-group-label { left: auto; right: 0; }
+    .canvas-port { width: .4em; height: .4em; background: var(--ink); transition: background-color .3s var(--ease); }
+    .canvas-window {
+        position: absolute; display: flex; flex-direction: column; overflow: hidden;
+        border: 1px solid var(--ink); background: var(--paper); box-shadow: .5em .5em 0 rgb(var(--ink-rgb) / .08);
+    }
+    .canvas-bar {
+        display: flex; flex: none; align-items: center; gap: .35em; height: 2.2em; padding: 0 .7em; border-bottom: 1px solid var(--ink);
+        font-family: var(--font-mono); font-size: 1em; color: var(--ink-soft);
+    }
+    .canvas-bar i { width: .55em; height: .55em; background: var(--ink); opacity: .7; }
+    .canvas-bar span { margin-left: .5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .canvas-body { display: flex; flex: 1; flex-direction: column; gap: .75em; padding: 1em; overflow: hidden; }
+    .canvas-body i { flex: none; height: .7em; margin-left: calc(var(--x) * 100%); width: calc(var(--w) * 100% - var(--x) * 100%); background: rgb(var(--ink-rgb) / .16); }
+    .canvas-window[data-kind="terminal"] .canvas-body { background: var(--ink); }
+    .canvas-window[data-kind="terminal"] .canvas-body i { background: var(--paper); opacity: .45; }
+    .canvas-window[data-kind="browser"] .canvas-body i:first-child { height: 1.4em; background: none; border: 1px solid rgb(var(--ink-rgb) / .3); }
+    .canvas-window[data-kind="browser"] .canvas-body i:nth-child(2) { height: 40%; }
+    .canvas-window[data-kind="chat"] .canvas-body i { height: 1.8em; }
+    .canvas-window[data-kind="chat"] .canvas-body i:nth-child(even) { background: rgb(var(--ink-rgb) / .32); }
+    .canvas-window[data-kind="document"] .canvas-body i:first-child { height: 1.3em; background: rgb(var(--ink-rgb) / .36); }
+    .canvas-window[data-kind="slides"] .canvas-body { justify-content: center; }
+    .canvas-window[data-kind="slides"] .canvas-body i:first-child { height: 1.6em; background: rgb(var(--ink-rgb) / .4); }
+    .canvas-window[data-kind="slides"] .canvas-body i:last-child { height: 35%; }
+    .canvas-window[data-kind="sheet"] .canvas-body {
+        background-image: linear-gradient(rgb(var(--ink-rgb) / .16) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--ink-rgb) / .16) 1px, transparent 1px);
+        background-size: 25% 1.8em;
+    }
+
+    /* Focus: the group in view is in ink, the others wait quietly. */
+    .canvas-group[data-channel="r"], .canvas-edge[data-channel="r"], .canvas-groups button[data-channel="r"], .canvas-map [data-channel="r"] { --channel: var(--r); }
+    .canvas-group[data-channel="g"], .canvas-edge[data-channel="g"], .canvas-groups button[data-channel="g"], .canvas-map [data-channel="g"] { --channel: var(--g); }
+    .canvas-group[data-channel="b"], .canvas-edge[data-channel="b"], .canvas-groups button[data-channel="b"], .canvas-map [data-channel="b"] { --channel: var(--b); }
+    [data-ready]:not([data-mode="overview"]) .canvas-group:not([data-active]) { opacity: .4; }
+    .canvas-group[data-active] .canvas-port, .canvas-group:hover .canvas-port { background: rgb(var(--channel)); }
+
+    /* Groups beyond the viewport point back from its edges. */
+    .canvas-edges { position: absolute; inset: 0; pointer-events: none; }
+    .canvas-edge {
+        position: absolute; display: flex; align-items: center; gap: 6px; padding: 5px 8px; pointer-events: auto; cursor: pointer;
+        border: 1px solid var(--ink); background: var(--paper); color: var(--ink); white-space: nowrap;
+        font-family: var(--font-mono); font-size: .62rem; letter-spacing: .04em; text-transform: uppercase;
+        opacity: 0; visibility: hidden;
+        transition: opacity .3s var(--ease) .45s, visibility 0s linear .75s, border-color .2s var(--ease);
+    }
+    .canvas-edge[data-shown] { opacity: 1; visibility: visible; transition: opacity .3s var(--ease) .45s, visibility 0s, border-color .2s var(--ease); }
+    .canvas-edge svg { width: 10px; height: 10px; flex: none; fill: currentColor; shape-rendering: crispEdges; rotate: var(--turn, 0deg); }
+    .canvas-edge[data-dir="right"] { flex-direction: row-reverse; }
+    .canvas-edge:hover { border-color: rgb(var(--channel)); }
+    .canvas-edge:hover svg { color: rgb(var(--channel)); }
+
+    /* A minimap of the whole canvas and the part of it on screen. */
+    .canvas-map {
+        position: absolute; right: 12px; bottom: 12px; width: clamp(96px, 18%, 168px); aspect-ratio: 8 / 3;
+        border: 1px solid var(--ink); background: var(--paper); opacity: 0; transition: opacity .3s var(--ease);
+    }
+    [data-ready]:not([data-mode="overview"]) .canvas-map { opacity: 1; }
+    .canvas-map span { position: absolute; background: rgb(var(--ink-rgb) / .2); }
+    .canvas-map span[data-active] { background: rgb(var(--channel)); }
+    .canvas-map b { position: absolute; border: 1px solid var(--ink); outline: 1px solid var(--paper); }
+
+    .canvas-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: stretch; margin-top: 12px; }
+    .canvas-groups { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .canvas-controls button {
+        display: grid; align-content: start; gap: 4px; width: 100%; height: 100%; padding: 12px; text-align: left;
+        border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer;
+        transition: border-color .2s var(--ease), background-color .2s var(--ease);
+    }
+    .canvas-controls button:disabled { cursor: default; }
+    .canvas-controls button:not(:disabled):hover { border-color: var(--ink); }
+    .canvas-controls button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .canvas-controls button[aria-pressed="true"]:not(:disabled) { border-color: var(--ink); box-shadow: inset 0 calc(var(--cell) * -.5) 0 rgb(var(--channel, var(--ink-rgb))); }
+    .canvas-index { font-family: var(--font-pixel); font-size: .85rem; color: var(--ink-faint); }
+    .canvas-groups strong { font-size: .95rem; font-weight: 500; line-height: 1.2; letter-spacing: -.02em; }
+    .canvas-note { font-size: .75rem; line-height: 1.45; color: var(--ink-soft); }
+    .canvas-overview { align-content: center !important; justify-items: center; min-width: 9rem; text-align: center !important; }
+    .canvas-overview svg { width: 14px; height: 14px; fill: currentColor; shape-rendering: crispEdges; }
+    .canvas-overview span { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .05em; text-transform: uppercase; }
+    .canvas-hint { display: none; margin: 12px 0 0; font-size: .8rem; color: var(--ink-soft); }
+    [data-ready] .canvas-hint { display: block; }
+    .spatial-canvas figcaption { margin-top: 10px; font-family: var(--font-mono); font-size: .6rem; color: var(--ink-faint); }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-ready] .canvas-world, .canvas-group-label, .canvas-group, .canvas-edge, .canvas-edge[data-shown] { transition: none; }
+    }
+    @media (max-width: 900px) {
+        .canvas-controls { grid-template-columns: minmax(0, 1fr); }
+        .canvas-groups { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+        .canvas-overview { grid-auto-flow: column; justify-content: center; min-width: 0; }
+    }
+    @media (max-width: 640px) {
+        .canvas-stage { aspect-ratio: 4 / 3; }
+        .canvas-map { aspect-ratio: 2 / 1; right: 8px; bottom: 8px; }
+        .canvas-note { display: none; }
+        .canvas-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .canvas-controls button { padding: 10px; }
+        .canvas-edge { padding: 4px 6px; font-size: .55rem; }
+    }
+</style>
