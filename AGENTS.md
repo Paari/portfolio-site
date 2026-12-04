@@ -5,6 +5,23 @@ Read this file before changing the repository. Then use
 [docs/CONTENT.md](docs/CONTENT.md) for approved copy and narrative.
 Change the product direction only when the user explicitly requests it.
 
+## Source-of-truth order
+
+- This file owns contributor rules and the active interaction contract.
+- [docs/HANDOFF.md](docs/HANDOFF.md) maps the implementation, current handoff,
+  commands, and pitfalls.
+- [docs/CONTENT.md](docs/CONTENT.md) owns approved publishable copy;
+  its `portfolio` frontmatter drives v2.
+- [docs/VERSION-2-PLAN.md](docs/VERSION-2-PLAN.md) records the current
+  direction followed by historical iterations. Historical descriptions and
+  old test counts are not pending tasks.
+- Saved agent memories are shortcuts, not a second specification. Verify them
+  against these files; correct stale memories rather than overriding the code.
+
+Continue the restored v2 direction. The separate `version-2a` design experiment
+was stopped; do not apply its stash, install its design kit, or resume its
+tasks without a new request. Inspect the worktree and branch before acting.
+
 ## Version 2 scope
 
 The user explicitly requested a different, multi-page personal portfolio.
@@ -17,11 +34,10 @@ inverted Past archive. Native wheel/touch direction is retained; enhancement
 is bounded to suitable desktop viewports and has native small-screen,
 no-JavaScript, and reduced-motion fallbacks. Keep Future reachable at all times.
 Past stays monochrome except interaction accents; Future introduces RGB.
-The v1 single-page hierarchy, hero effect, button choreography, shared cursor
-geometry, and footer-transition requirements below describe the tagged
-`v1.1.0` implementation; do not reintroduce them into v2 automatically.
-Keep attribution, content validation, honest claims, theme persistence,
-accessibility, and responsive verification rules in force.
+The tagged `v1.1.0` preserves the old founder-only hierarchy. Its normal-flow
+header, credibility-row layout, pre-work booking placement, and button
+choreography are not v2 requirements. The sections below apply to the active
+site unless explicitly labelled v1-only.
 
 The user has explicitly restored the v1 scroll-built cursor and footer pixel
 transition in v2. Keep their shared geometry, opposite-theme palettes, joined
@@ -74,18 +90,32 @@ without publication clearance.
   Update the strict schema in `src/site-content.ts` and related parity tests
   when changing the content shape. Do not add silent schema fallbacks.
 - Keep the founder-focused AI product/workflow narrative and current free-call
-  positioning. Reuse `contact.cta` for booking; keep LinkedIn secondary.
+  positioning within the personal portfolio's hiring/collaboration story.
+  Reuse `contact.cta` for booking; keep LinkedIn secondary.
   Do not invent prices, durations, metrics, client names, or funding claims.
-- Do not restore public email links, identifying project names, or the abandoned
+- The user explicitly authorized naming the pre-Microsoft projects in
+  `docs/Projects.md` (Scrappi, e-hallpass, ISM FAST, DoRemember, PixSeat) and
+  showing their portfolio visuals. Keep Microsoft internal codenames and
+  acronyms off the site and out of this public repository until the user
+  confirms them; a content test blocks them by hash. `docs/Projects.md` is
+  the user's local, git-ignored source list. Never publish the
+  portfolio deck's contact details, team photos, or private investor and
+  billing details without approval (see `docs/projects/QUESTIONS.md`).
+- Do not restore public email links or the abandoned
   Hairline concept. `docs/CONCEPT.md` is historical, not an implementation plan.
 
 ## 3. Preserve the visual hierarchy
 
 - Stay monochrome with restrained RGB interaction accents. Preserve the hero's
   pixel wordmark and pointer-driven RGB blend.
-- Keep navigation in normal flow: no fixed/sticky header or scroll compaction.
-  Keep the contextual calendar invitation immediately before `#work`.
-- Use matching credibility-row grids and breakpoints. Place roles beneath
+- Keep the persistent v2 header/name anchor, collapsed Chapters menu, and
+  direct Future shortcut. Name docking is intentional; native scrolling,
+  small-screen flow, no-JavaScript links, and reduced-motion access must work.
+- Use natural content heights outside the hero, enhanced archive, and cursor
+  passage. Do not hide concept rationale or career history to reduce copy.
+- V1-only: normal-flow navigation and the contextual booking invitation before
+  `#work`. Do not add these to v2 automatically.
+- V1-only credibility rows: use matching grids and breakpoints. Place roles beneath
   companies and notes alongside; stack consistently on mobile. Recent labels
   and roles start at the row's left edge, without indentation for the logo.
 - Use custom monochrome `currentColor` SVG interface icons with stepped/square
@@ -99,13 +129,17 @@ without publication clearance.
   `src/scripts/pixel.ts`, measured against `[data-passes] .passes-frame`.
   `Passes.astro` publishes it as root `--pixel-size`; CSS consumes that token.
   Do not introduce independent square sizes or animate square dimensions.
-- Exceptions: button edge accents use one quarter of that shared size;
-  intrinsic bitmap lettering, icons, and logo artwork retain their own grids.
-- Keep button surfaces, text, dimensions, and hit areas intact. Use sparse
+- The opening is a separate, intentional geometry contract: use the filled
+  name square published as `--hero-pixel-size`, not the cursor/footer token.
+  Intrinsic bitmap lettering, portrait pixels, icons, and logo artwork retain
+  their own grids.
+- Preserve native control surfaces, text, dimensions, and hit areas. V1 button
+  perimeter accents are not mounted by the v2 shell; do not add them merely
+  because historical guidance describes them. If reusing that effect, use sparse
   quarter-size RGB/monochrome perimeter pixels repelled locally by the actual
   pointer through `pixelScatter`; settle on leave/cancel. No full breakup,
   interior grids, confetti, or timed effects disconnected from pointer motion.
-- Keyboard/reduced-motion button accents stay static. Keep reduced-motion
+- Reused keyboard/reduced-motion button accents stay static. Keep reduced-motion
   arrow movement disabled and pause animated canvases offscreen/when hidden.
 
 ## 5. Treat theme and footer as one system

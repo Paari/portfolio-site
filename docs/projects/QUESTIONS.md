@@ -1,0 +1,185 @@
+# Questions for Paritosh
+
+Answer under each question (replace `Answer:` with your reply). Anything left
+blank keeps the current safe default, noted in brackets. I'll fold the
+answers into the project notes and the site copy.
+
+## Across the site
+
+1. **Naming clients and partners publicly.** The site now names Scrappi,
+   e-hallpass, ISM FAST, PixSeat, and DoRemember (you listed them), and mentions
+   Securly, Cloudflare Workers Launchpad, and Rubico. Are all of these OK to name,
+   and are you cleared to show their product screens?
+   [Default: names and screens are shown as in your original portfolio.]
+   Answer:
+
+2. **Homepage order.** The homepage rewind now lists all nine projects, grouped
+   as At Microsoft (four) and Before Microsoft (five, newest first). Is that the
+   right order?
+   Answer:
+
+3. **Years of experience.** Your Figma cover says "12+ years"; the earlier site
+   copy says "15+ years" (freelance from 2011). Which should we use?
+   Answer:
+
+4. **Other Figma pages.** The file also has `Small` and `Small 2` pages. Is there
+   anything there (or elsewhere) you want included, such as more projects?
+   Answer:
+
+## Microsoft (placeholders until you add details)
+
+5. **Canvas desktop.** Is "Canvas desktop" the name you want to use publicly? What
+   period should we show (currently "2025 - 2026")? Can any visuals or the
+   walkthrough recording be published, or should we create explanatory visuals?
+   Answer:
+
+6. **Microsoft account home (your "HomePage" entry).** What does its internal acronym
+   stand for, and can it be named publicly? Is "Microsoft account home" a good public title? Is it
+   accurate to say you own design for Microsoft accounts on the web and in Windows
+   Settings? Any outcomes we can share?
+   Answer:
+
+7. **AI usage across Microsoft products (your codenamed entry).** Is the codename
+   public? [Default: the codename is kept off the site, and a test blocks it.]
+   What was your role, scope, and what can be shown?
+   Answer:
+
+8. **Developer experience on Windows.** What was the scope, your role, timing,
+   and what can be shared?
+   Answer:
+
+## PixSeat
+
+9. **Tagline.** The Index slide says "Every fan is a Pixal". I used "Every fan becomes
+   a pixel." OK?
+   Answer:
+
+10. **The client quote.** Can we attribute it more specifically (name, role, or
+    company)? [Default: "The client, after the rendering engine demo".]
+    Answer:
+
+11. **The $5M investment.** The slide says the client entered due diligence for a
+    $5 million capital investment. Did it close, and how should we phrase it?
+    [Default: "in due diligence, not a confirmed close".]
+    Answer:
+
+12. **Brands in screenshots.** The rendering-engine screens show sponsor logos
+    (for example, Burger King) as demo content. OK to show? [Default: shown.]
+    Answer:
+
+13. **Team photos.** The discovery slide has workshop photos with team members.
+    Include them? [Default: left out.]
+    Answer:
+
+## Scrappi
+
+14. **Billing share.** Slide 12 states Scrappi's share of the agency's billed hours
+    (its highest-billing project). Publish this?
+    [Default: left out as internal business data.]
+    Answer:
+
+15. **Launchpad benefits.** Publish the Cloudflare credit amount from slide 22? [Default: left out;
+    the site mentions the 29-startup cohort, a 40+ investor network, and 15+ VC
+    conversations.]
+    Answer:
+
+16. **The intelligence layer.** Slide 21 still has placeholder text where the AI
+    features were meant to be listed. Which AI features shipped or were prototyped,
+    and how did they help users?
+    Answer:
+
+## ISM FAST
+
+17. **Name.** The slides are named "IMS FAST" but the text says "ISM FAST". Which is
+    correct, what does it stand for, and can the client be named?
+    Answer:
+
+18. **"+1 Yr".** Does this mean the partnership extended by at least a year? [Default:
+    the site says three major incremental updates were planned and leaves out "+1 year".]
+    Answer:
+
+## DoRemember
+
+19. **Investor names.** Slides 12 and 15 name specific investors. Publish them?
+    [Default: left out; the site says 50+ investors and 15 serious conversations.]
+    Answer:
+
+20. **Company and availability.** Should we mention the private limited company
+    registered in 2018? Is the app available to try, and is there a link?
+    Answer:
+
+21. **Tagline.** The challenge slide still has "Some kind of tagline will come here".
+    The cover says "It's about you." Is that the tagline?
+    Answer:
+
+## e-hallpass
+
+22. **Timeline after 2019.** The timeline slide includes 2023 and 2025 entries (mostly
+    tweaks, scaling, and the Securly sale) while the project duration is 2014 - 2019.
+    Were you involved after 2019? When was the acquisition?
+    [Default: the story shows 2014 - 2016 and "By 2018", and states the acquisition without a date.]
+    Answer:
+
+23. **Pilot runway.** "Secured a runway for the next 3 quarters" is shown as 9 months of
+    development. Correct?
+    Answer:
+
+## Future (placeholders until you add details)
+
+24. **Future of multitasking vs Canvas desktop.** How should your independent idea differ
+    from the Microsoft canvas work, so the Future chapter stays clearly personal?
+    Answer:
+
+25. **NoDesign design system.** What is it? A one-line description, the problem it
+    tackles, and whether anything is built yet would be enough to start.
+    Answer:
+
+26. **Decentralized file sync.** Is this the Wi-Fi Direct sync from DoRemember's vision,
+    or a broader idea? Is anything prototyped?
+    Answer:
+
+## Story timelines
+
+Each case study now reads as one dated story, with every visual placed at the
+moment it shows. Your slides date the timeline but not every deep dive, so a
+few moments were placed by inference. Please confirm or correct them.
+
+27. **Inferred placements.**
+    - PixSeat: the Double Diamond scoping sits in Dec 2024, alongside the
+      producer dashboard.
+    - ISM FAST: the future-release wireframes sit in the Mar 2020 takeover
+      (the slides say they were done within the two-month deadline).
+    - DoRemember: "The chop" is dated "2018", after the Apr 2018 feedback.
+    - e-hallpass: the hardening (pass limits, auto-expiry) sits between the
+      Dec 2015 feedback and the Jul 2016 feature plan; the platform growth and
+      mobile apps are dated "2018" from the "By 2018" slide.
+    [Default: shown as above.]
+    Answer:
+
+28. **More visuals per moment.** Moments without a visual (for example Scrappi's
+    first prototypes or ISM's accessibility work) read as text only. Are there
+    screens, sketches, or photos from those moments you'd like to add?
+    Answer:
+
+29. **Figma exports.** Done: 84 marked layers became 26 slide compositions.
+    Two were held back: PixSeat's workshop photos (slide 5) show team members,
+    and Scrappi's "Acorn" image (slide 21) looks like a third-party mark. May
+    the photos be published, and what is the Acorn image?
+    [Default: both stay off the site.]
+    Answer:
+
+## Case-study framing
+
+30. **"Where it started" questions.** Each case study now opens with one large
+    question. DoRemember's ("What is the lifecycle of a thought?") and
+    PixSeat's (the BLE seat question) are from your slides; Scrappi's, ISM
+    FAST's, and e-hallpass's are my rewording of your brief and challenge
+    slides. Are they in your voice?
+    Answer:
+
+31. **Figures inside the story.** Each moment can show one figure, taken from
+    your slides: for example PixSeat's 120 hrs, 8 weeks, and ~1 week, ISM's
+    "< 2 min" and 40 days, Scrappi's 3 → 18 and zero downtime, and
+    DoRemember's 2 months and 39 interviews. DoRemember's headline figures
+    are now 50+ investors approached and 15 serious conversations. Correct?
+    Answer:

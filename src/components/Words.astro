@@ -1,0 +1,6 @@
+---
+// Splits a statement into word spans for the read-along effect; the text is unchanged without JavaScript.
+interface Props { text: string; }
+const words = Astro.props.text.trim().split(/\s+/);
+---
+{words.map((word, index) => <span>{index < words.length - 1 ? `${word} ` : word}</span>)}

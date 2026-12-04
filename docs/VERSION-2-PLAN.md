@@ -1,7 +1,41 @@
 # Version 2: Everything is pixels
 
-Status: continuous scroll architecture implemented locally; verification below.
-Branch: `version-2`. Stable version: `v1.1.0` on `main`.
+Status: active continuous-scroll portfolio, saved at checkpoint `d7780f5`
+on `version-2`. The `version-2a` creative experiment was stopped and stashed;
+the user explicitly returned to this v2 direction. Do not resume that
+experiment without a new request. The stable v1 baseline is tagged `v1.1.0`.
+
+Read [AGENTS.md](../AGENTS.md) for contributor rules and
+[HANDOFF.md](HANDOFF.md) for session setup and implementation details.
+The current contract is the summary below. Later sections are the iteration
+record: earlier timings, layouts, and test counts are historical, not tasks.
+
+### Current opening contract
+
+- Every reload plays the opening: nominally 4 seconds first visit, 2.4 seconds
+  on repeats. The session flag selects pace, never skips it.
+- One stationary patch reveal, random-dominant with a top bias and smaller
+  side bias; sparse/slow start, continuous acceleration, no moving front.
+- Opening squares use the name's filled `--hero-pixel-size`. Cursor/footer
+  squares use `--pixel-size`; do not mix these measurements.
+- Prepare fonts, name geometry, and portrait decoding before revealing the
+  already-rendered page. No second name/page fade, zoom, or assembly.
+- No visible opening skip button. Preserve Escape, reduced-motion bypass,
+  replay, bounded readiness, native transition cleanup, and focus/scroll cleanup.
+
+### Current project contract
+
+- Past has two chapters: **At Microsoft.** (Windows Experience team) and
+  **Before Microsoft.** (client products through Rubico, plus DoRemember).
+  Future holds three independent concepts. Grouping, sources, and status:
+  [projects/README.md](projects/README.md).
+- Pre-Microsoft case studies are built from the user's Figma portfolio with
+  cropped, self-hosted visuals. Microsoft and Future entries are placeholders
+  until the user answers [projects/QUESTIONS.md](projects/QUESTIONS.md).
+- The homepage rewind lists every project, Microsoft first, then
+  earlier work from newest to oldest. Every project has a `/work/<slug>/` page.
+- Case studies are stories, not galleries: approach, timeline, and visuals are
+  one chronological `story`, and each visual appears inside its moment.
 
 ## North star
 
@@ -75,11 +109,13 @@ header decisions. Natural content spacing remains on case-study pages.
   overflow, header overlap, or portrait-covered name pixels. Reduced motion
   restores native archive order and a static name.
 - Employer thumbnails remain dev-only. Production privacy tests still pass.
-- No commit, push, or deployment has been requested for this iteration.
+- The completed v2 work was committed as `d7780f5` before the separate
+  experiment, then restored at the user's request. Future commits, pushes,
+  and deployment still require a new explicit request.
 
-### Visual interaction refinement
+### Implemented visual interaction refinement
 
-The next pass adds editorial scale and responsive depth rather than more
+The implemented pass adds editorial scale and responsive depth rather than more
 choices or copy: oversized project indices, a local inspection reticle over
 clickable previews, layered Future illustrations with connecting paths, and
 counter-moving lines at the Past/Future pivot. The archive rail gets a small
@@ -99,7 +135,13 @@ Pointer tests confirmed distinct layer movement, connector drawing, an
 in-bounds reticle, and an unchanged native link hit area. Touch/cancel resets,
 static keyboard inspection cues, and reduced-motion typography were checked.
 
-## Previous narrative and routes (superseded)
+## Iteration history (not a backlog)
+
+The records below describe decisions and checks at each stage. The current
+summary above, agent rules, and handoff take precedence over superseded
+layouts, old skip controls, timings, test counts, and delivery status.
+
+### Previous narrative and routes (superseded)
 
 - **Present / home:** name first, an unmistakable professional introduction,
   expressive pixel typography, and two large editorial portals: Past / Future.
@@ -151,8 +193,9 @@ static keyboard inspection cues, and reduced-motion typography were checked.
 - Supplied profile documents establish roles and contributions. The supplied
   screenshot corroborates the separate Microsoft roles. Do not publish private
   contact details or infer an employment end date from a future-dated resume.
-- The Figma URL currently requires login. Do not claim to have extracted its
-  assets. Use the supplied local portfolio PDF where it provides usable,
+- The earlier browser attempt required login. No Figma assets were extracted
+  for this checkpoint; check current tool access when needed. Use the supplied
+  local portfolio PDF where it provides usable,
   non-sensitive historical evidence; do not make up product screenshots.
 - Two local recordings are available: desktop exploration and AI-assisted
   account workflow. Inspect and prepare lightweight local preview media.

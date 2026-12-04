@@ -1,7 +1,9 @@
 ---
 import Portfolio from '../../layouts/Portfolio.astro';
 import TimeIllustration from '../../components/TimeIllustration.astro';
-import { content } from '../../site-content';
+import Words from '../../components/Words.astro';
+import { compositions, content, workImages } from '../../site-content';
+import '../../styles/case-study.css';
 export function getStaticPaths() {
     return content.portfolio.projects.map(project => ({ params: { slug: project.slug }, props: { project } }));
 }
@@ -9,29 +11,163 @@ type Props = { project: typeof content.portfolio.projects[number] };
 const { project } = Astro.props;
 const { labels } = content.portfolio;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const next = content.portfolio.projects[(content.portfolio.projects.findIndex(item => item.slug === project.slug) + 1) % content.portfolio.projects.length];
+const projects = content.portfolio.projects;
+const next = projects[(projects.findIndex(item => item.slug === project.slug) + 1) % projects.length];
 if (!next) throw new Error('The portfolio must have a next project.');
+const study = project.stage === 'case-study' ? project : undefined;
+let figure = 0;
+const story = (study?.story ?? []).map(moment => {
+    const [, month, year] = moment.date?.match(/^(?:(\S+)\s+)?(\d{4})$/) ?? [];
+    return {
+        ...moment, month, year,
+        visuals: (moment.visuals ?? []).map(visual => {
+            const layout = compositions[visual.composition];
+            if (!layout) throw new Error(`Missing composition ${visual.composition}`);
+            figure += 1;
+            const items = layout.items.map(item => {
+                const src = workImages[item.image];
+                if (!src) throw new Error(`Missing project image ${item.image}`);
+                return { ...item, src };
+            });
+            return { ...visual, layout, items, number: String(figure).padStart(2, '0') };
+        }),
+    };
+});
+const illustrated = story.some(moment => moment.visuals.length > 0);
+const percent = (value: number) => `${+(value * 100).toFixed(3)}%`;
+// Frames keep compositions within a calm range of shapes: very wide rows are cropped at the sides
+// and their edges dissolve into pixels, tall groups are centred. Desktop and small screens use different ranges.
+const frame = (width: number, height: number) => {
+    const ratio = width / height;
+    const fit = (low: number, high: number) => {
+        const shape = Math.min(high, Math.max(low, ratio));
+        const inner = ratio / shape;
+        return { shape: +shape.toFixed(3), width: percent(inner), left: percent((1 - inner) / 2) };
+    };
+    const wide = fit(1.25, 3);
+    const small = fit(1, 2);
+    return `--frame-w: ${wide.shape}; --inner-w: ${wide.width}; --inset-w: ${wide.left}; `
+        + `--frame-s: ${small.shape}; --inner-s: ${small.width}; --inset-s: ${small.left}`;
+};
+const chapters = [labels.context, ...(study ? [labels.approach, labels.outcome] : []), ...(study?.learnings ? [labels.learnings] : [])];
+const chapter = (label: string) => String(chapters.indexOf(label) + 1).padStart(2, '0');
+
+const nameChars = Math.max(6, ...project.name.split(/\s+/).map(word => word.length), Math.ceil(project.name.length * .6));
 ---
-<Portfolio era="past" title={`${project.title} | Paritosh Pundir`} description={project.summary}>
-    <article class="case-study container">
-        <a class="back-link eyebrow" href={`${base}past/`}><span aria-hidden="true">← </span>{labels.back}</a>
-        <header class="case-heading"><span class="eyebrow">{project.category} / {project.status}</span><h1>{project.title}</h1><p class="standfirst">{project.summary}</p><p class="case-role eyebrow">{project.role}</p></header>
-        <figure class="case-visual"><TimeIllustration kind={project.kind}/><figcaption>{labels.diagram}</figcaption></figure>
-        <div class="case-sections">
-            <section><h2>{labels.context}</h2><p>{project.context}</p></section>
-            <section><h2>{labels.contribution}</h2><p>{project.contribution}</p></section>
-            <section><h2>{labels.approach}</h2><div>{project.approach.map(step => <div class="approach-step"><h3>{step.title}</h3><p>{step.body}</p></div>)}</div></section>
-            <section><h2>{labels.outcome}</h2><p>{project.outcome}</p></section>
+<Portfolio era="past" title={`${project.name} | Paritosh Pundir`} description={project.summary}>
+    <article class="case-study" data-stage={project.stage} data-case-study>
+        <div class="case-progress" aria-hidden="true"><span></span></div>
+        <div class="container">
+            <a class="back-link eyebrow" href={`${base}past/`}><span aria-hidden="true">← </span>{labels.back}</a>
+            <header class="case-hero">
+                <p class="case-index eyebrow"><span>{project.number}</span> / {project.category} / {project.status}</p>
+                <p class="case-name" data-pixel-trace style={`--chars: ${nameChars}`}>{project.name}</p>
+                <div class="case-hero-copy">
+                    <h1>{project.title}</h1>
+                    <p class="standfirst">{project.summary}</p>
+                </div>
+                <dl class="case-facts">
+                    <div><dt>{labels.role}</dt><dd>{project.role}</dd></div>
+                    <div><dt>{labels.period}</dt><dd>{project.period}</dd></div>
+                    {study?.team && <div><dt>{labels.team}</dt><dd>{study.team}</dd></div>}
+                </dl>
+                {study?.metrics && <section class="case-impact" aria-labelledby="impact-heading">
+                    <h2 id="impact-heading" class="eyebrow">{labels.impact}</h2>
+                    <ul>{study.metrics.map(metric => <li>
+                        <strong data-count-up><span class="visually-hidden">{metric.value}</span><span aria-hidden="true">{metric.value}</span></strong><span>{metric.label}</span>
+                    </li>)}</ul>
+                </section>}
+            </header>
+            {!illustrated && <figure class="case-visual">
+                <TimeIllustration kind={project.kind}/><figcaption>{labels.diagram}</figcaption>
+            </figure>}
+            {!study && <p class="placeholder-notice" role="note">{labels.placeholder}</p>}
+
+            <section class="case-chapter case-brief" aria-labelledby="context-heading">
+                <div class="chapter-head"><span class="chapter-index" aria-hidden="true">{chapter(labels.context)}</span><h2 id="context-heading" data-scramble>{labels.context}</h2></div>
+                {study?.question && <figure class="case-question">
+                    <figcaption class="eyebrow">{labels.question}</figcaption>
+                    <blockquote data-read-along><p><Words text={study.question}/></p></blockquote>
+                </figure>}
+                <p class="case-lead">{project.context}</p>
+                {study?.challenge && <dl class="case-challenge">
+                    <div><dt><span aria-hidden="true">A</span>{labels.business}</dt><dd>{study.challenge.business}</dd></div>
+                    <div><dt><span aria-hidden="true">B</span>{labels.people}</dt><dd>{study.challenge.people}</dd></div>
+                    <div data-emphasis><dt><span aria-hidden="true">C</span>{labels.opportunity}</dt><dd>{study.challenge.opportunity}</dd></div>
+                </dl>}
+                {study && <div class="case-part">
+                    <h3 class="eyebrow">{labels.contribution}</h3>
+                    <div>
+                        <p class="case-contribution">{study.contribution}</p>
+                        {(study.skills || study.tools) && <dl class="case-kit">
+                            {study.skills && <div><dt>{labels.skills}</dt><dd><ul>{study.skills.map(item => <li>{item}</li>)}</ul></dd></div>}
+                            {study.tools && <div><dt>{labels.tools}</dt><dd><ul>{study.tools.map(item => <li>{item}</li>)}</ul></dd></div>}
+                        </dl>}
+                    </div>
+                </div>}
+            </section>
+
+            {study && <section class="case-chapter case-story" aria-labelledby="story-heading" data-story>
+                <div class="chapter-head"><span class="chapter-index" aria-hidden="true">{chapter(labels.approach)}</span><h2 id="story-heading" data-scramble>{labels.approach}</h2></div>
+                <ol>
+                    {story.map((moment, index) => <li class="story-moment" data-dated={moment.date ? '' : undefined} data-channel={['r', 'g', 'b'][index % 3]}>
+                        <div class="story-date">{moment.date && <p>
+                            {moment.month && <span class="story-month">{moment.month}</span>}
+                            <span class="story-year" data-count-up>{moment.year ?? moment.date}</span>
+                        </p>}</div>
+                        <div class="story-body">
+                            <div class="story-copy">
+                                <h3>{moment.title}</h3>
+                                <p>{moment.body}</p>
+                            </div>
+                            {moment.stat && <p class="story-stat"><strong data-count-up><span class="visually-hidden">{moment.stat.value}</span><span aria-hidden="true">{moment.stat.value}</span></strong><span>{moment.stat.label}</span></p>}
+                            {moment.quote && <blockquote class="story-quote"><p>{moment.quote.text}</p><cite>{moment.quote.source}</cite></blockquote>}
+                            {moment.visuals.map(visual => <figure class="story-figure">
+                                <div class="composition-frame" style={frame(visual.layout.width, visual.layout.height)}>
+                                <div class="composition" role="img" aria-label={visual.alt} style={`--cw: ${visual.layout.width}`}>
+                                    {visual.items.map((item, index) => <img src={item.src.src} width={item.src.width} height={item.src.height} alt=""
+                                        loading="lazy" decoding="async" data-shadow={item.shadow ? '' : undefined}
+                                        style={`left: ${percent(item.x / visual.layout.width)}; top: ${percent(item.y / visual.layout.height)}; width: ${percent(item.w / visual.layout.width)}; height: ${percent(item.h / visual.layout.height)}; --r: ${item.radius}; --d: ${item.depth}; --i: ${index}`}/>)}
+                                </div>
+                                </div>
+                                <figcaption aria-hidden="true"><span>{labels.figure} {visual.number}</span>{visual.alt}</figcaption>
+                            </figure>)}
+                        </div>
+                    </li>)}
+                </ol>
+            </section>}
+
+            {study && <section class="case-chapter case-result" aria-labelledby="outcome-heading">
+                <div class="chapter-head"><span class="chapter-index" aria-hidden="true">{chapter(labels.outcome)}</span><h2 id="outcome-heading" data-scramble>{labels.outcome}</h2></div>
+                <p class="case-outcome">{study.outcome}</p>
+            </section>}
+
+            {study?.learnings && <section class="case-chapter case-learnings" aria-labelledby="learnings-heading">
+                <div class="chapter-head"><span class="chapter-index" aria-hidden="true">{chapter(labels.learnings)}</span><h2 id="learnings-heading" data-scramble>{labels.learnings}</h2></div>
+                <ol>{study.learnings.map((step, index) => <li>
+                    <span class="learning-number" aria-hidden="true" data-count-up>{String(index + 1).padStart(2, '0')}</span>
+                    <h3>{step.title}</h3><p>{step.body}</p>
+                </li>)}</ol>
+            </section>}
+
+            {project.video && import.meta.env.DEV && <section class="recording">
+                <div class="section-heading"><h2>{labels.media}</h2></div>
+                <video controls playsinline preload="none" poster={`${base}review-media/${project.video}.jpg`} aria-label={project.videoAlt}>
+                    <source src={`${base}review-media/${project.video}.mp4`} type="video/mp4"/>
+                    <a href={`${base}review-media/${project.video}.mp4`}>{labels.mediaFallback}</a>
+                </video>
+                <p class="media-notice">{labels.review}</p>
+            </section>}
+            {study && <aside class="evidence"><h2 class="eyebrow">{labels.evidence}</h2><p>{study.evidence}</p></aside>}
+            <a class="next-project" href={`${base}work/${next.slug}/`}>
+                <span class="eyebrow">{labels.next}</span>
+                <span class="next-name" data-pixel-trace>{next.name}</span>
+                <span class="next-title">{next.title}<span aria-hidden="true"> ↗</span></span>
+            </a>
         </div>
-        {project.video && import.meta.env.DEV && <section class="recording">
-            <div class="section-heading"><h2>{labels.media}</h2></div>
-            <video controls playsinline preload="none" poster={`${base}review-media/${project.video}.jpg`} aria-label={project.videoAlt}>
-                <source src={`${base}review-media/${project.video}.mp4`} type="video/mp4"/>
-                <a href={`${base}review-media/${project.video}.mp4`}>{labels.mediaFallback}</a>
-            </video>
-            <p class="media-notice">{labels.review}</p>
-        </section>}
-        <aside class="evidence"><h2 class="eyebrow">{labels.evidence}</h2><p>{project.evidence}</p></aside>
-        <a class="next-project" href={`${base}work/${next.slug}/`}><span class="eyebrow">{labels.next}</span><span>{next.title}<span aria-hidden="true"> ↗</span></span></a>
     </article>
 </Portfolio>
+<script>
+    import { mountCaseStudy } from '../../scripts/case-study';
+    mountCaseStudy();
+</script>

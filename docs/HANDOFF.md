@@ -2,6 +2,30 @@
 
 ## Active iteration: version 2
 
+### Start a new agent session here
+
+1. Read [AGENTS.md](../AGENTS.md), then this active section and the current
+   contract in [VERSION-2-PLAN.md](VERSION-2-PLAN.md).
+2. Inspect `git status --short --branch` and recent commits. Continue from the
+   requested/current branch; do not switch to `main` as a setup step.
+3. Use `portfolio.*` in [CONTENT.md](CONTENT.md), the strict schema, and the
+   components below. The v1 references and old delivery records are not a backlog.
+4. Scope the requested change, preserve user work, then run the checks below.
+   Commit or push only when requested, with verified human attribution.
+
+The approved v2 checkpoint is `d7780f5`. After trying a separate `version-2a`
+direction, the user explicitly returned to v2. The unfinished experiment was
+preserved in a local stash named
+`version-2a exploration before restoring version-2`; use `git stash list` to
+inspect local state, not a hardcoded stash index. Do not apply or resume it
+without a new request. There is no active taste-skill runtime or design kit
+in the restored repository.
+
+Use the tracked documentation as the handoff between agents and machines.
+Memories should hold only durable technical/workflow invariants, not current
+branch status, personal profile details, absolute local paths, or temporary
+tool-authentication results.
+
 Start with [VERSION-2-PLAN.md](VERSION-2-PLAN.md). The user has explicitly
 requested a personal portfolio organized around Present / Past / Future,
 with work detail pages and a hiring/collaboration path. The sections below
@@ -14,10 +38,43 @@ this update document the tagged v1 implementation, not v2's page structure.
   never intercepted. Small/short/reduced-motion screens get normal document flow.
 - `src/components/FutureChapter.astro`: shared concepts on home and the
   dedicated Future route, with RGB accents and pointer-local pixel scattering.
-- `src/pages/past.astro`: separate Microsoft and client-work chapters
+- `src/pages/past.astro`: "At Microsoft" and "Before Microsoft" chapters
   (explicit project `collection`) and a visible career timeline.
 - `src/pages/future.astro`: independent concepts with visible rationale.
-- `src/pages/work/[slug].astro`: four source-backed work summaries.
+- `src/pages/work/[slug].astro` + `src/styles/case-study.css` +
+  `src/scripts/case-study.ts`: nine project pages. A `stage: "case-study"`
+  page has a pixel-type project name, facts, and a "What changed" figure strip,
+  then numbered chapters: context (the brief as a large question, a lead, a
+  business/people/opportunity grid, contribution with skills and tools), one
+  dated `story` (each moment may carry a figure, a quote, and up to two
+  visuals), the outcome, and learnings. `stage: "placeholder"` renders known
+  context with a "case study in progress" notice and no evidence claim.
+- Case-study interactions are progressive: a stepped pixel reading-progress
+  bar, a story rail that fills in whole cells with an RGB active marker, a
+  read-along brief, split-flap figures, a pixel trace under the display
+  names, and static slide compositions whose frame edges break into a
+  single ring of whole pixel cells (`src/scripts/pixel-edge.ts`, re-cut on resize). Avoid
+  reveal or scroll-linked motion on these masked, blended frames; it lags.
+  Images are intentionally not zoomable.
+  Reduced motion skips the read-along and scramble; all type
+  sizes and squares derive from `--pixel-size`.
+- `docs/projects/`: the per-project working record (sources, Figma node IDs,
+  unpublished details) and `QUESTIONS.md` for the user. Not published.
+- `src/assets/work/<slug>/*.webp`: project visuals cropped from the Figma
+  portfolio, referenced from CONTENT.md as `"<slug>/<name>"` and validated
+  by the schema. The homepage rewind lists every project, Microsoft first.
+- `src/scripts/kinetic.ts` (mounted once by `Portfolio.astro`): the shared,
+  progressive motion vocabulary. `data-scramble`/`data-count-up` decode text
+  or figures once in view (real text stays in a visually hidden copy);
+  `data-read-along` + `Words.astro` light statements word by word;
+  `data-pixel-trace` moves three RGB cells along the hovered line's baseline
+  in whole steps without altering the text (host: closest link or
+  `data-pixel-host`; precise pointers only); `data-pixel-reveal` dissolves a visual out
+  of `--pixel-size` cells. Reduced motion and no-JavaScript show final text.
+- Rewind grouping: each group starts with a `.rewind-group-start` heading
+  (large in normal flow, visually hidden when pinned). When pinned, the rail's
+  decorative `.rewind-group` shows the current group, its count, and one
+  half-cell dot per project; crossing groups decodes and slides the title.
 - `src/layouts/Portfolio.astro`, `src/styles/portfolio.css`: shared shell,
   navigation, contact, responsive editorial layout and native page transitions.
 - `src/components/TimeIllustration.astro`, `WorkCard.astro`: original
@@ -64,7 +121,9 @@ Mask pitch equals that size, with device-pixel snapping to avoid seams;
 it does not divide by the cursor fill factor. While the name is unmeasured,
 keep an opaque cover rather than displaying a wrongly sized seed.
 Resize measurements update the opening, but docking does not shrink its grid.
-Cursor, travel, button, and footer geometry retain their shared `--pixel-size`.
+Cursor, travel, and footer geometry retain their shared `--pixel-size`.
+Historical button perimeter accents derive from that token if reused; they
+are not mounted by the active v2 shell.
 Fonts, `pixelheroready`, and portrait decoding settle before any
 patch opens, with a bounded readiness deadline. Native transition snapshots
 are suppressed while the opening flag is present; internal transitions are
@@ -111,10 +170,36 @@ Previous/Next positions and the scene height contain only the work panels.
 Future is not a second archive of employer work. Past explicitly identifies
 Microsoft contributions while retaining exploration/shipping caveats.
 
+### Shared workflow and validation
+
+- Astro static site, TypeScript, vanilla client scripts and local Geist fonts;
+  no React, external design runtime, or new framework is required.
+- Use Node 20+ and the npm lockfile. Run `npm ci` on a fresh checkout, not as
+  routine repair when dependencies are already present.
+- `npm run dev` serves `http://localhost:4321/portfolio-site/`.
+  Keep the `/portfolio-site/` deployment base in links and asset paths.
+- Run `npm run build`, then `npm run test:content`, then `git diff --check`.
+  The build includes `astro check`; tests inspect `dist/`, not the source.
+  Documentation-only edits do not need a rebuild unless frontmatter changes.
+- UI checks: 320px, tablet, desktop; both themes; explicit theme opposite to
+  the OS; keyboard focus; reduced motion; native navigation; no overflow;
+  name-sized opening pixels and shared cursor/footer sizing; joined footer.
+- Preserve storage when testing `portfolio-theme`. Sample actual viewport
+  dimensions and wait for ResizeObserver/canvas geometry, not an arbitrary
+  short delay. Shared tabs can be hidden and pause motion; do not fake page
+  visibility or claim a foreground visual check from a static sample.
+- The Pages workflow builds and runs content tests on `main` pushes or manual
+  dispatch. It does not run `astro check`; keep the local build check.
+
 ### Local media and remaining editorial work
 
-Figma requires login; no Figma assets have been extracted. The supplied local
-PDF and profile informed the summaries. Client projects remain anonymous.
+The pre-Microsoft case studies come from the `Final` page of the Figma
+portfolio, read through the Figma MCP server; see
+[projects/README.md](projects/README.md) for sources, grouping, and status.
+Microsoft and Future entries are placeholders until the user adds details.
+Tool availability and authentication can change, so check the current Figma
+connection when a task requires it. The supplied local PDF and profile informed
+the Microsoft summaries. The user authorized naming the pre-Microsoft projects.
 The supplied screenshot corroborates the Microsoft role progression; use
 Present for the ongoing role rather than claiming a future departure occurred.
 
@@ -125,28 +210,36 @@ builds render an evidence notice instead of video. The Vite plugin in
 `scripts/review-media.mjs` serves only these named files during development,
 with byte ranges for seeking. It returns explicit 404s if copies are absent.
 
-Work cards use the interactive explanatory diagrams in development and
-production. Private recordings/posters stay on the development-only review
-pages; do not promote incidental employer screens into public thumbnails.
+Work cards show a project's Figma-derived `cover` when it has one, greyscale
+until hover or focus; otherwise they use the explanatory diagrams. Private
+recordings/posters stay on the development-only review pages; do not promote
+incidental employer screens into public thumbnails.
 
 To reproduce locally on another machine, obtain cleared review copies and
 place matching `.mp4` and `.jpg` files in `.local/review/`; do not commit them.
 The page content describes the recording's purpose; review copies are silent,
 with native controls, no autoplay, and no eager video download.
 
-Next editorial iteration: obtain Figma exports, decide what can be published,
-and expand the deliberately short case studies with cleared process artifacts.
+Next editorial iteration: answer `docs/projects/QUESTIONS.md`, then fill in
+the Microsoft and Future placeholders and adjust case-study copy.
 Future notebook propositions are draft copy, not newly attributed past work.
-Do not treat this first iteration as a public launch or commit/push it unasked.
+Do not treat this iteration as a public launch or commit/push it unasked.
 
 Validation remains `npm run build && npm run test:content`, then browser
-checks. Tests cover all seven pages, content parity, base-aware links, contact,
-and exclusion of private recordings from production. Native transitions are
+checks. Tests cover every route, content parity, case-study and placeholder
+rendering, self-hosted project visuals, base-aware links, contact, blocked
+codenames, and exclusion of private recordings from production. Native transitions are
 progressive enhancement; unsupported browsers use normal document navigation.
 
 ---
 
-## Version 1 reference
+## Version 1 reference (historical)
+
+Everything below documents the tagged v1 implementation, including its
+page hierarchy, pre-work CTA, and button accents. Reuse shared helper details
+only where the active v2 contract calls for them. The active implementation
+map and setup procedure are above; do not execute old layout requirements
+or branch advice as new tasks.
 
 Read [the repository rules](../AGENTS.md) first. This file explains where the
 current implementation lives and why its non-obvious constraints exist.
@@ -161,7 +254,7 @@ design exploration, not a backlog. There is no instruction to install Hairline.
 4. Build, run content tests, and validate affected UI behavior before committing.
 5. Commit/push only when requested, using human attribution exclusively.
 
-## Current product and page flow
+## Version 1 product and page flow
 
 The site positions a hands-on product partner for founders and small teams:
 AI product planning, design/engineering, and practical AI-assisted workflows.
@@ -231,7 +324,8 @@ Blocked storage warns but must not prevent toggling for the current page.
 
 Shared size means the **filled square**, not the cursor cell's full spacing.
 Use the illustrated cursor frame as the measurement reference, not each
-canvas's viewport. Buttons are the sole decorative-size exception.
+canvas's viewport. V1 button accents use quarter-size squares. In active v2,
+opening tiles instead use the name's `--hero-pixel-size`, as documented above.
 
 The transition is about `68svh` in normal motion and `5rem` in reduced motion.
 Its front follows scroll near viewport centre; selected grid blocks cycle
@@ -281,8 +375,8 @@ For affected UI, verify:
   an override, keyboard operation/focus, and reduced motion.
 - Footer top matches the page; bottom matches the footer exactly. Repelled
   squares expose page colour, with no rectangular underpaint or join line.
-- Cursor, transition, brand pixels, and footer texture share filled-square
-  size after resizing; button accents remain quarter-size.
+- Cursor and footer transition share filled-square size after resizing;
+  v1 button accents remain quarter-size. Intrinsic brand artwork has its own grid.
 - Icon/manifest requests succeed under the deployment base.
 
 In the shared browser, confirm actual `innerWidth` after resizing and allow
@@ -297,7 +391,8 @@ Asset paths must use the normalized Astro base, not root-relative shortcuts.
 Pushing `main` triggers the deployment workflow.
 
 Main history was previously normalized to human attribution. Some older
-feature branches retain pre-rewrite ancestry. Start new work from fetched
-`origin/main`; inspect divergence before integrating an existing branch.
+feature branches retain pre-rewrite ancestry. Continue the user-selected
+branch; do not switch to `origin/main` automatically. Fetch and inspect
+divergence before integrating an existing branch.
 Do not resurrect old ancestry or force-push to resolve it automatically.
 Past approval for a rewrite is not standing permission for future rewrites.

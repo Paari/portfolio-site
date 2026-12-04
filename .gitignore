@@ -24,3 +24,5 @@ pnpm-debug.log*
 .idea/
 # Employer recordings are local review material, not publication-cleared assets.
 /.local/
+# The user's original project list names unconfirmed internal codenames.
+/docs/Projects.md

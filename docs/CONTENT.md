@@ -38,7 +38,7 @@ portfolio:
     read: "Explore the work"
     context: "The context"
     contribution: "My contribution"
-    approach: "How I approached it"
+    approach: "How it unfolded"
     outcome: "What it led to"
     evidence: "About the evidence"
     next: "Keep exploring"
@@ -48,6 +48,20 @@ portfolio:
     review: "Local review copy. Employer work; publication clearance required."
     pause: "Pause illustration"
     play: "Play illustration"
+    role: "My role"
+    period: "When"
+    team: "Team"
+    impact: "What changed"
+    learnings: "What I took away"
+    placeholder: "Case study in progress. The full story is coming soon."
+    draft: "Details coming soon"
+    question: "Where it started"
+    business: "The business problem"
+    people: "The people problem"
+    opportunity: "The opportunity"
+    skills: "Skills"
+    tools: "Tools"
+    figure: "Fig."
   motion:
     opening: "Everything starts with a pixel."
     escapeHint: "Press Escape to continue immediately."
@@ -57,7 +71,7 @@ portfolio:
   story:
     past: "Going back\nto the past."
     pastPrompt: "Explore past work"
-    pastNote: "Work at Microsoft. Products made with clients."
+    pastNote: "At Microsoft, and before it with founders, clients, and one product of my own."
     futureShortcut: "Future"
     history: "Full work history"
     previous: "Previous project"
@@ -100,17 +114,17 @@ portfolio:
       - title: "People"
         body: "Pixels are the medium. People are the point."
   past:
-    metaTitle: "Past / Microsoft & Client Work | Paritosh Pundir"
+    metaTitle: "Past / Work at Microsoft and before | Paritosh Pundir"
     eyebrow: "01 / Work I've done"
     title: "The work\nbehind me."
-    introduction: "At Microsoft. With clients. Always with people."
-    body: "Selected work I have done at Microsoft and with clients, followed by the journey that connects it."
+    introduction: "At Microsoft. Before it, with founders and clients. Always with people."
+    body: "Selected work from the Windows Experience team at Microsoft and the products I shaped before it, followed by the journey that connects them."
     microsoft:
       title: "At Microsoft."
-      description: "Product design, UX engineering, and exploratory work for Windows and account experiences."
-    clients:
-      title: "With clients."
-      description: "Helping founders and teams turn an idea into a working product."
+      description: "On the Windows Experience team: multitasking, Microsoft accounts on the web and in Windows Settings, and how AI shows up across products."
+    before:
+      title: "Before Microsoft."
+      description: "Products I helped founders and clients take from an idea to a working product, and one of my own."
     journey: "The long way here."
     journeyIntro: "Not a straight line. A connected one."
     timeline:
@@ -148,23 +162,26 @@ portfolio:
     illustration: "An abstract pixel diagram illustrating this question."
     experiments:
       - number: "01"
-        title: "From windows to worlds."
+        title: "The future of multitasking."
         question: "What if your workspace remembered how you think?"
         body: "Our work has context, but our windows mostly have coordinates. I'm interested in spaces that hold a train of thought together, not just keep applications apart."
         principle: "Keep context close. Let the interface get out of the way."
         kind: "spatial"
+        draft: true
       - number: "02"
-        title: "Intent before interface."
-        question: "What if software started with what you meant?"
-        body: "An agent shouldn't simply add a chat box to the same maze. The interesting question is how an experience can organize itself around a goal while leaving people informed and in control."
-        principle: "Make the next action clear. Make the system's reasoning legible."
-        kind: "intent"
-      - number: "03"
-        title: "The prototype is the conversation."
-        question: "What if making and thinking were the same loop?"
-        body: "AI can shorten the distance from a question to something tangible. The opportunity isn't just faster output: it's testing more of the right questions together, with real constraints in the room."
-        principle: "Use code to learn, not just to deliver."
+        title: "NoDesign design system."
+        question: "What does a design system become when more of the interface is generated?"
+        body: "A working space for an independent design-system idea. Its principles and first experiments will be shared here."
+        principle: "Placeholder concept. Not client or employer work."
         kind: "making"
+        draft: true
+      - number: "03"
+        title: "Decentralized file sync."
+        question: "What if your devices could share your data without a central server?"
+        body: "Growing out of DoRemember, I'm exploring device-to-device sync over local networks such as Wi-Fi Direct, so personal data lives only on the devices people own."
+        principle: "Keep data on the user's devices. Make ownership the default."
+        kind: "intent"
+        draft: true
   contact:
     eyebrow: "The next chapter"
     title: "Let's make\nsomething matter."
@@ -173,82 +190,549 @@ portfolio:
     bookingNote: "A focused conversation. Free for now."
     footer: "Made of pixels. Meant for people."
   projects:
-    - slug: "spatial-desktop"
+    - slug: "canvas-desktop"
+      stage: "case-study"
       number: "01"
+      name: "Canvas desktop"
       title: "Beyond the edges of a screen."
-      category: "Microsoft / Spatial desktop exploration"
+      category: "Microsoft / Windows multitasking"
       collection: "microsoft"
       role: "Product design / Research / Functional prototyping"
+      period: "2025 - 2026"
       status: "Exploratory concept"
       summary: "Rethinking multitasking as a space for context, rather than a stack of windows."
       kind: "spatial"
-      context: "As work becomes more parallel, switching applications can mean rebuilding your train of thought. At Microsoft, I explored how a desktop could support a more spatial, context-aware model of working."
+      context: "As work becomes more parallel, switching applications can mean rebuilding your train of thought. On the Windows Experience team, I explored how a desktop could support a more spatial, context-aware model of working."
       contribution: "I led the concept from research and interaction design to a functional prototype, connecting the experience vision to the technical questions it raised."
-      approach:
+      story:
         - title: "Start with the shape of the work."
           body: "Research how people hold context, move between tasks, and use space to organize activity. Treat the boundaries of a display as a constraint to question."
         - title: "Make the alternative tangible."
           body: "Explore a canvas of spatial workspaces, context-aware switching, and a shared environment for people and AI agents through a working prototype."
       outcome: "Presented the concept to Windows leadership as a direction for discussion and further exploration. This is concept work, not a claim of a shipped Windows feature."
-      evidence: "The supplied recording is available in this local draft for review. Public use of employer materials requires clearance."
+      evidence: "A fuller case study is being prepared. Public use of employer materials requires clearance."
       video: "spatial-desktop"
-      videoAlt: "Walkthrough of the spatial desktop exploration."
-    - slug: "ai-prototyping"
+      videoAlt: "Walkthrough of the canvas desktop exploration."
+    - slug: "account-home"
+      stage: "case-study"
       number: "02"
-      title: "Less distance between idea and real."
-      category: "Microsoft / AI-assisted workflows"
+      name: "Microsoft account home"
+      title: "Your account, on the web and in Windows."
+      category: "Microsoft / Accounts and Windows Settings"
       collection: "microsoft"
-      role: "UX engineering / Product design / Design systems"
-      status: "Workflow exploration"
-      summary: "Connecting requirements, design systems, and working code in account experiences."
+      role: "Lead designer / UX engineering / Design systems"
+      period: "2026 - Present"
+      status: "Ongoing work"
+      summary: "Leading design for Microsoft accounts on the web and in Windows Settings."
       kind: "intent"
-      context: "Account and subscription experiences connect many states, entitlements, and decisions. A convincing screen is not enough if the underlying journey does not hold together."
-      contribution: "I led design across account experiences while building AI-assisted prototyping workflows that brought requirements, reusable components, and implementation into the same loop."
-      approach:
+      context: "Account and subscription experiences connect many states, entitlements, and decisions, across the web and Windows Settings. A convincing screen is not enough if the underlying journey does not hold together."
+      contribution: "I own design for Microsoft accounts on the web and in Windows Settings, and build AI-assisted prototyping workflows that bring requirements, reusable components, and implementation into the same loop."
+      story:
         - title: "Untangle the states first."
           body: "Map account, subscription, and entitlement states into connected journeys, then align the interaction with API data, accessible patterns, and system components."
         - title: "Work in the material."
           body: "Use functional, design-system-aware prototypes to expose implementation questions early and keep design and engineering decisions connected."
-      outcome: "Created a practical way to explore production-aligned interactions and resolve design questions in code. No unverified speed or business-impact metric is claimed."
-      evidence: "The local recording contains employer product and workflow material. It is not cleared for public publication in this iteration."
+      outcome: "A practical way to explore production-aligned interactions and resolve design questions in code. No unverified speed or business-impact metric is claimed."
+      evidence: "A fuller case study is being prepared. Employer product material is not cleared for public publication."
       video: "ai-prototyping"
       videoAlt: "Recording of an AI-assisted account experience workflow."
-    - slug: "education-platform"
+    - slug: "ai-across-microsoft"
+      stage: "placeholder"
       number: "03"
-      title: "A small interaction. A school-wide system."
-      category: "Education / Enterprise SaaS"
-      collection: "client"
-      role: "Lead design / Front-end leadership"
-      status: "Product journey"
-      summary: "Helping an early student-safety idea become a durable platform for schools."
-      kind: "archive"
-      context: "Students, teachers, and administrators need different views of the same school activity. The challenge was making everyday interactions simple without losing the structure a school-wide system needs."
-      contribution: "I contributed product design, system architecture, and front-end leadership as the platform grew over eight years."
-      approach:
-        - title: "Design across roles."
-          body: "Connect student actions to teacher and administrator workflows, keeping the experience understandable on an iPad-first web platform."
-        - title: "Keep the system coherent as it grows."
-          body: "Develop interaction patterns and front-end foundations that could evolve alongside the product rather than treating each new screen as a separate problem."
-      outcome: "The product grew and was later acquired. This was a collaborative, long-running effort; the acquisition is a product milestone, not a claim of sole ownership."
-      evidence: "An anonymized project summary based on the supplied portfolio and profile. The illustration explains the system; it is not a screenshot of the product. Detailed visual artifacts remain a follow-up."
-    - slug: "bookmarking-platform"
+      name: "AI across Microsoft products"
+      title: "How AI shows up across Microsoft products."
+      category: "Microsoft / AI usage"
+      collection: "microsoft"
+      role: "Product design"
+      period: "Dates coming soon"
+      status: "Case study coming soon"
+      summary: "Exploring how AI is used across Microsoft products."
+      kind: "intent"
+      context: "Work on the Windows Experience team looking at how AI is used across Microsoft products. Details will be added once they can be shared."
+    - slug: "windows-developer-experience"
+      stage: "placeholder"
       number: "04"
-      title: "From saved links to a useful product."
-      category: "Startup / Product architecture"
-      collection: "client"
-      role: "Product architect / Designer"
-      status: "Idea to beta"
-      summary: "Shaping a founder's vision into a product narrative, roadmap, and working beta."
+      name: "Developer experience on Windows"
+      title: "Making Windows a better place to build."
+      category: "Microsoft / Developer experience"
+      collection: "microsoft"
+      role: "Product design"
+      period: "Dates coming soon"
+      status: "Case study coming soon"
+      summary: "Design work on the developer experience on Windows."
       kind: "making"
-      context: "A broad product vision needs more than a feature list. It needs a clear story about who it helps, which problems come first, and how a team can learn through a usable release."
-      contribution: "I shaped the product narrative and roadmap, designed the experience, and guided teams across the web product and browser extension."
-      approach:
-        - title: "Connect the story to the scope."
-          body: "Work with the founder to turn an ambitious vision into a sequence of product decisions, a roadmap, and a beta the team could deliver."
-        - title: "Build a shared way of working."
-          body: "Establish a design process and connect design, frontend, backend, and platform work through ongoing planning and collaboration."
-      outcome: "Helped bring the product to beta. The startup was accepted into Cloudflare Workers Launchpad; cohort acceptance is not a funding claim."
-      evidence: "An anonymized summary grounded in the supplied materials. No client-identifying screenshots are reproduced in this iteration."
+      context: "Work on the Windows Experience team focused on the developer experience on Windows. Details will be added once they can be shared."
+    - slug: "pixseat"
+      stage: "case-study"
+      number: "05"
+      name: "PixSeat"
+      title: "Every fan becomes a pixel."
+      category: "Client product / Live events"
+      collection: "before"
+      role: "Technical lead / Product strategy / Lead developer, stadium rendering engine"
+      period: "Nov 2024 - Mar 2025"
+      team: "Two designers and multiple developers through a rapid MVP build."
+      status: "Idea to live MVP"
+      summary: "Turning thousands of fans into a single, interactive pixel art canvas."
+      kind: "spatial"
+      context: "The client wanted to turn a stadium crowd into a single, interactive pixel art canvas, using nothing but the phones fans already carry."
+      contribution: "I led technical direction and product strategy, ran a focused discovery phase, guided the design of the fan app and the event operator's dashboard, and rebuilt the stadium rendering engine myself when it put a client demo at risk."
+      question: "Could we identify thousands of unique seats in a dense stadium using only Bluetooth signals?"
+      challenge:
+        business: "Large-scale light shows in stadiums are expensive and need hardware permanently installed in every seat. The client wanted a software-only solution using attendees' phones."
+        people: "Map thousands of individual phones to their physical seats in real time, then coordinate them into complex visuals with minimal latency and a seamless experience."
+        opportunity: "Disrupt the live event market with a scalable, low-cost way to deepen fan engagement and create unforgettable, shareable moments."
+      skills:
+        - "Technical leadership"
+        - "Rapid prototyping"
+        - "Scalable architecture"
+        - "Algorithm design"
+        - "Stakeholder demos"
+      tools:
+        - "Figma"
+        - "React"
+        - "Jira"
+        - "Obsidian"
+        - "Notability"
+        - "Gemini Pro"
+        - "NotebookLM"
+        - "G Suite"
+        - "Pen and paper"
+      story:
+        - date: "Nov 2024"
+          title: "De-risk the core first."
+          body: "Before committing to an MVP, a focused discovery phase tested whether Bluetooth (BLE) signals alone could identify seats. Drawing on the logic of Minesweeper and Sudoku, we designed a seat-identification algorithm and, lacking a stadium, validated it with small, configurable seat arrangements. Three prototypes came out of it: a BLE test app, image rendering across many rectangles, and a stadium seat picker."
+          stat:
+            value: "120 hrs"
+            label: "Discovery phase spent on the riskiest question first."
+          visuals:
+            - composition: "pixseat/seat-algorithm"
+              alt: "Sudoku- and Minesweeper-style grids used to narrow down which seat each phone is in."
+        - date: "Dec 2024"
+          title: "Expand, then focus."
+          body: "With the approach proven, I used a Double Diamond process to lead the team of eight through every possible feature, then cut it to an MVP that fit the deadline. User flows, rough wireframes, and functional prototypes kept us aligned with the client's vision, and the producer dashboard for managing stadium seats came together."
+          stat:
+            value: "8 weeks"
+            label: "The build window the full feature map was cut down to fit."
+          visuals:
+            - composition: "pixseat/process"
+              alt: "The Double Diamond process, from discovering the problem to handing designs off to developers."
+            - composition: "pixseat/flows"
+              alt: "User flows and wireframes mapping the fan and event operator journeys."
+        - date: "Jan 2025"
+          title: "Design fast."
+          body: "Working with one other designer and the Carbon design system, we stayed ahead of development and completed the mobile app designs for fans joining an event."
+          visuals:
+            - composition: "pixseat/fan-app"
+              alt: "Dark mobile app screens and flows for fans joining a stadium event."
+        - date: "Feb 2025"
+          title: "Lead by building."
+          body: "App store reviews are unpredictable, so we built the core functionality, filled it with dummy data, and submitted iOS and Android builds weeks before the event, leaving room for any rejections. Then the team's prototypes for the real-time stadium map struggled with performance just as a client demo approached. I took ownership, re-architected the rendering engine, and built it myself. It handled tens of thousands of seats with near-instant updates."
+          stat:
+            value: "~1 week"
+            label: "To re-architect and rebuild the stadium rendering engine."
+          quote:
+            text: "I was genuinely stunned during the demo; I honestly thought we were just looking at a Figma prototype, not the live application. The performance was incredible. Seeing how fluid and flexible it was immediately sparked a dozen new ideas for features we could build on top of it."
+            source: "The client, after the rendering engine demo"
+          visuals:
+            - composition: "pixseat/app-store"
+              alt: "Fan app screens prepared for the app store: upcoming events, a seat ticket, and the countdown to the show."
+            - composition: "pixseat/rendering-engine"
+              alt: "The event operator dashboard painting images across a stadium seat map."
+        - date: "Mar 2025"
+          title: "Deliver ahead of the event."
+          body: "The demo put the project back on an accelerated track. We delivered the MVP ahead of a planned test event, giving the client a strong case for funding."
+          stat:
+            value: "1 week"
+            label: "Early, ahead of the planned test event."
+      outcome: "At a live basketball game, 500 students used their phones to render their school's logo and colours, and the client moved into due diligence for a $5 million capital investment."
+      evidence: "Summarised from my original case study. Figures are as reported during the project; the investment was in due diligence, not a confirmed close."
+      metrics:
+        - value: "2k hrs"
+          label: "MVP budget approved once the discovery phase proved the BLE approach."
+        - value: "500"
+          label: "Students rendered their school's logo in the stands at a live game."
+        - value: "$5M"
+          label: "Capital investment in due diligence after the live demo."
+      learnings:
+        - title: "De-risk the core first."
+          body: "Solving BLE seat identification upfront removed the biggest risk and gave us the runway to build the rest."
+        - title: "Leadership can mean execution."
+          body: "Rebuilding the rendering engine myself saved the timeline and set the quality bar for the team."
+        - title: "A working demo is the best pitch."
+          body: "A fluid, real demo of the hard part persuaded more than any slide deck."
+      cover: "pixseat/cover"
+    - slug: "scrappi"
+      stage: "case-study"
+      number: "06"
+      name: "Scrappi"
+      title: "Beyond bookmarks."
+      category: "Client product / Knowledge tools"
+      collection: "before"
+      role: "Product design / Technical lead / Frontend and project architecture"
+      period: "Apr 2021 - 2025"
+      team: "Scaled a cross-functional team from 3 to 18 across design, development, and project management."
+      status: "Idea to Cloudflare Launchpad"
+      summary: "Transforming chaotic browser tabs into a collaborative social library of ideas."
+      kind: "archive"
+      context: "A vague brief, a crowded category, and a chance to build a second brain rather than another place to store links."
+      contribution: "I turned the concept into a focused product, led design and front-end architecture, scaled and mentored the team, and acted as the bridge between the client's goals and our design and engineering teams."
+      question: "What would it take to capture a person's journey online?"
+      challenge:
+        business: "The client arrived with an ambitious but vague concept and needed a strategic partner to turn it into a focused, viable, and marketable product."
+        people: "Knowledge workers and curious minds are drowning in information. Bookmarks are static, context-less, and siloed, and fail at organizing, sense-making, and collaboration."
+        opportunity: "A second brain for active sense-making and social discovery: a far stickier and more valuable product than any simple bookmarking tool."
+      skills:
+        - "Product strategy"
+        - "Leadership"
+        - "UX/UI design"
+        - "System architecture"
+        - "Prototyping"
+        - "Stakeholder management"
+      tools:
+        - "Figma"
+        - "Zoho Sprints"
+        - "Excalidraw"
+        - "G Suite"
+        - "Pen and paper"
+      story:
+        - date: "Apr 2021"
+          title: "Prototype the ambiguity."
+          body: "We explored ideas through prototypes, then locked the first MVP and assigned the team in December 2021."
+          stat:
+            value: "6 months"
+            label: "Of prototyping before the first MVP was locked."
+        - date: "Apr 2022"
+          title: "Scale the team, not just the scope."
+          body: "By early 2022 we had a validated MVP and an aggressive timeline for a feature-rich beta. I partnered with the project coordinator to grow the team, onboarded and mentored designers and developers, and set up a shared Figma and development workflow, design and code reviews, two-week sprints, and near-weekly demos with the client. I became the bridge between business goals and the teams, translating strategy into user stories, wireframes, and specifications."
+          stat:
+            value: "3 → 18"
+            label: "Team size at its peak, across design, development, and project management."
+          visuals:
+            - composition: "scrappi/web-library"
+              alt: "The Scrappi web library in light and dark themes, with saved Scraps in a grid."
+        - date: "Feb 2023"
+          title: "One Scrap."
+          body: "Beta users were confused by rigid Scrap types such as video, note, and link. To them, these were all just saved things. This was not a UI fix: with the client's CTO and our developers, I spent a month whiteboarding new data structures, re-architected the model into a single, flexible Scrap, and planned the migration for existing users."
+          stat:
+            value: "0"
+            label: "Downtime during the two-month rollout of the new model."
+          quote:
+            text: "I saved a video, but I just want to add a quick note to it. Why do I have to create a separate note scrap and link them?"
+            source: "A beta user"
+          visuals:
+            - composition: "scrappi/before-after"
+              alt: "The Scrappi home page before and after the redesign."
+            - composition: "scrappi/scrap-flow"
+              alt: "The redesigned flow for creating and editing a single Scrap."
+            - composition: "scrappi/one-scrap"
+              alt: "Videos, links, images, and notes, each captured as one flexible Scrap."
+        - date: "Sep 2023"
+          title: "Capture anywhere."
+          body: "Capture was the next bottleneck: Chrome only, with no mobile option and a clunky web experience. Studying best-in-class workflows such as Pocket's mobile app, I led a three-part strategy: React Native apps for iOS and Android, a revamped web flow, and an improved Chrome extension. We mapped how iOS and Android share data and designed around their differences, such as iOS not sharing a source link with selected text. Context-aware copy-paste turned a link into a webpage capture, text into a note, and images into Scraps, even a slideshow. The default was always a one-tap save, with tags and collections for people who wanted them."
+          stat:
+            value: "3"
+            label: "Capture surfaces: mobile apps, the web, and the Chrome extension."
+          visuals:
+            - composition: "scrappi/capture-flows"
+              alt: "Sharing flows mapped for iOS, Android, and the web."
+            - composition: "scrappi/share-sheet"
+              alt: "Selecting an article in the browser, then saving it to Scrappi from the iOS share sheet and choosing a collection."
+            - composition: "scrappi/copy-paste"
+              alt: "Paste to create a Scrap: a link, text, or images become the right Scrap."
+        - date: "Apr 2024"
+          title: "Prove the intelligence layer."
+          body: "The client chose Cloudflare Workers Launchpad as the path towards seed funding. I owned the technical track of the application and went beyond the proposal, building working proofs of concept on Cloudflare Workers for webpage summaries and conversational chat with saved content. Scrappi joined Cohort #3, and we started building the AI features: summaries of saved pages and conversations with your saved Scraps."
+          stat:
+            value: "29"
+            label: "Startups selected for Cohort #3, from hundreds of applicants."
+          visuals:
+            - composition: "scrappi/ai-flow"
+              alt: "A flow diagram for AI summaries and chat built on Cloudflare Workers."
+            - composition: "scrappi/ai-features"
+              alt: "Scrappi's AI features: a page summary, an article capture, and a chat about saved Scraps."
+        - date: "Mar 2025"
+          title: "Shift to growth."
+          body: "Development moved to maintenance to focus on seed funding and marketing."
+      outcome: "Selection for Cloudflare Workers Launchpad opened access to a network of 40+ investors and led to more than 15 promising VC conversations. Selection is a programme milestone, not a funding claim."
+      evidence: "Summarised from my original case study. Figures are as reported during the project."
+      metrics:
+        - value: "1,000"
+          label: "Closed beta users within two weeks of launch."
+        - value: "3x"
+          label: "Increase in the scrap creation rate after the iOS and Android apps."
+        - value: "15%"
+          label: "Increase in Scraps created on the website after the improved flow."
+        - value: "2x"
+          label: "Time per session for people using the new AI features."
+      learnings:
+        - title: "A unified data model pays off."
+          body: "Re-architecting the core was costly, but it paid back in UX quality and development speed."
+        - title: "Leadership as leverage."
+          body: "My biggest contribution while scaling was the systems and clarity that let the team excel. We became a case study for the company as its most closely knit and productive team."
+        - title: "Test the architecture earlier."
+          body: "Testing the information architecture during the MVP could have saved the later re-architecture."
+      cover: "scrappi/cover"
+    - slug: "ism-fast"
+      stage: "case-study"
+      number: "07"
+      name: "ISM FAST"
+      title: "From design bottleneck to a long-term partnership."
+      category: "Client product / Enterprise financial aid"
+      collection: "before"
+      role: "Lead UX/UI design / Product strategy / Stakeholder management"
+      period: "Nov 2019 - 2022"
+      team: "Led a design team of 3 alongside 15 developers and client stakeholders."
+      status: "Enterprise rebuild"
+      summary: "Architecting a large-scale financial aid platform for families and schools."
+      kind: "archive"
+      context: "Rubico's first enterprise engagement of this size: 7,000 hours of initial scope and a requirements document of more than 200 pages."
+      contribution: "I designed a mission-critical native Windows app for tax-document review first, then took over all design when the project was at risk, handling over 90% of the core design work with two supporting designers."
+      question: "How do you rebuild a legacy platform without stalling the people who rely on it?"
+      challenge:
+        business: "A legacy, monolithic stack had built up significant technical debt, making the platform costly to scale, extend, or adapt to changing compliance requirements."
+        people: "School administrators and internal reviewers faced a confusing interface, slow performance, and clunky workflows every day."
+        opportunity: "For the client, a modern platform built to last. For Rubico, a landmark entry into the enterprise market and a chance to upskill the team."
+      skills:
+        - "UX design"
+        - "Complex system analysis"
+        - "Rapid design delivery"
+        - "Stakeholder management"
+        - "Team leadership"
+      tools:
+        - "Sketch"
+        - "Freehand"
+        - "InVision"
+        - "Jira"
+        - "Confluence"
+        - "Bugherd"
+        - "G Suite"
+        - "Pen and paper"
+      story:
+        - date: "Nov 2019"
+          title: "Take on the biggest project yet."
+          body: "We kicked off the largest engagement our team had taken on. The initial plan had a client-side designer leading research, flows, and wireframes."
+        - date: "Dec 2019"
+          title: "Earn trust in the hardest corner."
+          body: "While the main app was being designed, I took on a mission-critical native Windows app for tax-document review. I studied US and Canadian tax documents and designed an OCR-assisted workflow that pre-filled information and flagged discrepancies. It kept development moving and showed the client we understood their business logic. The trust was sealed when the client flew from the US to India to spend three weeks with our team."
+          stat:
+            value: "< 2 min"
+            label: "Per application, for reviewers processing thousands of them."
+          visuals:
+            - composition: "ism-fast/tax-review"
+              alt: "Native Windows screens for looking up families and reviewing their tax documents."
+            - composition: "ism-fast/ocr-review"
+              alt: "Tax forms beside OCR-filled values and the reviewer's verification panel."
+            - composition: "ism-fast/trust-map"
+              alt: "A map tracing the client's trip from the US to India to work alongside the team."
+        - date: "Mar 2020"
+          title: "Take over the critical path."
+          body: "Four months into a six-month timeline, only 2 of 12 modules were designed, and a design process out of step with development had put the project at risk. The client asked me to take over all design and deliver the remaining 10 in two months without disrupting development. I led two supporting designers and handled over 90% of the core design work. Within the deadline we had also wireframed features for future releases."
+          stat:
+            value: "40 days"
+            label: "To have every necessary flow ready, against a two-month deadline."
+          visuals:
+            - composition: "ism-fast/family-portal"
+              alt: "Family portal screens for appeals, questions, and reviewing required documents."
+            - composition: "ism-fast/future-wireframes"
+              alt: "Wireframes for household information, quick processing, and document upload, planned for future releases."
+        - date: "Sep 2020"
+          title: "Design in the build."
+          body: "I worked directly with the frontend team to improve the UX and accessibility of key sections."
+        - date: "Apr 2021"
+          title: "Wrap up the flows."
+          body: "Design work and flows were wrapped up, with iterations based on developer input and requirement changes."
+        - date: "Jun 2021"
+          title: "Refine for release."
+          body: "The project moved into refinement for release and user acceptance testing."
+        - date: "Mar 2022"
+          title: "Delivered."
+          body: "The project was delivered after some delay in the development phase."
+      outcome: "Rapid delivery led the client to approve a budget increase of more than 3.5 times, from 7,000 to 25,000 hours, with a roadmap of three major incremental updates."
+      evidence: "Summarised from my original case study. Figures are as reported during the project."
+      metrics:
+        - value: "10"
+          label: "Modules designed in two months after taking over."
+        - value: "25k hrs"
+          label: "Scope after a 3.5x budget increase, up from 7,000 hours."
+        - value: "3"
+          label: "Major incremental updates planned beyond the first release."
+      learnings:
+        - title: "Proactive ownership builds trust."
+          body: "The deep dive into the tax app built the trust that later made me the right person to lead."
+        - title: "Preparation turns crisis into acceleration."
+          body: "Understanding the system early meant I could fix the bottleneck and speed things up."
+        - title: "Execution forges partnership."
+          body: "Delivering under pressure turned a vendor engagement into a long-term partnership."
+      cover: "ism-fast/cover"
+    - slug: "doremember"
+      stage: "case-study"
+      number: "08"
+      name: "DoRemember"
+      title: "From a thought tracker to a private journal."
+      category: "Founder / Personal product lab"
+      collection: "before"
+      role: "Founder / Product design / Lead development"
+      period: "Jan 2018 - Present"
+      team: "Founder-led, from concept to code."
+      status: "Personal product lab"
+      summary: "A private, guided micro-journaling app to help you stay present."
+      kind: "making"
+      context: "A personal question became a product: how a fleeting idea evolves into an action, or into knowledge worth keeping."
+      contribution: "As the founder, I led everything from the product vision and user research to design, development, and fundraising."
+      question: "What is the lifecycle of a thought?"
+      challenge:
+        business: "The journaling and productivity market is crowded with complex, data-hungry apps. There was room for a focused product built on well-being, simplicity, and absolute privacy."
+        people: "Many people want to journal but are intimidated by a blank page, and worry about where their most private thoughts are stored."
+        opportunity: "A sanctuary for thought: a simple, guided, and secure space to process emotions without the pressure of productivity or the fear of data harvesting."
+      skills:
+        - "Product vision"
+        - "User-centred design"
+        - "Privacy-first architecture"
+        - "Iterative development"
+        - "Rapid prototyping"
+      tools:
+        - "Sketch"
+        - "XD"
+        - "Origami Studio"
+        - "React Native"
+        - "Google Forms"
+        - "Hangouts"
+        - "Pen and paper"
+      story:
+        - date: "Jan 2018"
+          title: "Start with a question."
+          body: "After years of building on the idea, I started turning it into a product with two spaces: Do for thoughts that become actions, Remember for thoughts worth keeping."
+        - date: "Mar 2018"
+          title: "Concept to code."
+          body: "To test how a thought evolves, I designed, built, and deployed the first MVP and opened it to 100 closed beta testers from a dedicated mailing list."
+          stat:
+            value: "2 months"
+            label: "From concept to a deployed MVP."
+          visuals:
+            - composition: "doremember/mvp"
+              alt: "The first DoRemember MVP: a dashboard, thought tracking, and the Do and Remember spaces."
+        - date: "Apr 2018"
+          title: "Listen to users, not ego."
+          body: "The feedback was swift and humbling: too many features, and people did not know what to write. I was solving my problem, not theirs."
+          stat:
+            value: "39"
+            label: "In-depth interviews over Hangouts, email, and in person."
+          visuals:
+            - composition: "doremember/tabs"
+              alt: "The original five-tab navigation above the simplified version with two tabs and one action."
+        - date: "2018"
+          title: "The chop."
+          body: "I stripped the app back to its essence. Tasks and notes moved to a secondary layer, the core became capturing a thought with an emotion and its intensity, guided prompts solved the blank page, notebooks and tags kept things organised, and end-to-end encryption answered the privacy question."
+          visuals:
+            - composition: "doremember/the-chop"
+              alt: "DoRemember screens for capturing a thought with an emotion and browsing notebooks."
+            - composition: "doremember/journal"
+              alt: "Guided journaling, notebooks, and the Do and Remember spaces after the redesign."
+        - date: "Jul 2018"
+          title: "Take it to investors."
+          body: "I pitched the idea to investors and at conferences."
+        - date: "Jan 2019"
+          title: "Pause."
+          body: "Development paused as my focus shifted to other projects."
+        - date: "Mar 2025"
+          title: "Pick it back up."
+          body: "I resumed planning the next version: decentralising the app so people's devices sync directly with each other and data never touches a central server."
+      outcome: "We reached out to more than 50 investors and had 15 serious conversations. We did not close a round: investors liked the product but were concerned about scaling a team quickly from Dehradun. I shifted to bootstrapping, and DoRemember remains my lab for user-first technology."
+      evidence: "Summarised from my original case study."
+      metrics:
+        - value: "50+"
+          label: "Investors approached in the first fundraising effort."
+        - value: "15"
+          label: "Serious conversations with venture firms and angel networks."
+      learnings:
+        - title: "Listen to users, not ego."
+          body: "Pivoting away from my original vision made the product something people needed."
+        - title: "Value in subtraction."
+          body: "Removing features to focus on one purpose made the product stronger."
+        - title: "Validation isn't just funding."
+          body: "Investor conversations validated the vision and sharpened the strategy, even without a round."
+      cover: "doremember/cover"
+    - slug: "e-hallpass"
+      stage: "case-study"
+      number: "09"
+      name: "e-hallpass"
+      title: "A small interaction. A school-wide system."
+      category: "Client product / K-12 student safety"
+      collection: "before"
+      role: "Lead UX/UI design / Product strategy / Front-end development"
+      period: "2014 - 2019"
+      team: "Led initial design and strategy alongside a growing development team."
+      status: "Acquired by Securly"
+      summary: "Modernizing school safety with a secure, digital hall pass system."
+      kind: "archive"
+      context: "The idea was simple: take hall passes digital. The primary device was the iPad, and the hard part was balancing ease of use with security."
+      contribution: "I turned the client's idea into a user-centred product, designed the first flows for students, teachers, and administrators, and guided the UI and UX as the platform grew."
+      question: "Could a hall pass be fast for students and teachers, yet hard to fake?"
+      challenge:
+        business: "Schools relied on antiquated, insecure paper hall passes that wasted class time and gave administrators no data."
+        people: "Teachers needed to manage movement without disrupting class, administrators needed oversight, and students needed a quick way to get where they were going."
+        opportunity: "A central nervous system for student movement, improving safety, accountability, and efficiency for K-12 schools."
+      skills:
+        - "Product strategy"
+        - "iPad-first UX/UI design"
+        - "Security-focused design"
+        - "User feedback integration"
+        - "Feature prioritization"
+      tools:
+        - "Photoshop"
+        - "Sketch"
+        - "InVision"
+        - "Jira"
+        - "G Suite"
+        - "Pen and paper"
+      story:
+        - date: "Jun 2014"
+          title: "Start on the iPad."
+          body: "The project started with rough sketches and an idea. I designed the first flows for students, teachers, and administrators in an iPad-first product that balanced ease of use with security against misuse."
+          stat:
+            value: "1.5 months"
+            label: "Of brainstorming and wireframing the first flows."
+          visuals:
+            - composition: "e-hallpass/first-flows"
+              alt: "Early wireframes of the pass flow beside the first iPad screens for creating and timing a pass."
+        - date: "Mar 2015"
+          title: "The Teacher PIN."
+          body: "Any action on a student's device had to be authorised by a teacher, securely and without friction. I designed a PIN unique to each teacher, entered on the student's iPad: fast, no extra hardware, and proof a teacher was present. It shipped in the first version, released to a few pilot schools."
+          stat:
+            value: "4 digits"
+            label: "One PIN per teacher. No extra hardware."
+          visuals:
+            - composition: "e-hallpass/teacher-pin"
+              alt: "iPad screens where a teacher enters their PIN on the student's device to approve a pass."
+        - date: "Dec 2015"
+          title: "Harden for real behaviour."
+          body: "We captured feedback from schools and watched how students tried to misuse the system. By July 2016, that had shaped the next features, including safeguards such as pass limits and auto-expiring passes."
+        - date: "2018"
+          title: "Grow from tool to infrastructure."
+          body: "By 2018, e-hallpass was a rapidly growing platform. The challenge shifted from finding product-market fit to scaling and consistency. As features for visitors, nurses, staff, and analytics arrived, I kept the interface intuitive while the team focused on stability and added mobile apps."
+          visuals:
+            - composition: "e-hallpass/admin-platform"
+              alt: "Administrator dashboards for room setup, active passes, and request queues."
+            - composition: "e-hallpass/mobile-apps"
+              alt: "Mobile app screens for creating a pass, choosing a teacher, and tracking an active pass."
+      outcome: "The platform grew to more than a million students across multiple US states and was acquired by Securly, a major player in student safety, extending its reach to thousands more schools. This was a long-running team effort; the acquisition is a product milestone, not a claim of sole ownership."
+      evidence: "Summarised from my original case study. Figures are as reported for the platform."
+      metrics:
+        - value: "5"
+          label: "Pilot schools that validated the MVP."
+        - value: "9 months"
+          label: "Development runway secured after the pilot."
+        - value: "1M+"
+          label: "Students using the platform across multiple US states."
+      learnings:
+        - title: "Solve the core problem simply."
+          body: "The Teacher PIN, a simple answer to secure authorization, became the foundation for everything else."
+        - title: "Design for real-world behaviour."
+          body: "Watching how students misused the system made the platform more robust and trustworthy."
+        - title: "From tool to infrastructure."
+          body: "A focused product, built to scale, became something schools relied on every day."
+      cover: "e-hallpass/cover"
 theme:
   label: "Dark mode"
   darkHint: "Switch to dark mode"
@@ -380,7 +864,7 @@ contact:
       href: "https://github.com/Paari"
 ---
 
-# Page content: a hands-on partner for founders
+# Site content: personal portfolio
 
 ## Version 2 editorial contract
 
@@ -397,27 +881,35 @@ independent perspectives, not statements that these products shipped.
 
 ## Editing workflow: this document is the source of truth
 
-All publishable copy lives in the YAML frontmatter above, grouped in page
-order: header and hero, credibility, help, approach, experience and outcomes, about,
-and conversation. Metadata, accessible labels, and booking and profile links
-are included so they cannot drift into separate versions.
+All publishable copy lives in the YAML frontmatter above. Active v2 uses
+`portfolio.*` for Present, Past, Future, work details, craft, and contact,
+with shared root metadata, brand, theme, and booking/profile destinations.
+Legacy v1 fields are retained for its components, not a second active layout.
+Metadata, accessible labels, and links belong here too.
 
 1. Edit the appropriate field above. Keep strings quoted.
 2. Save. The Astro dev server imports this document directly, so the preview
    updates without copying text into components or running a generator.
 3. Run `npm run build`. The schema in `src/site-content.ts` validates required
-   fields, links, and the three-pillar/four-step animation structure. Invalid
+   fields, links, project evidence, and animation tuple shapes. Invalid
    content fails the build with field-specific errors instead of a fallback.
 4. Run `npm run test:content` after building to verify that the generated page
-   matches every publishable field in this document.
-5. Commit this document with any intentional layout changes. Production uses
+   matches the rendered fields for the active routes.
+5. When a commit is requested, include this document with any intentional
+   layout changes. Production uses
    the same document on its next build; it does not fetch runtime content.
 
 Edit `src/pages/index.astro`, `src/components/Passes.astro`, and the layout
 only when changing presentation or structure, not ordinary copy.
 The Markdown body below is editorial guidance and is not published.
 
-## Narrative and visual direction
+## Version 1 narrative and visual direction (historical)
+
+The narrative and section-purpose sections below describe the
+tagged v1 founder landing page. They do not override the active v2 editorial
+contract, persistent header, project pages, or continuous Present/Past/Future
+story. In particular, do not restore the no-sticky-header rule, old section
+order, metrics strip, or pre-work CTA placement.
 
 Lead with the founder's problem, not a job title or an explanation of RGB.
 Position Paritosh as a hands-on partner across product thinking, design,
@@ -429,7 +921,7 @@ Retain the pixel wordmark, RGB cursor blend, scroll-built pointer, Geist
 typography, and quiet grid. Static type, borders, cards, and buttons stay
 monochrome; colour belongs to the pixel interactions.
 
-## Section purposes
+## Version 1 section purposes (historical)
 
 1. **Header and hero:** Keep the header brand to the three squares and the name,
    vertically centred. Navigation scrolls away with the page; do not make it
@@ -508,8 +1000,8 @@ monochrome; colour belongs to the pixel interactions.
    Derive these quarter-size accent squares from `--pixel-size`; all other
    pixel effects keep their shared size. Keyboard focus shows a few static
    edge pixels. With reduced motion, use static edge accents, disable arrow movement, and
-   use a compact static pixel edge without RGB animation; an already-dark
-   page skips the transition. Without JavaScript, use a static gradient.
+   use a compact static pixel edge without RGB animation in either theme.
+   Without JavaScript, use a static gradient.
    Keep GitHub as the only additional footer profile.
 
 ## Booking setup and evidence boundaries

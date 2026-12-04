@@ -1,5 +1,12 @@
 import { z } from 'astro:content';
+import type { ImageMetadata } from 'astro';
 import { frontmatter } from '../docs/CONTENT.md';
+import compositionData from './assets/work/compositions.json';
+
+// Project visuals live in src/assets/work/<project>/<name>.webp and are referenced as "<project>/<name>".
+const workImageFiles = import.meta.glob<ImageMetadata>('./assets/work/*/*.webp', { eager: true, import: 'default' });
+export const workImages: Record<string, ImageMetadata> = Object.fromEntries(Object.entries(workImageFiles)
+    .map(([path, image]) => [path.replace(/^\.\/assets\/work\//, '').replace(/\.webp$/, ''), image]));
 
 const text = z.string().trim().min(1);
 const anchor = z.object({
@@ -11,6 +18,55 @@ const pillar = z.object({ label: text, body: text }).strict();
 const externalLink = z.object({
     label: text, href: z.string().url().startsWith('https://'),
 }).strict();
+const workImage = text.refine(key => key in workImages, key => ({
+    message: `Missing project image src/assets/work/${key}.webp`,
+}));
+// Slide-faithful arrangements exported from the Figma portfolio, in slide pixels.
+const size = z.number().positive();
+export const compositions = z.record(z.string(), z.object({
+    width: size, height: size,
+    items: z.array(z.object({
+        image: workImage, x: z.number(), y: z.number(), w: size, h: size,
+        depth: z.number().min(0).max(1), shadow: z.boolean(), radius: z.number().min(0),
+    }).strict()).min(1),
+}).strict()).parse(compositionData);
+const composition = text.refine(key => key in compositions, key => ({
+    message: `Missing composition ${key} in src/assets/work/compositions.json`,
+}));
+const projectBase = {
+    slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    number: text, name: text, title: text, category: text, role: text, period: text,
+    status: text, summary: text,
+    collection: z.enum(['microsoft', 'before']),
+    kind: z.enum(['spatial', 'intent', 'archive', 'making']),
+    context: text,
+    video: z.enum(['spatial-desktop', 'ai-prototyping']).optional(),
+    videoAlt: text.optional(),
+};
+// A case study reads as one chronological story; visuals belong to the moment they illustrate.
+const quote = z.object({ text, source: text }).strict();
+const storyMoment = z.object({
+    date: text.optional(), title: text, body: text,
+    stat: z.object({ value: text, label: text }).strict().optional(),
+    quote: quote.optional(),
+    visuals: z.array(z.object({ composition, alt: text }).strict()).min(1).max(3).optional(),
+}).strict();
+const caseStudy = z.object({
+    ...projectBase,
+    stage: z.literal('case-study'),
+    team: text.optional(),
+    question: text.optional(),
+    challenge: z.object({ business: text, people: text, opportunity: text }).strict().optional(),
+    skills: z.array(text).min(1).optional(),
+    tools: z.array(text).min(1).optional(),
+    contribution: text, story: z.array(storyMoment).min(1),
+    outcome: text, evidence: text,
+    metrics: z.array(z.object({ value: text, label: text }).strict()).optional(),
+    learnings: z.array(topic).optional(),
+    cover: workImage.optional(),
+}).strict();
+const storyVisuals = (story: z.infer<typeof storyMoment>[]) => story.flatMap(moment => moment.visuals ?? []).map(visual => visual.composition);
+const placeholderProject = z.object({ ...projectBase, stage: z.literal('placeholder') }).strict();
 
 const schema = z.object({
     portfolio: z.object({
@@ -33,6 +89,10 @@ const schema = z.object({
             outcome: text, evidence: text, next: text, media: text, mediaFallback: text,
             diagram: text, review: text, pause: text, play: text,
             chapters: text, choose: text, thinking: text,
+            role: text, period: text, team: text, impact: text,
+            learnings: text, placeholder: text, draft: text,
+            question: text, business: text, people: text, opportunity: text,
+            skills: text, tools: text, figure: text,
         }).strict(),
         home: z.object({
             eyebrow: text, firstLine: text, lastLine: text, introduction: text,
@@ -49,7 +109,7 @@ const schema = z.object({
             metaTitle: text, eyebrow: text, title: text, introduction: text, body: text,
             journey: text, journeyIntro: text,
             microsoft: z.object({ title: text, description: text }).strict(),
-            clients: z.object({ title: text, description: text }).strict(),
+            before: z.object({ title: text, description: text }).strict(),
             timeline: z.array(z.object({
                 period: text, company: text, role: text, description: text,
             }).strict()).min(1),
@@ -60,23 +120,19 @@ const schema = z.object({
             experiments: z.array(z.object({
                 number: text, title: text, question: text, body: text, principle: text,
                 kind: z.enum(['spatial', 'intent', 'making']),
+                draft: z.boolean(),
             }).strict()).min(1),
         }).strict(),
         contact: z.object({
             eyebrow: text, title: text, body: text, note: text, bookingNote: text, footer: text,
         }).strict(),
-        projects: z.array(z.object({
-            slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-            number: text, title: text, category: text, role: text, status: text, summary: text,
-            collection: z.enum(['microsoft', 'client']),
-            kind: z.enum(['spatial', 'intent', 'archive', 'making']),
-            context: text, contribution: text, approach: z.array(topic).min(1),
-            outcome: text, evidence: text,
-            video: z.enum(['spatial-desktop', 'ai-prototyping']).optional(),
-            videoAlt: text.optional(),
-        }).strict().refine(project => Boolean(project.video) === Boolean(project.videoAlt), {
-            message: 'A recording and its accessible description must be provided together.',
-        })).min(1).refine(projects => new Set(projects.map(project => project.slug)).size === projects.length, {
+        projects: z.array(z.discriminatedUnion('stage', [caseStudy, placeholderProject])
+            .refine(project => Boolean(project.video) === Boolean(project.videoAlt), {
+                message: 'A recording and its accessible description must be provided together.',
+            }).refine(project => project.stage !== 'case-study'
+                || new Set(storyVisuals(project.story)).size === storyVisuals(project.story).length, {
+                message: 'Each composition belongs to one story moment.',
+            })).min(1).refine(projects => new Set(projects.map(project => project.slug)).size === projects.length, {
             message: 'Project slugs must be unique.',
         }),
     }).strict(),

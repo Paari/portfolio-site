@@ -6,27 +6,27 @@ const { past, projects } = content.portfolio;
 ---
 <Portfolio era="past" title={past.metaTitle} description={past.body}>
     <section class="page-intro container">
-        <span class="eyebrow">{past.eyebrow}</span>
-        <h1>{past.title}</h1>
+        <span class="eyebrow" data-scramble>{past.eyebrow}</span>
+        <h1 data-pixel-trace>{past.title}</h1>
         <div class="intro-columns"><p class="standfirst">{past.introduction}</p><p>{past.body}</p></div>
         <div class="chapter-jumps">
             <a class="text-link" href="#microsoft">{past.microsoft.title}<span aria-hidden="true"> ↓</span></a>
-            <a class="text-link" href="#clients">{past.clients.title}<span aria-hidden="true"> ↓</span></a>
+            <a class="text-link" href="#before-microsoft">{past.before.title}<span aria-hidden="true"> ↓</span></a>
         </div>
     </section>
     <section id="selected-work" class="container archive-section">
-        {(['microsoft', 'client'] as const).map(collection => {
-            const chapter = collection === 'microsoft' ? past.microsoft : past.clients;
-            return <section id={collection === 'microsoft' ? 'microsoft' : 'clients'} class="work-chapter">
-                <header class="work-chapter-heading"><h2>{chapter.title}</h2><p>{chapter.description}</p></header>
-                <div class="work-grid">{projects.filter(project => project.collection === collection).map(project => <WorkCard project={project}/>)}</div>
+        {(['microsoft', 'before'] as const).map(collection => {
+            const chapter = past[collection];
+            return <section id={collection === 'microsoft' ? 'microsoft' : 'before-microsoft'} class="work-chapter">
+                <header class="work-chapter-heading" data-pixel-host><h2 data-scramble data-pixel-trace>{chapter.title}</h2><p>{chapter.description}</p></header>
+                <div class="work-grid">{projects.filter(project => project.collection === collection).map(project => <WorkCard project={project} reveal/>)}</div>
             </section>;
         })}
     </section>
     <section id="journey" class="container journey-section">
         <div class="section-heading"><h2>{past.journey}</h2><p>{past.journeyIntro}</p></div>
         <ol class="timeline">{past.timeline.map(job => <li>
-            <span class="eyebrow">{job.period}</span>
+            <span class="eyebrow" data-scramble>{job.period}</span>
             <div><h3>{job.company}</h3><span class="role">{job.role}</span></div>
             <p>{job.description}</p>
         </li>)}</ol>

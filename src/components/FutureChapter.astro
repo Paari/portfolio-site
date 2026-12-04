@@ -1,5 +1,6 @@
 ---
 import TimeIllustration from './TimeIllustration.astro';
+import Words from './Words.astro';
 import { content } from '../site-content';
 interface Props { embedded?: boolean; }
 const { embedded = false } = Astro.props;
@@ -8,19 +9,19 @@ const Heading = embedded ? 'h2' : 'h1';
 const ConceptHeading = embedded ? 'h3' : 'h2';
 ---
 <section id="future" class="future-chapter" tabindex="-1" aria-labelledby="future-heading">
-    <header class="page-intro container future-intro">
-        <span class="eyebrow">{future.eyebrow}</span>
-        <Heading id="future-heading">{future.title}</Heading>
-        <div class="intro-columns"><p class="standfirst">{future.introduction}</p><p>{future.body}</p></div>
+    <header class="page-intro container future-intro" data-pixel-host>
+        <span class="eyebrow" data-scramble>{future.eyebrow}</span>
+        <Heading id="future-heading" data-pixel-trace>{future.title}</Heading>
+        <div class="intro-columns"><p class="standfirst" data-read-along><Words text={future.introduction}/></p><p>{future.body}</p></div>
     </header>
     <div class="container future-notebook">
-        {future.experiments.map(experiment => <section class="experiment">
+        {future.experiments.map(experiment => <section class="experiment" data-pixel-host>
             <div class="experiment-art" data-interactive-preview role="img" aria-label={future.illustration}>
                 <div class="preview-surface"><TimeIllustration kind={experiment.kind}/></div>
             </div>
             <div class="experiment-copy">
-                <span class="eyebrow">{experiment.number} / {future.status}</span>
-                <ConceptHeading>{experiment.title}</ConceptHeading><p class="question">{experiment.question}</p>
+                <span class="eyebrow" data-scramble>{experiment.number} / {future.status}{experiment.draft && <> / {content.portfolio.labels.draft}</>}</span>
+                <ConceptHeading data-pixel-trace>{experiment.title}</ConceptHeading><p class="question" data-read-along><Words text={experiment.question}/></p>
                 <p>{experiment.body}</p><p class="principle">{experiment.principle}</p>
             </div>
         </section>)}

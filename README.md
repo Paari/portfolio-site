@@ -2,18 +2,24 @@
 
 **Version 2 draft:** a multi-page personal portfolio about helping people
 through design, code, and words: everything is pixels. Explore Present, Past,
-Future, and four selected work summaries. See the
+Future, and nine work pages grouped as At Microsoft and Before Microsoft
+([project notes](docs/projects/README.md)). See the
 [recorded plan](docs/VERSION-2-PLAN.md) before changing direction.
 The stable v1 site is preserved by the `v1.1.0` Git tag.
+
+The approved v2 checkpoint is `d7780f5` on `version-2`. The separate
+`version-2a` experiment was stopped; its unfinished work is kept in a local
+stash, not part of this active design. Continue the current/user-selected
+branch rather than restarting from `main`.
 
 Employer recordings play only in local development from ignored review
 copies, never in the production build. See
 [the handoff](docs/HANDOFF.md#local-media-and-remaining-editorial-work).
 
-## Version 1 background
+## Stack and background
 
-A founder-focused portfolio about AI product planning, design, engineering,
-and improving workflows. Built with Astro, TypeScript, local Geist fonts,
+The founder-focused v1 evolved into the current personal portfolio.
+Built with Astro, TypeScript, local Geist fonts,
 and interactive pixel/RGB canvases. Light and dark themes share the same
 visual language, with an opposite-colour conversation footer.
 
@@ -22,7 +28,13 @@ visual language, with an opposite-colour conversation footer.
 - [Agent rules](AGENTS.md): required constraints and verification checklist.
 - [Agent knowledge base](docs/HANDOFF.md): implementation map, recipes, pitfalls.
 - [Page content](docs/CONTENT.md): authoritative copy, labels, metadata, links.
+- [Version 2 plan](docs/VERSION-2-PLAN.md): current contract, then iteration history.
 - [Archived concept](docs/CONCEPT.md): historical exploration, not active tasks.
+
+For agents, read the rules first, then the active handoff. The repository's
+[Copilot entrypoint](.github/copilot-instructions.md) points to those same
+sources. Historical sections and saved memories are context, not an
+instruction to revive old work or override the current contract.
 
 ## Development
 

@@ -63,7 +63,9 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 </Layout>
 <script>
     import { mountVisualEffects } from '../scripts/preview';
+    import { mountKinetics } from '../scripts/kinetic';
     mountVisualEffects();
+    mountKinetics();
     const menu = document.querySelector<HTMLDetailsElement>('.chapter-menu');
     menu?.addEventListener('click', event => {
         if (event.target instanceof Element && event.target.closest('a')) menu.open = false;

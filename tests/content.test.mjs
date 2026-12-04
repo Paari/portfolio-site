@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import sharp from 'sharp';
@@ -27,17 +28,21 @@ const pages = [
     { path: 'index.html', title: content.meta.title, era: 'present' },
     { path: 'past/index.html', title: p.past.metaTitle, era: 'past' },
     { path: 'future/index.html', title: p.future.metaTitle, era: 'future' },
-    ...p.projects.map(project => ({ path: `work/${project.slug}/index.html`, title: `${project.title} | Paritosh Pundir`, era: 'past' })),
+    ...p.projects.map(project => ({ path: `work/${project.slug}/index.html`, title: `${project.name} | Paritosh Pundir`, era: 'past' })),
 ].map(page => ({ ...page, html: read(page.path) }));
 const base = attributes(html.match(/<link\b[^>]*rel="manifest"[^>]*>/)[0]).href.replace(/site\.webmanifest$/, '');
 const main = markup => markup.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
+const startsGroup = (project, index) => index === 0 || p.projects[index - 1].collection !== project.collection;
+const chapterTitle = project => p.past[project.collection].title;
 const cardCopy = project => [
-    project.number, '↗', project.category, project.status, project.title, project.summary, p.labels.read, '↗',
+    project.number, '↗', `${project.name} / ${project.period}`, project.category, project.status,
+    project.title, project.summary, p.labels.read, '↗',
 ];
 const futureCopy = () => [
     p.future.eyebrow, p.future.title, p.future.introduction, p.future.body,
     ...p.future.experiments.flatMap(item => [
-        item.number, '/', p.future.status, item.title, item.question, item.body, item.principle,
+        item.number, '/', p.future.status, ...(item.draft ? ['/', p.labels.draft] : []),
+        item.title, item.question, item.body, item.principle,
     ]),
 ];
 const loadScript = (path, imports = {}) => {
@@ -63,10 +68,7 @@ test('the continuous home story matches the content document in narrative order'
         h.eyebrow, content.brand.name, h.firstLine, h.lastLine, h.introduction, s.pastPrompt, '↑',
         p.past.eyebrow, s.past, s.pastNote, s.futureShortcut, '↗', s.history, '↗',
         s.position, '1 /', p.projects.length, s.previous, s.next,
-        ...p.projects.flatMap(project => [
-            project.collection === 'microsoft' ? p.past.microsoft.title : p.past.clients.title,
-            ...cardCopy(project),
-        ]),
+        ...p.projects.flatMap((project, index) => [...(startsGroup(project, index) ? [chapterTitle(project)] : []), ...cardCopy(project)]),
         s.pivotLabel, s.pivotTitle, s.pivotBody, s.futurePrompt, '↓',
         ...futureCopy(),
         p.craft.heading, ...p.craft.steps.flatMap(step => [step.title, step.body]),
@@ -79,7 +81,10 @@ test('the rewind is progressive enhancement with native chapter and project navi
     for (let i = 1; i < order.length; i++) assert.ok(home.indexOf(order[i - 1]) < home.indexOf(order[i]));
     assert.doesNotMatch(home, /data-rewind-enhanced|class="time-portals"/);
     const slugs = [...home.matchAll(/class="work-card"[\s\S]*?<a href="[^"]*\/work\/([^/]+)\//g)].map(([, slug]) => slug);
-    assert.deepEqual(slugs, p.projects.map(project => project.slug));
+    assert.deepEqual(slugs, p.projects.map(project => project.slug), 'The home archive lists every project');
+    const starts = [...home.matchAll(/<p class="rewind-group-start"[^>]*>([\s\S]*?)<\/p>/g)].map(([, title]) => text(title));
+    assert.deepEqual(starts, p.projects.filter(startsGroup).map(chapterTitle), 'Each group is introduced once, in order');
+    assert.match(home, /<div class="rewind-group" aria-hidden="true" hidden>/);
     const controls = [...home.matchAll(/<button\b[^>]*data-rewind-(?:previous|next)[^>]*>/g)].map(([tag]) => attributes(tag));
     assert.equal(controls.length, 2);
     assert.ok(controls.every(button => button.type === 'button'));
@@ -280,9 +285,9 @@ test('archive renders every work card and the full source-backed timeline', () =
     const archive = pages.find(page => page.path === 'past/index.html');
     assert.equal(text(main(archive.html)), normalize([
         p.past.eyebrow, p.past.title, p.past.introduction, p.past.body,
-        p.past.microsoft.title, '↓', p.past.clients.title, '↓',
-        ...['microsoft', 'client'].flatMap(collection => {
-            const chapter = collection === 'microsoft' ? p.past.microsoft : p.past.clients;
+        p.past.microsoft.title, '↓', p.past.before.title, '↓',
+        ...['microsoft', 'before'].flatMap(collection => {
+            const chapter = p.past[collection];
             return [chapter.title, chapter.description,
                 ...p.projects.filter(project => project.collection === collection).flatMap(cardCopy)];
         }),
@@ -297,9 +302,9 @@ test('future distinguishes independent questions from delivered product work', (
     assert.match(text(main(future.html)), /Concepts, not client work/);
 });
 
-test('Microsoft and client work are distinct chapters, never mixed with independent concepts', () => {
+test('Microsoft and earlier work are distinct chapters, never mixed with independent concepts', () => {
     const archive = read('past/index.html');
-    for (const [collection, id] of [['microsoft', 'microsoft'], ['client', 'clients']]) {
+    for (const [collection, id] of [['microsoft', 'microsoft'], ['before', 'before-microsoft']]) {
         const chapter = archive.match(new RegExp(`<section\\b[^>]*id="${id}"[^>]*>([\\s\\S]*?)<\\/section>`))?.[1];
         assert.ok(chapter, `Missing ${collection} chapter`);
         const slugs = [...chapter.matchAll(/href="[^"]*\/work\/([^/]+)\//g)].map(([, slug]) => slug);
@@ -315,16 +320,74 @@ test('concept rationale and career history are readable without opening disclosu
     }
 });
 
-test('every work detail contains its contribution, approach, outcome, and evidence caveat', () => {
+test('every work detail contains its source-backed story, or an explicit placeholder notice', () => {
     for (const project of p.projects) {
         const page = pages.find(page => page.path === `work/${project.slug}/index.html`);
         const markup = text(main(page.html));
-        for (const value of [
-            project.title, project.category, project.role, project.status, project.summary,
-            project.context, project.contribution, ...project.approach.flatMap(step => [step.title, step.body]),
-            project.outcome, project.evidence,
-        ]) assert.ok(markup.includes(normalize(value)), `${project.slug}: missing ${value}`);
+        const values = [
+            project.name, project.title, project.category, project.role, project.period, project.status,
+            project.summary, project.context,
+        ];
+        if (project.stage === 'placeholder') {
+            values.push(p.labels.placeholder);
+            assert.doesNotMatch(main(page.html), /class="evidence"/, `${project.slug}: placeholders make no evidence claim`);
+        } else {
+            values.push(project.contribution, project.outcome, project.evidence,
+                ...project.story.flatMap(moment => [moment.date, moment.title, moment.body].filter(Boolean)),
+                ...(project.metrics ?? []).flatMap(metric => [metric.value, metric.label]),
+                ...(project.learnings ?? []).flatMap(step => [step.title, step.body]));
+            if (project.team) values.push(project.team);
+            if (project.question) values.push(p.labels.question, project.question);
+            if (project.challenge) values.push(p.labels.business, p.labels.people, p.labels.opportunity, ...Object.values(project.challenge));
+            for (const [label, items] of [[p.labels.skills, project.skills], [p.labels.tools, project.tools]]) {
+                if (items) values.push(label, ...items);
+            }
+            for (const moment of project.story) {
+                if (moment.stat) values.push(moment.stat.value, moment.stat.label);
+                if (moment.quote) values.push(moment.quote.text, moment.quote.source);
+            }
+            assert.doesNotMatch(markup, new RegExp(p.labels.placeholder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+        }
+        for (const value of values) assert.ok(markup.includes(normalize(value)), `${project.slug}: missing ${value}`);
         assert.match(page.html, /class="next-project"/);
+    }
+});
+
+test('slide compositions sit inside their story moments, local, described once, and cannot be zoomed', async () => {
+    const manifest = JSON.parse(readFileSync(new URL('../src/assets/work/compositions.json', import.meta.url), 'utf8'));
+    for (const project of p.projects.filter(project => project.stage === 'case-study')) {
+        const page = main(read(`work/${project.slug}/index.html`));
+        const moments = page.split(/<li class="story-moment"/).slice(1);
+        assert.equal(moments.length, project.story.length, `${project.slug}: one list item per story moment`);
+        for (const [index, moment] of project.story.entries()) {
+            assert.ok(text(moments[index]).includes(normalize(moment.title)), `${project.slug}: moments render in order`);
+            const groups = [...moments[index].matchAll(/<div class="composition"[^>]*>([\s\S]*?)<\/div>/g)];
+            assert.deepEqual(groups.map(([tag]) => attributes(tag.match(/<div\b[^>]*>/)[0])['aria-label']),
+                (moment.visuals ?? []).map(visual => visual.alt), `${project.slug}: compositions stay with "${moment.title}"`);
+            for (const [position, [, inner]] of groups.entries()) {
+                const items = manifest[moment.visuals[position].composition].items;
+                assert.equal((inner.match(/<img\b/g) ?? []).length, items.length, `${project.slug}: every slide piece is placed`);
+            }
+        }
+        const images = [...page.matchAll(/<img\b[^>]*>/g)].map(([tag]) => attributes(tag));
+        assert.equal(images.length > 0, project.story.some(moment => moment.visuals), `${project.slug}: shows slide visuals when it has them`);
+        const sources = new Set();
+        for (const image of images) {
+            assert.equal(image.alt, '', `${project.slug}: pieces are described by their composition`);
+            assert.ok(image.src.startsWith(base), `${project.slug}: ${image.src} ignores base`);
+            assert.ok(!image.src.startsWith('http'), `${project.slug}: visuals must be self-hosted`);
+            const metadata = await sharp(readFileSync(new URL(`../dist/${image.src.slice(base.length)}`, import.meta.url))).metadata();
+            assert.equal(metadata.format, 'webp');
+            assert.ok(metadata.width <= 1600, `${project.slug}: keep project visuals within 1600px`);
+            sources.add(image.src);
+        }
+        assert.equal(sources.size, images.length, `${project.slug}: each piece appears once`);
+        assert.doesNotMatch(page, /data-expand|data-loupe|<dialog\b|zoom-in/, `${project.slug}: visuals are not zoomable`);
+    }
+    const cards = [...main(html).matchAll(/<article class="work-card"[\s\S]*?<\/article>/g)].map(([card]) => card);
+    for (const [index, project] of p.projects.entries()) {
+        const cover = project.stage === 'case-study' && project.cover;
+        assert.equal(/<img\b[^>]*alt=""/.test(cards[index]), Boolean(cover), `${project.slug}: decorative cover only when supplied`);
     }
 });
 
@@ -372,10 +435,16 @@ test('internal links resolve to built routes or existing anchors under the deplo
     }
 });
 
-test('employer recordings and private source material cannot leak into the production build', () => {
+// Hashes of unconfirmed internal codenames and a private phone fragment, so this public test does not publish them.
+const blockedTerms = new Set(["d64d7197dff23532","c7f623bf946e4657","56bd0c039e278eba"]);
+
+test('employer recordings, internal codenames, and private contact details cannot leak into the production build', () => {
     for (const page of pages) {
-        assert.doesNotMatch(page.html, /<video\b|review-media\/|mailto:|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i);
-        assert.doesNotMatch(text(main(page.html)), /\b(?:e-hallpass|scrappi|ism)\b/i);
+        assert.doesNotMatch(page.html, /<video\b|review-media\/|mailto:|tel:|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i);
+        assert.doesNotMatch(text(page.html), /\+91/, `${page.path}: private contact detail`);
+        const tokens = text(page.html).toLowerCase().match(/[a-z]+|\d{5,}/g) ?? [];
+        const leaked = tokens.filter(token => blockedTerms.has(createHash('sha256').update(token).digest('hex').slice(0, 16)));
+        assert.deepEqual(leaked, [], `${page.path}: unpublished codename or contact detail`);
     }
     const files = readdirSync(new URL('../dist/', import.meta.url), { recursive: true });
     assert.ok(!files.some(file => /\.(mp4|mov|pdf)$/i.test(file) || file.startsWith('review-media/')));
@@ -424,4 +493,28 @@ test('browser and home-screen icon links resolve to real raster assets under the
         assert.equal(`${metadata.width}x${metadata.height}`, icon.sizes);
         assert.equal(metadata.hasAlpha, false);
     }
+});
+
+test('read-along statements keep their word spacing when split into spans', () => {
+    const statements = [p.story.pivotBody, p.future.introduction, ...p.future.experiments.map(item => item.question),
+        ...p.projects.flatMap(project => project.question ?? [])];
+    const rendered = pages.flatMap(page => [...page.html.matchAll(/<(p|blockquote)\b[^>]*data-read-along[^>]*>([\s\S]*?)<\/\1>/g)]
+        .map(([, , inner]) => normalize(decode(inner.replace(/<[^>]*>/g, '')))));
+    for (const statement of statements) assert.ok(rendered.includes(normalize(statement)), `Read-along lost spacing: ${statement}`);
+});
+
+test('composition edges break into a single ring of whole pixel cells', () => {
+    const { pixelEdgeRects, EDGE_KEEP } = loadScript('../src/scripts/pixel-edge.ts');
+    const [width, height, cell] = [1000, 360, 11];
+    const plain = value => JSON.parse(JSON.stringify(value));
+    const { cols, rows, depth, rects } = plain(pixelEdgeRects(width, height, cell, 7));
+    assert.equal(depth, 1, 'The edge is one pixel block deep');
+    assert.deepEqual(rects[0], [depth * cell, depth * cell, (cols - 2 * depth) * cell, (rows - 2 * depth) * cell], 'The interior stays solid');
+    assert.ok(rects.every(([x, y, w, h]) => x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= width + 1e-6 && y + h <= height + 1e-6));
+    const ringSize = ring => 2 * (cols - 2 * ring) + 2 * (rows - 2 * ring) - 4;
+    const kept = rects.slice(1).map(([x, y]) => Math.min(x / cell, y / cell, cols - 1 - x / cell, rows - 1 - y / cell));
+    const density = Array.from({ length: depth }, (_, ring) => kept.filter(value => value === ring).length / ringSize(ring));
+    assert.ok(density[0] > EDGE_KEEP[0] - .15 && density[0] < EDGE_KEEP[0] + .15, 'The edge keeps a balanced share of its pixels');
+    assert.deepEqual(plain(pixelEdgeRects(width, height, cell, 7).rects), rects, 'The pattern is stable for a frame');
+    assert.deepEqual(plain(pixelEdgeRects(40, 40, cell, 1).rects), [[0, 0, 40, 40]], 'Tiny frames stay whole');
 });
