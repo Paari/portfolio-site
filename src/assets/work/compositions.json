@@ -1056,5 +1056,581 @@
     "radius": 10
    }
   ]
+ },
+ "account-home/old-home": {
+  "width": 3961,
+  "height": 2391,
+  "items": [
+   {
+    "image": "account-home/old-home",
+    "x": 0,
+    "y": 0,
+    "w": 3961,
+    "h": 2391,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "account-home/north-star": {
+  "width": 878,
+  "height": 1054,
+  "items": [
+   {
+    "image": "account-home/north-star",
+    "x": 0,
+    "y": 0,
+    "w": 878,
+    "h": 1054,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "account-home/layout-skeletons": {
+  "width": 3789,
+  "height": 820,
+  "items": [
+   {
+    "image": "account-home/layout-skeletons",
+    "x": 0,
+    "y": 0,
+    "w": 3789,
+    "h": 820,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "account-home/layout-options": {
+  "width": 2550,
+  "height": 1798,
+  "items": [
+   {
+    "image": "account-home/layout-options",
+    "x": 0,
+    "y": 0,
+    "w": 2550,
+    "h": 1798,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "account-home/card-states": {
+  "width": 3757,
+  "height": 1760,
+  "items": [
+   {
+    "image": "account-home/card-states",
+    "x": 0,
+    "y": 0,
+    "w": 3757,
+    "h": 1760,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "account-home/interim": {
+  "width": 2814,
+  "height": 1518,
+  "items": [
+   {
+    "image": "account-home/interim-1",
+    "x": 0,
+    "y": 0,
+    "w": 1367,
+    "h": 1398,
+    "depth": 0,
+    "shadow": true,
+    "radius": 12
+   },
+   {
+    "image": "account-home/interim-2",
+    "x": 1447,
+    "y": 120,
+    "w": 1367,
+    "h": 1398,
+    "depth": 1,
+    "shadow": true,
+    "radius": 12
+   }
+  ]
+ },
+ "account-home/final": {
+  "width": 3213,
+  "height": 2701,
+  "items": [
+   {
+    "image": "account-home/final-1",
+    "x": 0,
+    "y": 0,
+    "w": 2753,
+    "h": 2701,
+    "depth": 0,
+    "shadow": true,
+    "radius": 16
+   },
+   {
+    "image": "account-home/final-2",
+    "x": 2513,
+    "y": 260,
+    "w": 700,
+    "h": 2321,
+    "depth": 1,
+    "shadow": true,
+    "radius": 28
+   }
+  ]
+ },
+ "ai-across-microsoft/surfaces": {
+  "width": 2400,
+  "height": 1400,
+  "items": [
+   {
+    "image": "ai-across-microsoft/web-account",
+    "x": 0,
+    "y": 0,
+    "w": 1226,
+    "h": 1400,
+    "depth": 0.3,
+    "shadow": false,
+    "radius": 0
+   },
+   {
+    "image": "ai-across-microsoft/windows-settings",
+    "x": 1000,
+    "y": 420,
+    "w": 1400,
+    "h": 881,
+    "depth": 0.7,
+    "shadow": true,
+    "radius": 8
+   }
+  ]
+ },
+ "ai-across-microsoft/first-cards": {
+  "width": 2400,
+  "height": 915,
+  "items": [
+   {
+    "image": "ai-across-microsoft/v1-weekly",
+    "x": 0,
+    "y": 0,
+    "w": 1150,
+    "h": 438,
+    "depth": 0.3,
+    "shadow": true,
+    "radius": 8
+   },
+   {
+    "image": "ai-across-microsoft/v1-pack",
+    "x": 1250,
+    "y": 100,
+    "w": 1150,
+    "h": 605,
+    "depth": 0.6,
+    "shadow": true,
+    "radius": 8
+   },
+   {
+    "image": "ai-across-microsoft/v1-healthy",
+    "x": 60,
+    "y": 520,
+    "w": 1150,
+    "h": 395,
+    "depth": 0.8,
+    "shadow": true,
+    "radius": 8
+   }
+  ]
+ },
+ "ai-across-microsoft/colour": {
+  "width": 2300,
+  "height": 838,
+  "items": [
+   {
+    "image": "ai-across-microsoft/row-brand",
+    "x": 0,
+    "y": 0,
+    "w": 2060,
+    "h": 244,
+    "depth": 0.3,
+    "shadow": false,
+    "radius": 0
+   },
+   {
+    "image": "ai-across-microsoft/row-copilot",
+    "x": 120,
+    "y": 300,
+    "w": 2060,
+    "h": 253,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   },
+   {
+    "image": "ai-across-microsoft/row-dark",
+    "x": 240,
+    "y": 610,
+    "w": 2060,
+    "h": 228,
+    "depth": 0.7,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "ai-across-microsoft/comparison": {
+  "width": 2400,
+  "height": 1010,
+  "items": [
+   {
+    "image": "ai-across-microsoft/version-one",
+    "x": 0,
+    "y": 0,
+    "w": 1050,
+    "h": 828,
+    "depth": 0.2,
+    "shadow": true,
+    "radius": 8
+   },
+   {
+    "image": "ai-across-microsoft/version-two",
+    "x": 675,
+    "y": 90,
+    "w": 1050,
+    "h": 825,
+    "depth": 0.5,
+    "shadow": true,
+    "radius": 8
+   },
+   {
+    "image": "ai-across-microsoft/proposal",
+    "x": 1350,
+    "y": 180,
+    "w": 1050,
+    "h": 830,
+    "depth": 0.8,
+    "shadow": true,
+    "radius": 8
+   }
+  ]
+ },
+ "ai-across-microsoft/harness": {
+  "width": 2400,
+  "height": 795,
+  "items": [
+   {
+    "image": "ai-across-microsoft/loop",
+    "x": 0,
+    "y": 5,
+    "w": 1108,
+    "h": 790,
+    "depth": 0.3,
+    "shadow": false,
+    "radius": 0
+   },
+   {
+    "image": "ai-across-microsoft/proof",
+    "x": 1200,
+    "y": 41,
+    "w": 1200,
+    "h": 718,
+    "depth": 0.7,
+    "shadow": true,
+    "radius": 8
+   }
+  ]
+ },
+ "ai-across-microsoft/any-model": {
+  "width": 2800,
+  "height": 1029,
+  "items": [
+   {
+    "image": "ai-across-microsoft/any-model",
+    "x": 0,
+    "y": 0,
+    "w": 2800,
+    "h": 1029,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "ai-across-microsoft/sketch-to-page": {
+  "width": 2400,
+  "height": 1140,
+  "items": [
+   {
+    "image": "ai-across-microsoft/sketch",
+    "x": 0,
+    "y": 140,
+    "w": 1300,
+    "h": 977,
+    "depth": 0.3,
+    "shadow": true,
+    "radius": 8
+   },
+   {
+    "image": "ai-across-microsoft/sketch-page",
+    "x": 1400,
+    "y": 0,
+    "w": 1000,
+    "h": 1140,
+    "depth": 0.7,
+    "shadow": true,
+    "radius": 8
+   }
+  ]
+ },
+ "ai-across-microsoft/states": {
+  "width": 2155,
+  "height": 1090,
+  "items": [
+   {
+    "image": "ai-across-microsoft/states",
+    "x": 0,
+    "y": 0,
+    "w": 2155,
+    "h": 1090,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "ai-across-microsoft/final-card": {
+  "width": 2100,
+  "height": 709,
+  "items": [
+   {
+    "image": "ai-across-microsoft/final-card",
+    "x": 0,
+    "y": 110,
+    "w": 1200,
+    "h": 490,
+    "depth": 0.3,
+    "shadow": true,
+    "radius": 8
+   },
+   {
+    "image": "ai-across-microsoft/share-dialog",
+    "x": 1300,
+    "y": 0,
+    "w": 800,
+    "h": 709,
+    "depth": 0.7,
+    "shadow": true,
+    "radius": 8
+   }
+  ]
+ },
+ "ai-across-microsoft/figma-bridge": {
+  "width": 2350,
+  "height": 994,
+  "items": [
+   {
+    "image": "ai-across-microsoft/figma-layers",
+    "x": 0,
+    "y": 0,
+    "w": 1150,
+    "h": 746,
+    "depth": 0.3,
+    "shadow": true,
+    "radius": 8
+   },
+   {
+    "image": "ai-across-microsoft/figma-card",
+    "x": 1250,
+    "y": 100,
+    "w": 1100,
+    "h": 894,
+    "depth": 0.7,
+    "shadow": true,
+    "radius": 8
+   }
+  ]
+ },
+ "canvas-desktop/window-search": {
+  "width": 1000,
+  "height": 582,
+  "items": [
+   {
+    "image": "canvas-desktop/window-search",
+    "x": 0,
+    "y": 0,
+    "w": 1000,
+    "h": 582,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "canvas-desktop/canvas": {
+  "width": 2400,
+  "height": 1184,
+  "items": [
+   {
+    "image": "canvas-desktop/spatial-hero",
+    "x": 0,
+    "y": 0,
+    "w": 1500,
+    "h": 903,
+    "depth": 0.3,
+    "shadow": false,
+    "radius": 0
+   },
+   {
+    "image": "canvas-desktop/overview",
+    "x": 1100,
+    "y": 400,
+    "w": 1300,
+    "h": 784,
+    "depth": 0.7,
+    "shadow": true,
+    "radius": 12
+   }
+  ]
+ },
+ "canvas-desktop/beyond": {
+  "width": 1000,
+  "height": 568,
+  "items": [
+   {
+    "image": "canvas-desktop/ar-desk",
+    "x": 0,
+    "y": 0,
+    "w": 1000,
+    "h": 568,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "windows-developer-experience/intro": {
+  "width": 1600,
+  "height": 1123,
+  "items": [
+   {
+    "image": "windows-developer-experience/intro",
+    "x": 0,
+    "y": 0,
+    "w": 1600,
+    "h": 1123,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "windows-developer-experience/composer": {
+  "width": 1022,
+  "height": 1110,
+  "items": [
+   {
+    "image": "windows-developer-experience/composer",
+    "x": 0,
+    "y": 0,
+    "w": 1022,
+    "h": 1110,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "windows-developer-experience/sandbox": {
+  "width": 1540,
+  "height": 742,
+  "items": [
+   {
+    "image": "windows-developer-experience/sandbox",
+    "x": 0,
+    "y": 0,
+    "w": 1540,
+    "h": 742,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "windows-developer-experience/context": {
+  "width": 2350,
+  "height": 1322,
+  "items": [
+   {
+    "image": "windows-developer-experience/recent-projects",
+    "x": 0,
+    "y": 0,
+    "w": 1200,
+    "h": 997,
+    "depth": 0.3,
+    "shadow": false,
+    "radius": 0
+   },
+   {
+    "image": "windows-developer-experience/setup-checklist",
+    "x": 1250,
+    "y": 140,
+    "w": 1100,
+    "h": 1182,
+    "depth": 0.7,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "windows-developer-experience/monitoring": {
+  "width": 1264,
+  "height": 1146,
+  "items": [
+   {
+    "image": "windows-developer-experience/monitoring",
+    "x": 0,
+    "y": 0,
+    "w": 1264,
+    "h": 1146,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "windows-developer-experience/switching": {
+  "width": 2400,
+  "height": 1196,
+  "items": [
+   {
+    "image": "windows-developer-experience/smart-group",
+    "x": 0,
+    "y": 0,
+    "w": 1500,
+    "h": 903,
+    "depth": 0.3,
+    "shadow": false,
+    "radius": 0
+   },
+   {
+    "image": "windows-developer-experience/back-to-flow",
+    "x": 1200,
+    "y": 380,
+    "w": 1200,
+    "h": 816,
+    "depth": 0.7,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
  }
 }

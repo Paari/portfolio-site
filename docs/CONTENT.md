@@ -45,7 +45,6 @@ portfolio:
     media: "Watch the walkthrough"
     mediaFallback: "Download the recording"
     diagram: "Explanatory illustration, not a product screenshot."
-    review: "Local review copy. Employer work; publication clearance required."
     pause: "Pause illustration"
     play: "Play illustration"
     role: "My role"
@@ -647,7 +646,7 @@ portfolio:
       kind: "spatial"
       art:
         kind: "canvas"
-        local: ["canvas-desktop/overview"]
+        images: ["canvas-desktop/overview"]
       context: "Windows is where people do their most parallel work, yet the way it arranges that work has barely changed in forty years. On the Windows Experience team, I explored how the desktop could understand what people are working on and help them stay focused."
       contribution: "I led the Spatial Desktop end to end, from research and interaction design to a working prototype, and presented it to Windows leadership. It is one thread of a wider exploration into how AI could reshape Windows."
       question: "What if your desktop remembered the work, not just the windows?"
@@ -723,19 +722,16 @@ portfolio:
           visuals:
             - composition: "canvas-desktop/window-search"
               alt: "A window switcher that searches open windows and filters them by context, such as development or documents."
-              local: true
         - title: "Let the screen become a viewport."
           body: "The desktop becomes a spatial canvas. The monitor is no longer the boundary; it is a viewport you pan across the canvas and zoom into whichever working group you need, while the others wait just out of view. Moving to a group brings its windows back exactly as you left them."
           visuals:
             - composition: "canvas-desktop/canvas"
               alt: "Windows stacked on a spatial canvas, and the same canvas zoomed out to show every working group at once."
-              local: true
         - title: "Take it past the edge of the display."
           body: "The concept goes further with an augmented-reality experience, where the workspace extends beyond the physical screen into the space around you. The canvas does not have to end where the monitor does."
           visuals:
             - composition: "canvas-desktop/beyond"
               alt: "A desk with windows from the canvas floating beyond the edges of the physical monitor."
-              local: true
         - title: "From concept to the next release."
           body: "I presented the Spatial Desktop to Windows leadership as a direction for the next generation of the desktop and windowing. It has since moved to the team responsible for that experience, which has taken it up as a feature set to explore for the next release of Windows."
       outcome: "The Spatial Desktop has moved from concept to exploration: the responsible Windows team has taken it up as a feature set for the next release. It is not a shipped feature, and no usage metric is claimed."
@@ -772,7 +768,7 @@ portfolio:
       kind: "intent"
       art:
         kind: "home"
-        local: ["account-home/final-1", "account-home/final-2"]
+        images: ["account-home/final-1", "account-home/final-2"]
       context: "The Microsoft account home page is where people land to manage their account, subscriptions, devices, and security, on the web and from Windows Settings."
       contribution: "As lead designer for Microsoft accounts on the web and in Windows Settings, I led the home page redesign with one other designer, in close partnership with our product manager, and used AI throughout to explore, prototype, and test ideas faster."
       question: "What if your account page knew why you came?"
@@ -798,7 +794,6 @@ portfolio:
           visuals:
             - composition: "account-home/old-home"
               alt: "Earlier versions of the account home page, annotated with where suggested actions and alerts competed."
-              local: true
         - date: "Jun 2026"
           title: "Map the jobs, not the menu."
           body: "We grounded the work in how people actually use their account and where they get stuck: digging for a failed payment, guessing how much storage is left, not knowing what a free account already includes. From those insights we wrote a customer job for each kind of account holder, from a brand-new free user to families, Xbox and Microsoft 365 subscribers, and privacy-minded people, each with a Given / When / Then and a success outcome."
@@ -808,14 +803,12 @@ portfolio:
           visuals:
             - composition: "account-home/north-star"
               alt: "A north-star wireframe of the home page: identity at the top, then a hero card and a grid of status cards."
-              local: true
         - date: "Jul 2026"
           title: "Take an in-between step."
           body: "Rather than wait for the full redesign, I refined the existing page for a better conversation: a benefits card with storage and free apps, suggested actions in plain language, rewards with visible progress, and fewer competing banners. It moved the experience forward while the larger system took shape."
           visuals:
             - composition: "account-home/interim"
               alt: "Two refined versions of the home page with a benefits card, suggested actions, and rewards."
-              local: true
         - date: "Jul 2026"
           title: "Explore wide, with AI in the loop."
           body: "With another designer and our product manager, I used AI to generate and prototype a wide range of layouts quickly, from bento grids and feeds to dashboards, magazines, and split focus, then reviewed them together and voted on what held up. To judge them, we sorted every card into three modes of attention: Attention for what is urgent, Discovery for what you could unlock, and Control for the calm management of what is yours."
@@ -825,24 +818,20 @@ portfolio:
           visuals:
             - composition: "account-home/layout-skeletons"
               alt: "Five layout skeletons for arranging home page cards."
-              local: true
             - composition: "account-home/layout-options"
               alt: "Generated layout options, with the strongest marked during review."
-              local: true
         - date: "Aug 2026"
           title: "One card system, every state."
           body: "I defined a card framework: a header with an icon, badge, and title; a body with a few rows of status or actions; and a footer with one primary and one persistent action. Subscription cards cover active, expiring, payment failed, and expired states across Personal, Family, and Premium plans, and adapt from PC to mobile. In-card actions align to the right, so people can scan their options quickly."
           visuals:
             - composition: "account-home/card-states"
               alt: "Subscription cards in every state across plans, beside device, suggested action, and offer cards."
-              local: true
         - date: "Sep 2026"
           title: "Let insight decide the order."
           body: "An insight layer drives the page. It reads where someone is in their plan and what they are likely to do next, then chooses and orders the cards so attention goes to what matters. A new free user sees the benefits they already have; a subscriber whose payment failed sees that first."
           visuals:
             - composition: "account-home/final"
               alt: "The personalized home page on desktop and mobile, led by a subscription card and suggested actions."
-              local: true
         - date: "Oct 2026"
           title: "Release the first step."
           body: "The personalized home page was released in October, the first part of a gradual redesign across Microsoft account experiences on the web and in Windows Settings."
@@ -879,7 +868,7 @@ portfolio:
       kind: "intent"
       art:
         kind: "usage"
-        local: ["ai-across-microsoft/final-card"]
+        images: ["ai-across-microsoft/final-card"]
       context: "Microsoft accounts is where people manage their subscriptions, storage, devices, and now their AI usage, on the web and in Windows Settings. Many products depend on it, and almost every team wants a place there to be discovered."
       contribution: "As lead designer for Microsoft accounts on the web and in Windows Settings, I was the alignment point for anything account-related. I guarded the accounts design system, managed stakeholders and product leaders, presented direction to groups of hundreds, and worked with designers from Outlook, Copilot, OneDrive, and others. I also set up an AI workflow that builds close-to-production components from the design system."
       question: "How do you keep one system coherent when every product wants a place in it?"
@@ -930,19 +919,16 @@ portfolio:
           visuals:
             - composition: "ai-across-microsoft/surfaces"
               alt: "The AI usage card on the Microsoft account subscriptions page and in Windows Settings."
-              local: true
         - title: "A small card with a lot riding on it."
           body: "As AI became part of Microsoft 365 and Copilot plans, people needed to see their AI usage where they manage their account, in a way that matched how Copilot itself shows it. The brief was simple to say and hard to do: how much is left, when it resets, and what you can do next. The first versions leaned on colour to tell every state apart."
           visuals:
             - composition: "ai-across-microsoft/first-cards"
               alt: "First versions of the AI usage card in healthy, approaching-limit, and add-on states."
-              local: true
         - title: "Even a colour takes a room."
           body: "Colour became the hardest decision. Coloured states looked flashy and created false urgency. We tried the accounts brand colours, Copilot's colours, lighter and darker greys for inactive states, and both themes, checking each for accessibility and for the dark Windows Settings environment. Every option had to work for the products on both sides, so even a bar colour took many rounds of alignment to finalise."
           visuals:
             - composition: "ai-across-microsoft/colour"
               alt: "The same card explored in accounts brand colours, Copilot colours, and dark mode for Windows Settings."
-              local: true
         - date: "Aug 2026"
           title: "Make the call, in the room."
           body: "I walked product leaders through how the card evolved: the first version's colour problem, the second version's crowded layout, and the proposal. We agreed on one calm palette, with urgency carried by the message, a warning glyph, and the percentage remaining instead of a recoloured bar; one clear action at a time; and the percentage remaining as the number people read first."
@@ -952,22 +938,18 @@ portfolio:
           visuals:
             - composition: "ai-across-microsoft/comparison"
               alt: "Version one, version two, and the proposal of the subscriptions page with the AI usage card."
-              local: true
         - title: "Build a harness, not a prompt."
           body: "Early AI-generated pages looked plausible but drifted: the component library was too big for a prompt, different models invented different UI, and results depended on who was prompting. I set up a workflow that only reuses what already exists. It retrieves real components from a catalogue of the design system, treats tokens and business rules as data, composes the page inside the real product shell, and checks it against a design-system gate before anything is shared. Teammates explored other approaches in parallel; mine brought the retrieval catalogue and the bridge to Figma, and we consolidated them into one loop."
           visuals:
             - composition: "ai-across-microsoft/harness"
               alt: "The governed loop from requirement to match, compose, review, and ship, and a page whose every region maps to a real component."
-              local: true
         - title: "Any model, the same page."
           body: "Because the system holds the line rather than the prompt, the same request produces the same on-spec page whichever AI model runs it. A requirement can be a sentence, a screenshot, or a whiteboard sketch: the workflow reads the layout and intent and maps each region to a real component."
           visuals:
             - composition: "ai-across-microsoft/any-model"
               alt: "The same subscriptions page produced by three different AI models."
-              local: true
             - composition: "ai-across-microsoft/sketch-to-page"
               alt: "A whiteboard sketch and the page the workflow built from it."
-              local: true
         - title: "From weeks to a week."
           body: "Initial concepts that took two to three weeks now take about a week, with more iterations and more scenarios covered in the same time. For the AI usage card, the workflow produced every state and interaction across plans, each with the reasoning behind its design decisions written beside it, which made reviews faster and the approved design easier to hand over."
           stat:
@@ -976,16 +958,13 @@ portfolio:
           visuals:
             - composition: "ai-across-microsoft/states"
               alt: "Generated AI usage card states, each annotated with why it looks the way it does."
-              local: true
             - composition: "ai-across-microsoft/final-card"
               alt: "The approved AI usage card on the subscriptions page, with its usage share dialog."
-              local: true
         - title: "A template others start from."
           body: "The workflow is still in use. Product managers use it to explore requirements, new designers use it to learn the system, and leadership uses it to try concepts and bring ideas to the team. Design and engineering now start new iterations from it, grounded in what we learn from user insights, and we are experimenting with bringing prototypes back into Figma with real components attached."
           visuals:
             - composition: "ai-across-microsoft/figma-bridge"
               alt: "A generated prototype brought into Figma, with its layers matched to design-system components."
-              local: true
       outcome: "Microsoft accounts kept one coherent system as AI arrived across products: an AI usage card agreed across partner teams and approved for development, guardrails that hold in Windows Settings and on the new home page, and an AI workflow that cut initial concepts from two to three weeks to about a week. No other usage or business metric is claimed."
       evidence: "Summarised from my design files, the AI workflow overview I presented to Windows leadership, and a recording of the workflow. Internal names are described in general terms, and employer visuals stay off the public site until publication is cleared."
       metrics:
@@ -1018,7 +997,7 @@ portfolio:
       kind: "making"
       art:
         kind: "terminal"
-        local: ["windows-developer-experience/composer"]
+        images: ["windows-developer-experience/composer"]
       context: "Windows already has what developers need: WSL for native Linux, Windows Sandbox for safe experiments, Hyper-V for virtualisation, and Microsoft 365 for the work around the code. Coming from a developer background, I explored how AI could tie these together so Windows works for developers, not just runs their tools."
       contribution: "I led the exploration, from framing the opportunity to designing the concepts and presenting them to the head of Windows. Some of its ideas are now in active Windows workstreams, and its most ambitious thread became the Spatial Desktop."
       question: "What if the OS managed your context, so you could stay in flow?"
@@ -1043,37 +1022,31 @@ portfolio:
           visuals:
             - composition: "windows-developer-experience/intro"
               alt: "The opening artwork from the presentation: a ribbon in the colours of Windows and Copilot."
-              local: true
         - title: "Turn intent into a working project."
           body: "A composer on the taskbar draws on recent activity across Copilot, the terminal, and WSL. Ask it to run a repo you found on GitHub, scan a project for vulnerabilities, or run the tests in a clean WSL copy of production. AI scaffolds the structure, dependencies, and tests, then provisions hosting, pipelines, and monitoring, so developers go from a blank folder to shipping without deployment expertise."
           visuals:
             - composition: "windows-developer-experience/composer"
               alt: "A Copilot composer on the taskbar with suggested developer tasks drawn from recent terminal, WSL, and Copilot activity."
-              local: true
         - title: "Disposable environments, managed by agents."
           body: "Developers need to isolate risky work, like testing installers, evaluating open source, or running untrusted code, but virtual machines are slow to set up and containers don't always isolate the whole OS. Here, agents create, use, and destroy isolated environments as a routine part of development: a script tested in Windows Sandbox, a dependency evaluated in a throwaway WSL distribution, parallel experiments in separate containers. The developer never manages their lifecycle."
           visuals:
             - composition: "windows-developer-experience/sandbox"
               alt: "A team conversation beside a terminal agent installing packages in a throwaway Linux environment."
-              local: true
         - title: "Let the OS manage your context."
           body: "The file system becomes aware of Git, reading branches and recent commits from your repositories. Code is linked to the tools that run it, related services are clustered into one project, and one click opens the exact apps, folders, and terminal commands a project needs. With a single request, an agent provisions a fresh desktop for a new project and ticks off its setup live from the taskbar, while your main workspace stays clean."
           visuals:
             - composition: "windows-developer-experience/context"
               alt: "Recent projects listed with their branch, last run, and apps, beside an agent's setup checklist running from the taskbar."
-              local: true
         - title: "Watch the pixels, not the logs."
           body: "Secondary tools such as log viewers, server dashboards, and legacy simulators can move to a headless desktop in the background. They run out of sight while the OS watches their rendered pixels; if an error appears or a status bar turns red, it alerts you, so critical failures are caught without taking up the screen."
           visuals:
             - composition: "windows-developer-experience/monitoring"
               alt: "A taskbar panel monitoring a live server from a background desktop and reporting two errors."
-              local: true
         - title: "Switch by task, and find your flow again."
           body: "Alt+Tab groups windows by project, so the React front end, the Node back end, and the localhost tab come back as one unit, and your whole mental model returns in one keystroke. When you drift into a chat or an email, the system senses the switch and offers Back to flow: one click minimises the off-topic windows and restores your exact layout."
           visuals:
             - composition: "windows-developer-experience/switching"
               alt: "Alt+Tab showing windows grouped by project, and a Back to flow prompt that restores a project layout."
-              local: true
         - title: "Take it to the head of Windows."
           body: "I presented the exploration to the head of Windows, with the Spatial Desktop as its most ambitious thread. Some aspects are now part of active Windows workstreams, and the Spatial Desktop is being explored for the next release."
       outcome: "The exploration gave Windows leadership a developer-first view of AI in the operating system. Some of its ideas are now in active workstreams. These are concepts, not shipped features, and no usage metric is claimed."

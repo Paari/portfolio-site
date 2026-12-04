@@ -533,14 +533,14 @@ test('every work detail contains its source-backed story, or an explicit placeho
     }
 });
 
-test('slide compositions sit inside their story moments, local, described once, and cannot be zoomed', async () => {
+test('slide compositions sit inside their story moments, described once, and cannot be zoomed', async () => {
     const manifest = JSON.parse(readFileSync(new URL('../src/assets/work/compositions.json', import.meta.url), 'utf8'));
     for (const project of p.projects.filter(project => project.stage === 'case-study')) {
         const page = main(read(`work/${project.slug}/index.html`));
         const moments = page.split(/<li class="story-moment"/).slice(1);
         assert.equal(moments.length, project.story.length, `${project.slug}: one list item per story moment`);
         for (const [index, moment] of project.story.entries()) {
-            const published = (moment.visuals ?? []).filter(visual => !visual.local);
+            const published = moment.visuals ?? [];
             assert.ok(text(moments[index]).includes(normalize(moment.title)), `${project.slug}: moments render in order`);
             const groups = [...moments[index].matchAll(/<div class="composition"[^>]*>([\s\S]*?)<\/div>/g)];
             assert.deepEqual(groups.map(([tag]) => attributes(tag.match(/<div\b[^>]*>/)[0])['aria-label']),
@@ -551,7 +551,7 @@ test('slide compositions sit inside their story moments, local, described once, 
             }
         }
         const images = [...page.matchAll(/<img\b[^>]*>/g)].map(([tag]) => attributes(tag));
-        assert.equal(images.length > 0, project.story.some(moment => moment.visuals?.some(visual => !visual.local)), `${project.slug}: shows published slide visuals when it has them`);
+        assert.equal(images.length > 0, project.story.some(moment => (moment.visuals ?? []).length > 0), `${project.slug}: shows published slide visuals when it has them`);
         const sources = new Set();
         for (const image of images) {
             assert.equal(image.alt, '', `${project.slug}: pieces are described by their composition`);
@@ -564,12 +564,12 @@ test('slide compositions sit inside their story moments, local, described once, 
         }
         assert.equal(sources.size, images.length, `${project.slug}: each piece appears once`);
         assert.doesNotMatch(page, /data-expand|data-loupe|<dialog\b|zoom-in/, `${project.slug}: visuals are not zoomable`);
-        assert.doesNotMatch(page, /local-work\//, `${project.slug}: employer visuals awaiting clearance stay out of production`);
     }
     const cards = [...main(html).matchAll(/<article class="work-card"[\s\S]*?<\/article>/g)].map(([card]) => card);
     for (const [index, project] of p.projects.entries()) {
-        const cover = project.stage === 'case-study' && project.cover;
-        assert.equal(/<img\b[^>]*alt=""/.test(cards[index]), Boolean(cover), `${project.slug}: decorative cover only when supplied`);
+        // A card shows a decorative image when it has a cover, or screenshots set into its card art.
+        const cover = project.stage === 'case-study' && (project.cover || project.art);
+        assert.equal(/<img\b[^>]*alt=""/.test(cards[index]), Boolean(cover), `${project.slug}: decorative images only when supplied`);
     }
 });
 
@@ -627,16 +627,20 @@ test('internal links resolve to built routes or existing anchors under the deplo
 // Hashes of unconfirmed internal codenames and a private phone fragment, so this public test does not publish them.
 const blockedTerms = new Set(["d64d7197dff23532","c7f623bf946e4657","56bd0c039e278eba","900816d53a4282ad"]);
 
-test('employer recordings, internal codenames, and private contact details cannot leak into the production build', () => {
+test('internal codenames and private contact details cannot leak into the production build, and recordings are cleared ones', () => {
     for (const page of pages) {
-        assert.doesNotMatch(page.html, /<video\b|review-media\/|mailto:|tel:|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i);
+        assert.doesNotMatch(page.html, /review-media\/|local-work\/|mailto:|tel:|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i);
         assert.doesNotMatch(text(page.html), /\+91/, `${page.path}: private contact detail`);
         const tokens = text(page.html).toLowerCase().match(/[a-z]+|\d{5,}/g) ?? [];
         const leaked = tokens.filter(token => blockedTerms.has(createHash('sha256').update(token).digest('hex').slice(0, 16)));
         assert.deepEqual(leaked, [], `${page.path}: unpublished codename or contact detail`);
     }
     const files = readdirSync(new URL('../dist/', import.meta.url), { recursive: true });
-    assert.ok(!files.some(file => /\.(mp4|mov|pdf)$/i.test(file) || file.startsWith('review-media/')));
+    // Only the cleared recordings named in CONTENT.md ship, each with its poster; no documents.
+    const media = files.filter(file => /\.(mp4|mov|pdf)$/i.test(file)).sort();
+    const videos = p.projects.flatMap(project => project.video ? [`media/${project.video}.mp4`] : []).sort();
+    assert.deepEqual(media, videos);
+    for (const video of videos) assert.ok(files.includes(video.replace(/\.mp4$/, '.jpg')), `${video}: missing poster`);
 });
 
 test('browser and home-screen icon links resolve to real raster assets under the deployment base', async () => {
@@ -720,7 +724,7 @@ test('composition edges dissolve gently through a narrow band of pixels, only fo
     const manifest = JSON.parse(readFileSync(new URL('../src/assets/work/compositions.json', import.meta.url), 'utf8'));
     for (const project of p.projects.filter(project => project.stage === 'case-study')) {
         const frames = [...main(read(`work/${project.slug}/index.html`)).matchAll(/<div class="composition-frame"([^>]*)>/g)].map(([, attrs]) => attrs.includes('data-pixel-edge'));
-        const expected = project.story.flatMap(moment => (moment.visuals ?? []).filter(visual => !visual.local)).map(visual => manifest[visual.composition].items.length > 1);
+        const expected = project.story.flatMap(moment => moment.visuals ?? []).map(visual => manifest[visual.composition].items.length > 1);
         assert.deepEqual(frames, expected, `${project.slug}: only multi-image groups dissolve`);
     }
 });

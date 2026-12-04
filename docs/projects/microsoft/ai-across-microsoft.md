@@ -45,9 +45,8 @@ leaders and large forums, the AI workflow). It is original, text-based, and publ
 
 ## Visuals
 
-Ten local compositions in `.local/work/ai-across-microsoft/` (manifest entries in
-`.local/work/compositions.json`), marked `local: true`. They render only on the dev
-server. Product-specific mechanics shown in them (limit types, packs, plans, prices)
+Ten compositions in `src/assets/work/ai-across-microsoft/` (entries in
+`src/assets/work/compositions.json`), cleared by the user and published. Product-specific mechanics shown in them (limit types, packs, plans, prices)
 are deliberately not described in the public copy until confirmed (question 38).
 
 ## Open questions

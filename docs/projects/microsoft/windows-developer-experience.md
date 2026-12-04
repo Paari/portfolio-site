@@ -46,7 +46,7 @@ terms on the site.
 
 ## Visuals
 
-Local, development-only compositions in `.local/work/windows-developer-experience/`:
+Published compositions in `src/assets/work/windows-developer-experience/`:
 `intro`, `composer`, `sandbox`, `context` (two images), `monitoring`, and
 `switching` (two images).
 

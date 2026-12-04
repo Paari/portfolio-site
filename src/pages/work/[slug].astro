@@ -5,7 +5,6 @@ import SystemMap from '../../components/SystemMap.astro';
 import SpatialCanvas from '../../components/SpatialCanvas.astro';
 import Words from '../../components/Words.astro';
 import { compositions, content, workImages } from '../../site-content';
-import { localComposition } from '../../local-work';
 import '../../styles/case-study.css';
 export function getStaticPaths() {
     return content.portfolio.projects.map(project => ({ params: { slug: project.slug }, props: { project } }));
@@ -23,15 +22,7 @@ const story = (study?.story ?? []).map(moment => {
     const [, month, year] = moment.date?.match(/^(?:(\S+)\s+)?(\d{4})$/) ?? [];
     return {
         ...moment, month, year,
-        // Local visuals are employer work kept out of production builds and git until cleared.
         visuals: (moment.visuals ?? []).flatMap(visual => {
-            if (visual.local) {
-                const layout = localComposition(visual.composition);
-                if (!layout) return [];
-                figure += 1;
-                const items = layout.items.map(item => ({ ...item, src: { src: `${base}local-work/${item.image}.webp`, width: Math.round(item.w), height: Math.round(item.h) } }));
-                return [{ ...visual, layout, items, number: String(figure).padStart(2, '0') }];
-            }
             const layout = compositions[visual.composition];
             if (!layout) throw new Error(`Missing composition ${visual.composition}`);
             figure += 1;
@@ -163,14 +154,13 @@ const nameChars = Math.max(6, ...project.name.split(/\s+/).map(word => word.leng
                 </li>)}</ol>
             </section>}
 
-            {project.video && import.meta.env.DEV && <section class="recording">
+            {project.video && <section class="recording">
                 <div class="section-heading"><h2>{labels.media}</h2></div>
                 {project.videoIntro && <p class="recording-intro">{project.videoIntro}</p>}
-                <video controls playsinline preload="none" poster={`${base}review-media/${project.video}.jpg`} aria-label={project.videoAlt}>
-                    <source src={`${base}review-media/${project.video}.mp4`} type="video/mp4"/>
-                    <a href={`${base}review-media/${project.video}.mp4`}>{labels.mediaFallback}</a>
+                <video controls playsinline preload="none" poster={`${base}media/${project.video}.jpg`} aria-label={project.videoAlt}>
+                    <source src={`${base}media/${project.video}.mp4`} type="video/mp4"/>
+                    <a href={`${base}media/${project.video}.mp4`}>{labels.mediaFallback}</a>
                 </video>
-                <p class="media-notice">{labels.review}</p>
             </section>}
             {study && <aside class="evidence"><h2 class="eyebrow">{labels.evidence}</h2><p>{study.evidence}</p></aside>}
             <a class="next-project" href={`${base}work/${next.slug}/`}>

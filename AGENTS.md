@@ -84,12 +84,14 @@ next?" and the Future scroll up normally again, never overlapping the veil. The 
 opening and keeps the flips and archive in normal flow. Preserve native links, focus/scroll cleanup, the
 semantic name fallback, and source-driven `portfolio.motion` labels.
 
-Employer recordings are local review material only, kept in ignored `.local/`.
-The development-only media plugin serves an explicit file allowlist; never
-copy these recordings or their posters into `public/` or production output
-without publication clearance. Employer case-study images follow the same rule:
-they live in `.local/work/` with their own `compositions.json`, are marked
-`local: true` in CONTENT.md, and render only on the development server.
+The user cleared the Microsoft case-study images and recordings for
+publication (a password layer may come later). Images live in
+`src/assets/work/<slug>/` like every other project (at most 1600px wide);
+web-compressed recordings with sound and their posters live in `public/media/`.
+Only recordings named by a project's `video` field may ship. Anything new from
+an employer still needs the user's explicit clearance before it is committed;
+uncleared sources stay in ignored `.local/`, and internal codenames stay off
+the site.
 
 ## 1. Work and commit safely
 

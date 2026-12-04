@@ -55,8 +55,8 @@ seed of the Fluid continuity concept.
   Each note lists its slide node IDs so the source can be re-checked.
 - **Microsoft work:** the earlier profile and the role history already on the site,
   plus your descriptions, design files, presentations, and research boards (each
-  note lists them). Local review recordings exist in ignored
-  `.local/review/`; they are development-only and not cleared for publication.
+  note lists them). The recordings and screenshots were cleared by the user
+  and are published (`public/media/`, `src/assets/work/`).
 - **Future:** your notes and briefs for each concept, your local NoDesign repository,
   and DoRemember's "The Vision" slide.
 

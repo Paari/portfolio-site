@@ -60,9 +60,9 @@ and a whole-canvas view. The groups are illustrative, not product UI.
 
 ## Visuals and media
 
-- Local, development-only compositions in `.local/work/canvas-desktop/`:
+- Published compositions in `src/assets/work/canvas-desktop/`:
   `window-search`, `canvas` (two images), and `beyond`.
-- Local, development-only recording with sound, introduced by `videoIntro`.
+- Published recording with sound (`public/media/spatial-desktop.mp4`), introduced by `videoIntro`.
 
 ## Open
 

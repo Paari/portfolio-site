@@ -40,12 +40,10 @@
 Hero figures: 4 months (first exploration to release), 13 customer jobs, 1 card system.
 These are process facts, not business metrics; none are claimed.
 
-## Visuals (local only, pending clearance)
+## Visuals
 
-Employer visuals are **not published**. They live in the git-ignored `.local/work/`
-folder with their own `.local/work/compositions.json`, are served only by the
-development server at `/local-work/`, and are marked `local: true` in CONTENT.md.
-Production builds and this public repository never contain them (a test checks this).
+Cleared by the user and published from `src/assets/work/account-home/`, with
+entries in `src/assets/work/compositions.json`.
 
 | Composition | Figma source | Story moment |
 | --- | --- | --- |
@@ -57,11 +55,8 @@ Production builds and this public repository never contain them (a test checks t
 | `card-states` | Personalized Homepage / "Different card states" (`6670:151325`) | Aug 2026, One card system, every state |
 | `final` | Personalized Homepage / "Experiment #1" mock + mobile (`6470:121285`, `6481:221419`) | Sep 2026, Let insight decide the order |
 
-The local build keys out the grey Figma canvas (neutral greys connected to
-the export border become transparent), so only the screens remain.
-
-To publish once cleared: move the pieces to `src/assets/work/account-home/`, merge
-their entries into `src/assets/work/compositions.json`, and remove `local: true`.
+The exports key out the grey Figma canvas (neutral greys connected to the
+export border become transparent), so only the screens remain.
 
 ## Kept out on purpose
 

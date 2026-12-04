@@ -31,10 +31,8 @@ export const compositions = z.record(z.string(), z.object({
         depth: z.number().min(0).max(1), shadow: z.boolean(), radius: z.number().min(0),
     }).strict()).min(1),
 }).strict()).parse(compositionData);
-// Local visuals are employer work awaiting publication clearance: they live in ignored .local/work and
-// render only on the development server (see src/local-work.ts), so they are never validated here.
-const visual = z.object({ composition: text, alt: text, local: z.literal(true).optional() }).strict()
-    .refine(item => item.local || item.composition in compositions, item => ({
+const visual = z.object({ composition: text, alt: text }).strict()
+    .refine(item => item.composition in compositions, item => ({
         message: `Missing composition ${item.composition} in src/assets/work/compositions.json`,
     }));
 const projectBase = {
@@ -80,11 +78,10 @@ const caseStudy = z.object({
     metrics: z.array(z.object({ value: text, label: text }).strict()).optional(),
     learnings: z.array(topic).optional(),
     cover: workImage.optional(),
-    // Card art for work whose images await clearance: a vector scene, with local screenshots set into it on the
-    // development server only.
+    // Card art: a vector scene with one or two screenshots set into it.
     art: z.object({
         kind: z.enum(['canvas', 'home', 'usage', 'terminal']),
-        local: z.array(z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/)).min(1).max(2),
+        images: z.array(workImage).min(1).max(2),
     }).strict().optional(),
     system: systemMap.optional(),
     canvas: spatialCanvas.optional(),
@@ -204,7 +201,7 @@ const schema = z.object({
             skip: text, navigation: text, talk: text, selected: text, allWork: text,
             back: text, read: text, context: text, contribution: text, approach: text,
             outcome: text, evidence: text, next: text, media: text, mediaFallback: text,
-            diagram: text, review: text, pause: text, play: text,
+            diagram: text, pause: text, play: text,
             chapters: text, choose: text, thinking: text,
             role: text, period: text, team: text, impact: text,
             learnings: text, placeholder: text, draft: text,

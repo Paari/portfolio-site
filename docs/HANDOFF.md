@@ -336,33 +336,23 @@ the Microsoft summaries. The user authorized naming the pre-Microsoft projects.
 The supplied screenshot corroborates the Microsoft role progression; use
 Present for the ongoing role rather than claiming a future departure occurred.
 
-Review copies and JPEG posters are prepared in ignored `.local/review/`:
-`spatial-desktop`, `ai-prototyping`, and `ai-workflow`. Keep their audio:
-`spatial-desktop.mp4` is an unmodified copy of the supplied `canvas-desktop.mp4`,
-because an earlier transcode had dropped its sound. Employer case-study
-images (Microsoft account home, AI across Microsoft products, Canvas desktop, and
-Developer experience on Windows) live in `.local/work/` with their own
-`compositions.json`; story visuals marked `local: true` render only in
-development via `src/local-work.ts` (which re-reads the manifest when it
-changes) and `/local-work/`. They are review
-derivatives of the user-supplied recordings, not public assets. Production
-builds render an evidence notice instead of video. The Vite plugin in
-`scripts/review-media.mjs` serves only these named files during development,
-with byte ranges for seeking. It returns explicit 404s if copies are absent.
+The user cleared the Microsoft work for publication. Recordings ship from
+`public/media/` (`spatial-desktop`, `ai-prototyping`, `ai-workflow`, each with a
+`.jpg` poster), compressed for the web with their audio kept: the canvas
+desktop video at 1080p/30fps (H.264 CRF 25, AAC 128k, faststart). Keep audio
+when re-encoding; an earlier transcode once dropped it. The originals stay in
+ignored `.local/review/`. Employer case-study images (account home, AI across
+Microsoft, Canvas desktop, Developer experience on Windows) live in
+`src/assets/work/<slug>/` with their entries in the shared
+`compositions.json`, resized to at most 1600px wide. The dev-only
+`local-work` and `review-media` plumbing was removed.
 
 Work cards show a project's Figma-derived `cover` when it has one, greyscale
 until hover or focus. Microsoft work without a publishable cover uses `art`
 (`ProjectArt.astro`): a project-specific vector scene (canvas, home, usage, or
-terminal) whose screens show the local screenshots named in `art.local` on the
-development server only, and a vector rendering of the same screens in
-production. Anything else uses the explanatory diagrams. Private
-recordings/posters stay on the development-only review pages; do not promote
-incidental employer screens into public thumbnails.
-
-To reproduce locally on another machine, obtain cleared review copies and
-place matching `.mp4` and `.jpg` files in `.local/review/`; do not commit them.
-The page content describes the recording's purpose; review copies keep their
-sound, with native controls, no autoplay, and no eager video download.
+terminal) whose screens show the screenshots named in `art.images`. Anything
+else uses the explanatory diagrams. Recordings keep their sound, with native
+controls, no autoplay, and no eager video download (`preload="none"`).
 
 Next editorial iteration: answer the remaining `docs/projects/QUESTIONS.md`
 items and adjust case-study copy. Future concepts are independent ideas, not
