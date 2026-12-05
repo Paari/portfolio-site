@@ -232,8 +232,11 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
     .rewind-invitation-arrow { animation: invitation-rise 1.6s steps(4, end) infinite; }
     @keyframes invitation-rise { 50% { translate: 0 calc(var(--pixel-size, 8px) * -.5); } }
 }
-/* clip, not hidden: a hidden box can still be scrolled, and jumping to #work-<slug> scrolled it, offsetting the cards. */
-.rewind-archive[data-rewind-enhanced] .rewind-window { height: 100%; overflow: clip; }
+/* clip, not hidden: a hidden box can still be scrolled, and jumping to #work-<slug> scrolled it, offsetting the cards.
+   A clipping box (unlike a scroller) keeps its content height as its minimum, so the row and the window are held to
+   the stage explicitly; otherwise the window grew to the whole track and the cards covered the footer's links. */
+.rewind-archive[data-rewind-enhanced] .rewind-stage { grid-template-rows: minmax(0, 1fr); }
+.rewind-archive[data-rewind-enhanced] .rewind-window { height: 100%; min-height: 0; overflow: clip; }
 .rewind-archive[data-rewind-enhanced] .rewind-track { display: flex; flex-direction: column-reverse; will-change: transform; }
 .rewind-archive[data-rewind-enhanced] .rewind-panel { flex: 0 0 var(--rewind-height); min-height: 0; display: flex; flex-direction: column; justify-content: center; border: 0; padding-block: 32px; }
 .rewind-archive[data-rewind-enhanced] .work-image { height: min(43svh, 380px); }
