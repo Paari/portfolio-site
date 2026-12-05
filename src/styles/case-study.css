@@ -12,11 +12,6 @@
 }
 .case-study .back-link { display: inline-block; padding-block: 8px; }
 
-/* Reading progress: whole pixel steps, with one RGB cell leading. */
-.case-progress { position: sticky; top: var(--story-header); z-index: 30; overflow: clip; height: calc(var(--cell) * .25); margin-bottom: calc(var(--cell) * -.25); pointer-events: none; }
-.case-progress span { position: relative; display: block; width: 0; height: 100%; background: var(--ink); }
-.case-progress span::after { content: ''; position: absolute; top: 0; left: 100%; width: var(--cell); height: 100%; background: rgb(var(--r)); opacity: 0; }
-[data-progress-ready] .case-progress span::after { opacity: 1; }
 
 /* Hero */
 .case-hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); padding-top: clamp(32px, 5vw, 64px); }

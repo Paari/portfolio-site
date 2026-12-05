@@ -7,23 +7,16 @@ export function mountCaseStudy() {
     if (!root) return;
     const cell = pixelCell;
 
-    // Scroll: stepped reading progress and the story rail.
-    const bar = root.querySelector<HTMLElement>('.case-progress span');
+    // Scroll: the story rail. Reading progress is the header's pixel edge, shared with every page.
     const story = root.querySelector<HTMLElement>('[data-story]');
     const rail = story?.querySelector<HTMLElement>('ol');
     const moments = [...root.querySelectorAll<HTMLElement>('.story-moment')];
     if (story) story.dataset.storyEnhanced = '';
-    root.dataset.progressReady = '';
     let frame = 0;
     const update = () => {
         frame = 0;
         const size = cell();
         const view = innerHeight;
-        if (bar) {
-            const rect = root.getBoundingClientRect();
-            const progress = clamp(rect.height > view ? -rect.top / (rect.height - view) : 1);
-            bar.style.width = `${Math.floor(progress * (root.clientWidth - size) / size) * size}px`;
-        }
         if (rail) {
             const line = view * .45;
             const rect = rail.getBoundingClientRect();

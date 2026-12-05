@@ -47,6 +47,25 @@ export const smooth = (e0: number, e1: number, x: number) => {
 };
 export const easeOut = (t: number) => 1 - Math.pow(1 - clamp(t), 3);
 
+// Follows a scroll-driven value smoothly: each wheel notch glides instead of jumping. The easing is time-based
+// (an exponential approach with time constant `tau` seconds), so it lags by the same amount at any frame rate and
+// never overshoots or catches up in a burst. Jumps larger than `jump` (anchor links, Previous/Next) snap.
+export function scrollFollower(tau = 0.11, jump = Infinity) {
+    let value: number | undefined;
+    let last = 0;
+    return {
+        step(target: number, now: number, epsilon: number) {
+            const elapsed = Math.min(0.1, (now - last) / 1000);
+            last = now;
+            if (value === undefined || Math.abs(target - value) > jump) value = target;
+            else value += (target - value) * (1 - Math.exp(-elapsed / tau));
+            if (Math.abs(target - value) < epsilon) value = target;
+            return value;
+        },
+        set(target: number) { value = target; last = performance.now(); },
+    };
+}
+
 export const POINTER_GRID = { cols: 18, rows: 21, fill: 0.86 } as const;
 export const measurePointerCell = (width: number, height: number) =>
     Math.max(8, Math.floor(Math.min(width / POINTER_GRID.cols, height / POINTER_GRID.rows)));

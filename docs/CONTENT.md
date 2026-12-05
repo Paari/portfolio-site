@@ -142,6 +142,11 @@ portfolio:
   journey:
     from: "That's me."
     title: "Let me take you back in time, through my journey."
+  # EXPERIMENT: the journey summary before the archive. Delete this block to remove it (see journey-summary.ts).
+  journeySummary:
+    eyebrow: "The journey so far"
+    years: "years of making things"
+    since: "Since"
   home:
     eyebrow: "Design x Engineering x Words"
     firstLine: "Solving problems,"

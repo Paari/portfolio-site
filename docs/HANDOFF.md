@@ -52,14 +52,16 @@ this update document the tagged v1 implementation, not v2's page structure.
   time, against the scroll: the column-reversed track moves down as you scroll
   (`trackOffset`), so content arrives from above. The scroll is a sequence of
   one-stage steps (`rewindSteps`/`rewindState`): a prelude where the journey
-  invitation (`.rewind-invitation`, `portfolio.journey.title`) sinks away on
-  its own; a veil step where, only once it has gone, the past arrives and the
-  rail appears; per group, an intro where `.rewind-intro` drops the title
+  invitation (`.rewind-invitation`, `portfolio.journey.title`) sinks away and
+  the past starts arriving as it is almost gone (the user wanted no wait); a
+  veil step where the past finishes arriving and the rail appears; per group, an intro where `.rewind-intro` drops the title
   into the middle and then moves and scales it onto the rail's group title
   while the previous cards sink and the group's first card descends; one step
   per project; an outro where the last cards sink, the rail fades, and the past
-  clears; and an empty rest step, so the pivot only scrolls up once the past
-  has fully cleared and never overlaps the veil. A group's last card never holds: it keeps
+  clears within its first half; the pinned stage lets go just after that
+  (`OUTRO_END`), so the pivot scrolls up right after the past has cleared, never overlapping
+  the veil and without a blank screen (the user found the old gap read as the
+  site ending). A group's last card never holds: it keeps
   moving through its step and fades as it goes (`LAST_TRAVEL`). Past the
   invitation the past arrives pixel by pixel: `.past-veil`, a fixed canvas,
   fills with squares of the theme's `--past-tone` in a random, top-first order
@@ -68,6 +70,26 @@ this update document the tagged v1 implementation, not v2's page structure.
   the outro. Cards are centred in the stage. A test checks visible cards never move
   up while scrolling down. The wheel is
   never intercepted. Small/short/reduced-motion screens get normal document flow.
+- EXPERIMENT, easy to remove: `src/components/JourneySummary.astro` and
+  `src/scripts/journey-summary.ts` (optional `portfolio.journeySummary`). After
+  the past's veil, two archive steps show the whole career clubbed by company
+  (Microsoft, Rubico, Independent, from `past.timeline`): it fades in over
+  the end of the veil and holds on the present year, then a big pixel year
+  flips back to the first year while a playhead lights each lane, the total
+  ("15 years of making things, since 2011") appears. Then it zooms into the
+  Microsoft years without scaling: the blue mark widens in its own row until it
+  spans the stage, breaking into smaller squares (no large block of colour, as
+  the user asked), staying below the year; everything else steps back,
+  and the year flips forward to when it began. The year then drifts onto "At
+  Microsoft." (already set in the middle behind the past-toned backdrop),
+  shrinking to its size, while the summary breaks into pixels over it, so
+  2025 pixels into Microsoft. "Present" is the reader's today: the build renders the
+  summary for no-JavaScript readers and the browser re-renders it with the
+  current date (`summaryMarkup`), so the year rolls over without a rebuild.
+  Static summary on small screens and with reduced motion. To remove: delete those two
+  files, the `<JourneySummary/>` line, the content block and schema line, and
+  the tests marked EXPERIMENT; the archive only adds its steps when the
+  component is on the page.
 - `src/components/FutureChapter.astro`: shared concepts on home and the
   dedicated Future route. Each concept has a large pixel number in its colour
   (CSS `attr(data-number)`, so no extra text), its title in pixel type, the
@@ -271,8 +293,11 @@ and only one beat is visible at a time. The script builds a timeline in pixels
 vertical scroll through whatever is taller than the stage above the desk
 (beats are centred and normally fit), another settle, and the move to the next beat (about 0.57 of a
 screen, so the next beat glides in); it sets the scroll length to match.
-Progress follows the scroll exactly and is read live each frame: easing it
-made the beats lag and then jump to catch up. Dissolve masks are pre-decoded
+Progress is read live each frame, then eased by `scrollFollower` (pixel.ts):
+a time-based exponential approach (0.12s) so mouse-wheel notches glide instead
+of jumping, with no per-frame lerp (that once lagged, then jumped). Holds are
+short and hand-overs long and near-linear, so the scene moves at a steady rate
+with the scroll. The archive uses the same follower; large jumps snap. Dissolve masks are pre-decoded
 blob URLs, so swapping levels mid-scroll does not stall a frame. The next beat waits off the right edge; a leaving beat
 shrinks toward the cursor's centre, in both axes, so content above or below
 the stage also gathers into the shape, and breaks into pixels: cached masks

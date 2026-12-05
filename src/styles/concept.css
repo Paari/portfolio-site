@@ -4,7 +4,6 @@
 .concept-study[data-channel="r"] { --concept-rgb: var(--r); --concept-color: var(--r-text); }
 .concept-study[data-channel="g"] { --concept-rgb: var(--g); --concept-color: var(--g-text); }
 .concept-study .case-index { color: var(--concept-color); }
-.concept-study .case-progress span::after { background: rgb(var(--concept-rgb)); }
 
 .concept-study .concept-problem { max-width: 32ch; margin: 0; font-size: clamp(1.6rem, 3.2vw, 3.1rem); line-height: 1.12; letter-spacing: -.045em; color: var(--ink); }
 .concept-study .concept-ambition { margin: 0; }

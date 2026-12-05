@@ -1,0 +1,73 @@
+---
+// EXPERIMENT: the journey summary, a quick glance at the whole career before the archive reaches Microsoft.
+// To remove it, see the note at the top of src/scripts/journey-summary.ts. The build renders it for no-JavaScript
+// readers; the browser renders it again with today's date, so "Present" and the last year never go stale. On small
+// screens and with reduced motion it is a static summary above the archive.
+import { presentYear, summaryMarkup } from '../scripts/journey-summary';
+import { content } from '../site-content';
+const copy = content.portfolio.journeySummary;
+const timeline = content.portfolio.past.timeline.map(({ period, company }) => ({ period, company }));
+const present = presentYear(new Date());
+---
+{copy && <section class="journey-summary" data-journey-summary data-present={present} data-timeline={JSON.stringify(timeline)}
+    data-copy={JSON.stringify({ years: copy.years, since: copy.since })} aria-labelledby="journey-summary-title">
+    <p class="eyebrow" id="journey-summary-title">{copy.eyebrow}</p>
+    <div class="js-body" set:html={summaryMarkup(timeline, present, copy)}></div>
+</section>}
+
+<style is:global>
+    /* Static by default: a compact summary above the archive. */
+    .journey-summary { grid-column: 1 / -1; display: grid; gap: 20px; margin-bottom: clamp(32px, 5vw, 64px); --name: clamp(6rem, 11vw, 9rem); --cell: 8px; }
+    .journey-summary .eyebrow { margin: 0; color: var(--ink-soft); }
+    .js-head-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; }
+    .js-year { display: flex; margin: 0; font-family: var(--font-pixel); font-size: clamp(4rem, 13vw, 12rem); line-height: .8; letter-spacing: -.04em; color: var(--ink); perspective: 600px; }
+    .js-year span { display: inline-block; transform-origin: 50% 50%; }
+    .js-stat { display: grid; grid-template-columns: auto auto; align-items: baseline; column-gap: 12px; margin: 0; }
+    .js-stat strong { grid-row: span 2; font-family: var(--font-pixel); font-size: clamp(3rem, 6vw, 5rem); font-weight: 400; line-height: .85; color: rgb(var(--b)); }
+    .js-stat span { font-size: 1rem; color: var(--ink); }
+    .js-stat .js-since { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+    .js-chart { --plot: calc(100% - var(--name)); position: relative; display: grid; gap: 10px; }
+    .js-lanes { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .js-lane { --channel: var(--ink-rgb); display: grid; grid-template-columns: var(--name) minmax(0, 1fr); align-items: center; }
+    .js-lane[data-channel="r"] { --channel: var(--r); }
+    .js-lane[data-channel="g"] { --channel: var(--g); }
+    .js-lane[data-channel="b"] { --channel: var(--b); }
+    .js-lane-name { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+    .js-track { position: relative; height: calc(var(--cell) * 2 + 3px); }
+    /* A span is a row of pixels: dim outlines everywhere, lit in its lane's colour once the playhead has passed. */
+    .js-span { position: absolute; top: 0; bottom: 0; left: calc(var(--from) * 100%); width: calc((var(--to) - var(--from)) * 100%);
+        background: repeating-linear-gradient(90deg, rgb(var(--ink-rgb) / .16) 0 var(--cell), transparent var(--cell) calc(var(--cell) + 3px)); }
+    .js-span::after { content: ''; position: absolute; inset: 0;
+        background: repeating-linear-gradient(90deg, rgb(var(--channel)) 0 var(--cell), transparent var(--cell) calc(var(--cell) + 3px));
+        clip-path: inset(0 0 0 clamp(0%, (var(--head) - var(--from)) / (var(--to) - var(--from)) * 100%, 100%)); }
+    .js-axis { position: relative; height: 26px; margin-left: var(--name); border-top: 3px dotted rgb(var(--ink-rgb) / .3); }
+    .js-axis i { position: absolute; top: -3px; left: calc(var(--at) * 100%); width: 3px; height: 7px; background: rgb(var(--ink-rgb) / .4); }
+    .js-axis i[data-label]::after { content: attr(data-label); position: absolute; top: 10px; left: 0; translate: -50% 0; font-family: var(--font-mono); font-size: .6rem; color: var(--ink-soft); }
+    .js-playhead { display: none; }
+
+    /* In the archive's time travel: it covers the stage in the past's tone, the playhead moving back through the
+       years, and finally breaks into pixels (masks set by journey-summary.ts) over the first group title behind it. */
+    .rewind-archive[data-rewind-enhanced] .journey-summary {
+        position: absolute; inset: 0; z-index: 6; align-content: center; gap: clamp(20px, 3svh, 36px); margin: 0; pointer-events: none;
+        overflow: hidden; background: var(--past-tone); opacity: var(--js-in, 0); visibility: hidden; --cell: 10px;
+        -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    }
+    .rewind-archive[data-rewind-enhanced] .js-stat { opacity: min(var(--js-stat, 0), calc(1 - var(--js-zoom, 0) * 2.5)); translate: 0 calc((1 - var(--js-stat, 0)) * 12px); }
+    /* The blue mark widening: its pixels split into rows of small squares too (journey-summary.ts shrinks --cell). */
+    .rewind-archive[data-rewind-enhanced] .journey-summary[data-breaking] .js-lane:first-child .js-span {
+        -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 var(--cell), transparent var(--cell) calc(var(--cell) + 3px));
+        mask-image: repeating-linear-gradient(to bottom, #000 0 var(--cell), transparent var(--cell) calc(var(--cell) + 3px));
+    }
+    .rewind-archive[data-rewind-enhanced] .js-year { will-change: transform; }
+    /* As it zooms into the blue mark, everything else steps back; the year keeps flipping toward when it began. */
+    .rewind-archive[data-rewind-enhanced] :is(.journey-summary > .eyebrow, .js-lane-name, .js-axis, .js-playhead, .js-lane:not(:first-child)) {
+        opacity: calc(1 - var(--js-zoom, 0) * 2.5);
+    }
+    .rewind-archive[data-rewind-enhanced] .js-playhead {
+        display: block; position: absolute; top: -10px; bottom: 0; left: calc(var(--name) + var(--head) * var(--plot)); width: 3px; translate: -1px 0;
+        background: repeating-linear-gradient(to bottom, rgb(var(--r)) 0 3px, transparent 3px 6px);
+    }
+    @media (max-width: 700px) {
+        .journey-summary { --name: 6rem; --cell: 5px; }
+    }
+</style>

@@ -65,7 +65,9 @@ const loadScript = (path, imports = {}) => {
 test('the continuous home story matches the content document in narrative order', () => {
     const h = p.home;
     const s = p.story;
-    assert.equal(text(main(html)), normalize([
+    // EXPERIMENT: the journey summary is checked on its own below.
+    const story = main(html).replace(/<section\b[^>]*data-journey-summary[\s\S]*?<\/section>/, '');
+    assert.equal(text(story), normalize([
         h.eyebrow, content.brand.name, h.firstLine, h.lastLine, h.introduction, h.scrollCue,
         p.about.eyebrow, p.about.title, p.about.intro,
         ...p.about.steps.flatMap(step => [step.label, step.word, step.statement, step.body,
@@ -321,7 +323,8 @@ test('scrolling flips the name pixels into the next phrase, every square travell
 
 test('the archive runs back in time from the journey invitation, each group introduced in the middle', () => {
     const pixel = loadScript('../src/scripts/pixel.ts');
-    const { rewindSteps, rewindState, trackOffset } = loadScript('../src/scripts/story.ts', { './pixel': pixel });
+    const summary = loadScript('../src/scripts/journey-summary.ts', { './pixel': pixel });
+    const { rewindSteps, rewindState, trackOffset } = loadScript('../src/scripts/story.ts', { './pixel': pixel, './journey-summary': summary });
     const collections = p.projects.map(project => project.collection);
     const titles = p.projects.map(project => p.past[project.collection].title);
     const steps = rewindSteps(collections, titles);
@@ -332,8 +335,10 @@ test('the archive runs back in time from the journey invitation, each group intr
     // The invitation sinks away on its own; no card, group title, or past yet.
     const prelude = rewindState(steps, .1);
     assert.ok(prelude.invite > .9 && prelude.cards === 0 && prelude.title === '' && prelude.dim === 0);
-    const gone = rewindState(steps, .99);
-    assert.ok(gone.invite === 0 && gone.dim === 0, 'The past only arrives once the invitation has completely gone');
+    // The past starts arriving as the invitation is almost gone: no empty wait in between.
+    assert.equal(rewindState(steps, .3).dim, 0, 'The invitation reads alone first');
+    const gone = rewindState(steps, .7);
+    assert.ok(gone.invite < .05 && gone.dim > 0, 'The past arrives as the invitation fades');
     const veiled = rewindState(steps, 1.95);
     assert.ok(veiled.dim === 1 && veiled.rail > .9 && veiled.title === '', 'The past covers the page before the first title');
     const first = rewindState(steps, 2);
@@ -364,6 +369,46 @@ test('the archive runs back in time from the journey invitation, each group intr
     assert.ok(outro.cards < .05 && outro.rail < .05 && outro.dim === 0, 'It clears and brightens before the stage lets go');
     const rest = rewindState(steps, steps.length - .99);
     assert.ok(rest.cards === 0 && rest.rail === 0 && rest.dim === 0);
+});
+
+// EXPERIMENT: the journey summary. Delete this test with the experiment (see src/scripts/journey-summary.ts).
+test('the journey summary clubs the career by company and travels back before zooming into the newest', () => {
+    const pixel = loadScript('../src/scripts/pixel.ts');
+    const summary = loadScript('../src/scripts/journey-summary.ts', { './pixel': pixel });
+    const { rewindSteps, rewindState } = loadScript('../src/scripts/story.ts', { './pixel': pixel, './journey-summary': summary });
+    const section = main(html).match(/<section\b[^>]*data-journey-summary[\s\S]*?<\/section>/)?.[0];
+    assert.ok(section, 'The summary sits in the archive');
+    const present = Number(attributes(section.match(/<section\b[^>]*>/)[0])['data-present']);
+    const { start, lanes } = summary.journeyLanes(p.past.timeline, present);
+    assert.deepEqual(Array.from(lanes, lane => lane.name), ['Microsoft', 'Rubico', 'Independent'], 'Clubbed by company, newest first');
+    assert.equal(start, Math.min(...p.past.timeline.map(job => Number(job.period.match(/\d{4}/)[0]))));
+    assert.equal(text(section), normalize([
+        p.journeySummary.eyebrow, String(Math.floor(present)), String(Math.floor(present - start)), p.journeySummary.years,
+        `${p.journeySummary.since} ${Math.floor(start)}`,
+        ...lanes.flatMap(lane => [lane.name, ':', lane.periods.join(', ')]),
+    ].join(' ')));
+    // Two summary steps sit between the veil and the first group; the past covers the page throughout.
+    const steps = rewindSteps(p.projects.map(item => item.collection), p.projects.map(item => p.past[item.collection].title), { summary: true });
+    assert.deepEqual(Array.from(steps.slice(0, 5), step => step.kind), ['prelude', 'veil', 'summary', 'summary', 'intro']);
+    assert.equal(rewindState(steps, 1.9).rail, 0, 'The rail waits for the summary');
+    assert.ok(rewindState(steps, 1.6).journey > -.25, 'The summary fades in over the end of the veil');
+    assert.ok(rewindState(steps, 2.5).journey > 0 && rewindState(steps, 2.5).dim === 1);
+    // It holds on the present before the playhead travels back in time.
+    assert.ok([-.05, .1, .2].every(j => summary.summaryState(j).head === 1), 'The present holds as you start scrolling');
+    const travel = [.3, .45, .6].map(j => summary.summaryState(j).head);
+    assert.ok(travel[0] > travel[1] && travel[1] > travel[2], 'The playhead travels back in time');
+    // The first group's title is already waiting behind it, then it breaks into pixels to reveal it.
+    const behind = rewindState(steps, 3.6);
+    assert.ok(behind.title === p.past.microsoft.title && behind.titleIn === 1 && behind.move === 0);
+    // Then the blue Microsoft mark widens across the stage, the year drifts onto the title, and it all dissolves.
+    assert.ok(summary.summaryState(.6).zoom === 0 && summary.summaryState(.84).zoom === 1, 'The mark widens after the total');
+    assert.ok(summary.summaryState(.7).dissolve === 0 && summary.summaryState(.8).dissolve > 0, 'It dissolves as the mark finishes widening');
+    assert.ok(summary.summaryState(.7).travel === 0 && summary.summaryState(.92).travel === 1, 'The year drifts onto the title');
+    assert.equal(summary.summaryState(.99).dissolve, 1);
+    assert.equal(rewindState(steps, 4).titleIn, 1, 'The title does not drop in again');
+    // "Present" is today: the build and the browser render the summary with the current date.
+    assert.equal(Math.floor(summary.presentYear(new Date(2027, 0, 3))), 2027);
+    assert.match(summary.summaryMarkup(p.past.timeline, summary.presentYear(new Date(2027, 0, 3)), p.journeySummary), /data-js-year>2027</);
 });
 
 test('the v1 cursor supports the story and every page transitions directly into its footer', () => {

@@ -58,7 +58,6 @@ const nameChars = Math.max(6, ...project.name.split(/\s+/).map(word => word.leng
 ---
 <Portfolio era="past" title={`${project.name} | Paritosh Pundir`} description={project.summary}>
     <article class="case-study" data-stage={project.stage} data-case-study>
-        <div class="case-progress" aria-hidden="true"><span></span></div>
         <div class="container">
             <a class="back-link eyebrow" href={`${base}past/`}><span aria-hidden="true">← </span>{labels.back}</a>
             <header class="case-hero">

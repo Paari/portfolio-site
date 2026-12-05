@@ -76,7 +76,7 @@ horizontally, entering from the right, scrolling up through their sub-steps
 when taller than the screen while their interests drop onto a shared desk
 along the bottom (the cat lands on the keyboard last), and breaking into pixels that gather into the
 cursor as they leave. From "Let me take you back in time, through my journey."
-time runs backwards: the past's pixel veil starts only once that line has gone; the archive moves against the scroll (content
+time runs backwards: the past's pixel veil starts as that line is almost gone (no wait); the archive moves against the scroll (content
 comes down from above), introducing each group ("At Microsoft.", then "Before
 that.") large in the middle before it settles into the rail. After the last
 card sinks away and the past has fully cleared, "That was then. What comes

@@ -68,7 +68,7 @@ const desk = [
 
 <script>
     import {
-        readPalette, rgba, clamp, lerp, smooth, easeOut, hash, fitCanvas, artBitmap, pixelScatter,
+        readPalette, rgba, clamp, lerp, smooth, easeOut, hash, fitCanvas, artBitmap, pixelScatter, scrollFollower,
         POINTER_GRID, measurePointerCell, type Palette,
     } from '../scripts/pixel';
 
@@ -173,8 +173,10 @@ const desk = [
                 desk.style.setProperty('--cat-x', `${keyboard.offsetLeft + keyboard.offsetWidth * 0.56 - cat.offsetWidth / 2}px`);
                 desk.style.setProperty('--cat-y', `${keyboard.offsetHeight * (9 / 11)}px`);
             }
+            // Short holds and long, near-linear hand-overs: the beats keep moving at a steady rate with the scroll,
+            // so a wheel notch always moves things about the same amount.
             const unit = innerHeight * 0.52;
-            const settle = unit * 0.3;
+            const settle = unit * 0.16;
             const stage = track.clientHeight;
             lead = unit * 0.6;
             let y = lead;
@@ -187,7 +189,7 @@ const desk = [
                     arrive: [previous.start + previous.length * 0.7, y + settle * 0.5] as [number, number],
                     lift: y + settle, over,
                     leave: y + settle + over + (last ? unit * 0.5 : settle),
-                    move: last ? 0 : unit * 1.1,
+                    move: last ? 0 : unit * 1.5,
                 };
                 previous = { start: beat.leave, length: beat.move };
                 y = beat.leave + beat.move;
@@ -330,7 +332,10 @@ const desk = [
                 if (y < lead) return -0.5 + 0.5 * (y / lead);
                 for (const [i, beat] of beats.entries()) {
                     if (y < beat.leave) return i;
-                    if (beat.move && y < beat.leave + beat.move) return i + smooth(0, 1, (y - beat.leave) / beat.move);
+                    if (beat.move && y < beat.leave + beat.move) {
+                        const t = (y - beat.leave) / beat.move;
+                        return i + t * 0.7 + smooth(0, 1, t) * 0.3;
+                    }
                 }
                 return steps.length - 1;
             }
@@ -436,17 +441,19 @@ const desk = [
             section.dataset.active = String(index);
         };
 
-        const tick = () => {
+        // The scene glides after the scroll by a fixed, short time (time-based, not per frame), so wheel notches
+        // read as motion rather than jumps; text, cursor, and desk all share the one eased position.
+        const follow = scrollFollower(0.12, 0.35);
+        const tick = (now: number) => {
             raf = 0;
             if (!visible || document.hidden || motion.matches) return;
-            // Follow the scroll exactly: easing it here made the beats lag, then jump to catch up.
             const target = readProgress();
-            progress = target;
+            progress = follow.step(target, now, 0.5 / span);
             pointer.on = lerp(pointer.on, pointer.target, 0.15);
             pointer.x = lerp(pointer.x, pointer.tx, 0.22);
             pointer.y = lerp(pointer.y, pointer.ty, 0.22);
             const nudging = pointer.on > 0.002 || pointer.target > 0;
-            setActive(target);
+            setActive(progress);
             // Steam drifts on its own while the cup is on screen.
             const steaming = beatAt(progress) < 0.5;
             if (progress !== lastDrawn || nudging || steaming) {
@@ -462,6 +469,7 @@ const desk = [
         };
         const refresh = () => {
             progress = readProgress();
+            follow.set(progress);
             setActive(progress);
             draw(motion.matches ? steps.length - 1 : beatAt(progress));
             place(progress);

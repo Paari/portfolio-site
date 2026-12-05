@@ -1,4 +1,5 @@
-import { clamp, fitCanvas, hash, lerp, readPalette, rgba, smooth } from './pixel';
+import { clamp, fitCanvas, hash, lerp, readPalette, rgba, scrollFollower, smooth } from './pixel';
+import { mountJourneySummary } from './journey-summary';
 
 export const REWIND_MEDIA = '(min-width: 1000px) and (min-height: 720px)';
 
@@ -14,13 +15,16 @@ export const REWIND_MEDIA = '(min-width: 1000px) and (min-height: 720px)';
 type Step =
     | { kind: 'prelude' }
     | { kind: 'veil' }
+    // EXPERIMENT: the journey summary, two stages long, between the veil and the first group.
+    | { kind: 'summary'; part: number }
     | { kind: 'rest'; index: number }
     | { kind: 'intro'; title: string; from: number; to: number; first: boolean }
     | { kind: 'panel'; index: number; moves: boolean }
     | { kind: 'outro'; index: number };
 
-export function rewindSteps(collections: string[], titles: string[]): Step[] {
+export function rewindSteps(collections: string[], titles: string[], options: { summary?: boolean } = {}): Step[] {
     const steps: Step[] = [{ kind: 'prelude' }, { kind: 'veil' }];
+    if (options.summary) steps.push({ kind: 'summary', part: 0 }, { kind: 'summary', part: 1 });
     collections.forEach((collection, index) => {
         if (index === 0 || collections[index - 1] !== collection) {
             steps.push({ kind: 'intro', title: titles[index] ?? '', from: Math.max(0, index - 1), to: index, first: index === 0 });
@@ -39,6 +43,9 @@ export function trackOffset(track: number, lift: number, count: number, height: 
 
 // How far a group's last card travels while it leaves, in stage heights.
 const LAST_TRAVEL = .55;
+// The pinned stage lets go this far into the outro, just after the past has cleared (dim reaches 0 at .55), so
+// what comes next rises straight away instead of after a blank screen. The rest step stays as the state beyond it.
+const OUTRO_END = .6;
 
 // Where the archive is at a scroll position measured in steps.
 export function rewindState(steps: Step[], position: number) {
@@ -46,13 +53,26 @@ export function rewindState(steps: Step[], position: number) {
     const step = steps[Math.floor(at)]!;
     const u = at - Math.floor(at);
     // dim darkens the page behind the archive: travelling into the past.
-    const base = { track: 0, title: '', titleIn: 0, move: 1, cards: 1, lift: 0, invite: 0, sink: 1, rail: 1, dim: 1 };
+    // journey: the summary's progress (0 to 1), or -1 while it is not on stage.
+    const base = { track: 0, title: '', titleIn: 0, move: 1, cards: 1, lift: 0, invite: 0, sink: 1, rail: 1, dim: 1, journey: -1 };
+    const summary = steps.some(item => item.kind === 'summary');
     if (step.kind === 'prelude') {
-        return { ...base, cards: 0, invite: 1 - smooth(.1, .75, u), sink: smooth(0, .9, u), rail: 0, dim: 0 };
+        // The past starts arriving as the invitation is almost gone, so there is no empty wait in between.
+        return { ...base, cards: 0, invite: 1 - smooth(.05, .55, u), sink: smooth(0, .8, u), rail: 0, dim: smooth(.45, 1, u) * .55 };
     }
-    if (step.kind === 'veil') return { ...base, cards: 0, sink: 1, rail: smooth(.45, .95, u), dim: smooth(0, .85, u) };
+    if (step.kind === 'veil') {
+        // With the summary, it fades in over the second half of the veil (its progress runs from -0.25 to 0 here).
+        return { ...base, cards: 0, sink: 1, rail: summary ? 0 : smooth(.45, .95, u), dim: .55 + .45 * smooth(0, .5, u), journey: summary ? (u - 1) / 2 : -1 };
+    }
+    if (step.kind === 'summary') {
+        // The second half sets up the first group (its title in the middle, the rail) behind the summary, which then
+        // breaks into pixels to reveal it.
+        const title = step.part ? steps.find(item => item.kind === 'intro')?.title ?? '' : '';
+        return { ...base, cards: 0, sink: 1, rail: step.part, title, titleIn: step.part, move: 0, journey: (step.part + u) / 2 };
+    }
     if (step.kind === 'outro') {
-        return { ...base, track: step.index + LAST_TRAVEL, cards: 0, lift: 1, rail: 1 - smooth(.1, .55, u), dim: 1 - smooth(.15, .7, u) };
+        // The past clears quickly, so what comes next follows without a long empty screen.
+        return { ...base, track: step.index + LAST_TRAVEL, cards: 0, lift: 1, rail: 1 - smooth(0, .4, u), dim: 1 - smooth(.05, .55, u) };
     }
     if (step.kind === 'rest') return { ...base, track: step.index + LAST_TRAVEL, cards: 0, lift: 1, rail: 0, dim: 0 };
     if (step.kind === 'panel') {
@@ -66,7 +86,7 @@ export function rewindState(steps: Step[], position: number) {
     return {
         ...base,
         track: lerp(from, step.to, smooth(.3, .6, u)),
-        title: step.title, titleIn: smooth(0, .3, u), move: smooth(.55, .95, u), cards,
+        title: step.title, titleIn: step.first && summary ? 1 : smooth(0, .3, u), move: smooth(.55, .95, u), cards,
         lift: -(1 - cards),
     };
 }
@@ -138,7 +158,11 @@ export function mountRewind(root: HTMLElement) {
     const layout = matchMedia(REWIND_MEDIA);
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const veil = pastVeil(veilCanvas);
-    const steps = rewindSteps(panels.map(panel => panel.dataset.collection ?? ''), panels.map(panel => panel.dataset.collectionTitle ?? ''));
+    // EXPERIMENT: the journey summary plays only when its component is on the page.
+    const summaryRoot = root.querySelector<HTMLElement>('[data-journey-summary]');
+    const summary = summaryRoot ? mountJourneySummary(summaryRoot) : undefined;
+    const steps = rewindSteps(panels.map(panel => panel.dataset.collection ?? ''), panels.map(panel => panel.dataset.collectionTitle ?? ''),
+        { summary: Boolean(summary) });
     let enabled = false;
     let height = 1;
     let active = -2;
@@ -172,11 +196,15 @@ export function mountRewind(root: HTMLElement) {
         groupTitle.style.opacity = move >= 1 ? '1' : '0';
     };
 
-    const update = () => {
+    // The archive glides after the scroll like the about scene, so wheel notches move it rather than jump it.
+    const follow = scrollFollower(0.12, 1.5);
+    const update = (now = performance.now()) => {
         frame = 0;
         if (!enabled) return;
         const top = header.getBoundingClientRect().height;
-        const position = Math.max(0, top - root.getBoundingClientRect().top) / height;
+        const target = Math.max(0, top - root.getBoundingClientRect().top) / height;
+        const position = document.hidden ? target : follow.step(target, now, 0.5 / height);
+        if (position !== target) frame = requestAnimationFrame(update);
         root.style.setProperty('--archive-progress', String(clamp(position / Math.max(1, steps.length - 1))));
         const state = rewindState(steps, position);
         track.style.transform = `translateY(${trackOffset(state.track, state.lift, panels.length, height)}px)`;
@@ -186,13 +214,14 @@ export function mountRewind(root: HTMLElement) {
         root.style.setProperty('--rail', String(state.rail));
         document.documentElement.style.setProperty('--past-dim', String(state.dim));
         veil.paint(state.dim);
+        summary?.paint(state.journey);
         const kind = steps[Math.floor(clamp(position, 0, steps.length - .0001))]?.kind;
-        if (kind === 'prelude' || kind === 'veil') {
-            intro.style.opacity = '0';
-            groupTitle.style.opacity = '0';
-        } else if (state.title) {
+        if (state.title) {
             placeIntro(state.title, state.move, state.titleIn);
             shownTitle = state.title;
+        } else if (kind === 'prelude' || kind === 'veil' || kind === 'summary') {
+            intro.style.opacity = '0';
+            groupTitle.style.opacity = '0';
         } else {
             intro.style.opacity = '0';
             groupTitle.style.opacity = '1';
@@ -234,6 +263,7 @@ export function mountRewind(root: HTMLElement) {
             for (const property of ['--invite', '--invite-sink', '--rail']) root.style.removeProperty(property);
             document.documentElement.style.removeProperty('--past-dim');
             veil.paint(0);
+            summary?.reset();
             track.style.transform = '';
             track.style.opacity = '';
             groupTitle.style.opacity = '';
@@ -246,8 +276,10 @@ export function mountRewind(root: HTMLElement) {
         root.dataset.rewindEnhanced = '';
         height = stage.getBoundingClientRect().height;
         root.style.setProperty('--rewind-height', `${height}px`);
-        root.style.setProperty('--rewind-span', `${steps.length * height}px`);
+        // The stage stays pinned until the scroll has run (span - one stage) / height steps: up to OUTRO_END of the outro.
+        root.style.setProperty('--rewind-span', `${(steps.length - 1 + OUTRO_END) * height}px`);
         veil.measure();
+        summary?.measure();
         update();
     };
     // Previous and Next go to a project's own step, past any group intro.
@@ -255,6 +287,7 @@ export function mountRewind(root: HTMLElement) {
         const step = steps.findIndex(item => item.kind === 'panel' && item.index === index);
         const top = root.getBoundingClientRect().top + scrollY - header.getBoundingClientRect().height;
         scrollTo({ top: top + Math.max(0, step) * height, behavior: 'instant' });
+        follow.set(Math.max(0, step));
         update();
     };
     previous.addEventListener('click', () => goTo(clamp(active - 1, 0, panels.length - 1)));
@@ -268,7 +301,7 @@ export function mountRewind(root: HTMLElement) {
     layout.addEventListener('change', configure);
     motion.addEventListener('change', configure);
     document.addEventListener('themechange', () => { veil.measure(); configure(); });
-    document.addEventListener('visibilitychange', update);
+    document.addEventListener('visibilitychange', () => update());
     configure();
     void document.fonts.ready.then(configure);
 }

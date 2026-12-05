@@ -215,6 +215,8 @@ const schema = z.object({
             steps: z.array(aboutStep).length(5),
         }).strict().refine(value => spells(value.flip, value.title), { message: 'The about flip must spell its title.' }),
         journey: z.object({ from: text, title: text }).strict(),
+        // EXPERIMENT: the journey summary (see src/scripts/journey-summary.ts). Optional, so deleting it removes it.
+        journeySummary: z.object({ eyebrow: text, years: text, since: text }).strict().optional(),
         home: z.object({
             eyebrow: text, firstLine: text, lastLine: text, introduction: text, scrollCue: text,
             portraitAlt: text,
