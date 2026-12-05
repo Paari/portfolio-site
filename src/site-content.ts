@@ -199,7 +199,7 @@ const schema = z.object({
         ]),
         labels: z.object({
             skip: text, navigation: text, talk: text, selected: text, allWork: text,
-            back: text, read: text, context: text, contribution: text, approach: text,
+            backStory: text, backHistory: text, projectNav: text, read: text, context: text, contribution: text, approach: text,
             outcome: text, evidence: text, next: text, media: text, mediaFallback: text,
             diagram: text, pause: text, play: text,
             chapters: text, choose: text, thinking: text,
@@ -210,7 +210,7 @@ const schema = z.object({
             explore: text, backFuture: text, problem: text, ambition: text, practice: text, ideas: text, open: text, sketch: text,
         }).strict(),
         about: z.object({
-            title: text, flip: pixelLines, eyebrow: text, intro: text, desk: text,
+            title: text, flip: pixelLines, eyebrow: text, intro: text, note: text, desk: text,
             // Coffee, design, engineering, words, and people: the cursor's five beats, in order.
             steps: z.array(aboutStep).length(5),
         }).strict().refine(value => spells(value.flip, value.title), { message: 'The about flip must spell its title.' }),

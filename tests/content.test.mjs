@@ -36,7 +36,7 @@ const main = markup => markup.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
 const startsGroup = (project, index) => index === 0 || p.projects[index - 1].collection !== project.collection;
 const chapterTitle = project => p.past[project.collection].title;
 const cardCopy = project => [
-    project.number, '↗', `${project.name} / ${project.period}`, project.category, project.status,
+    project.number, '↗', `${project.name} / ${project.period}`,
     project.title, project.summary, p.labels.read, '↗',
 ];
 const futureCopy = () => [
@@ -69,7 +69,7 @@ test('the continuous home story matches the content document in narrative order'
     const story = main(html).replace(/<section\b[^>]*data-journey-summary[\s\S]*?<\/section>/, '');
     assert.equal(text(story), normalize([
         h.eyebrow, content.brand.name, h.firstLine, h.lastLine, h.introduction, h.scrollCue,
-        p.about.eyebrow, p.about.title, p.about.intro,
+        p.about.title, p.about.eyebrow, p.about.intro, p.about.note,
         ...p.about.steps.flatMap(step => [step.label, step.word, step.statement, step.body,
             ...(step.interests.length ? [p.about.desk] : []), ...step.interests.flatMap(item => [item.title, item.body, ...(item.books ?? []).flatMap(book => [book.title, book.author])])]),
         p.journey.from, p.journey.title, '↑',
@@ -324,7 +324,7 @@ test('scrolling flips the name pixels into the next phrase, every square travell
 test('the archive runs back in time from the journey invitation, each group introduced in the middle', () => {
     const pixel = loadScript('../src/scripts/pixel.ts');
     const summary = loadScript('../src/scripts/journey-summary.ts', { './pixel': pixel });
-    const { rewindSteps, rewindState, trackOffset } = loadScript('../src/scripts/story.ts', { './pixel': pixel, './journey-summary': summary });
+    const { rewindSteps, rewindState, trackOffset } = loadScript('../src/scripts/story.ts', { './pixel': pixel, './journey-summary': summary, './story-return': { flyDotsHome: () => false } });
     const collections = p.projects.map(project => project.collection);
     const titles = p.projects.map(project => p.past[project.collection].title);
     const steps = rewindSteps(collections, titles);
@@ -375,7 +375,7 @@ test('the archive runs back in time from the journey invitation, each group intr
 test('the journey summary clubs the career by company and travels back before zooming into the newest', () => {
     const pixel = loadScript('../src/scripts/pixel.ts');
     const summary = loadScript('../src/scripts/journey-summary.ts', { './pixel': pixel });
-    const { rewindSteps, rewindState } = loadScript('../src/scripts/story.ts', { './pixel': pixel, './journey-summary': summary });
+    const { rewindSteps, rewindState } = loadScript('../src/scripts/story.ts', { './pixel': pixel, './journey-summary': summary, './story-return': { flyDotsHome: () => false } });
     const section = main(html).match(/<section\b[^>]*data-journey-summary[\s\S]*?<\/section>/)?.[0];
     assert.ok(section, 'The summary sits in the archive');
     const present = Number(attributes(section.match(/<section\b[^>]*>/)[0])['data-present']);

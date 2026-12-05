@@ -14,7 +14,14 @@ const { project } = Astro.props;
 const { labels } = content.portfolio;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const projects = content.portfolio.projects;
-const next = projects[(projects.findIndex(item => item.slug === project.slug) + 1) % projects.length];
+const index = projects.findIndex(item => item.slug === project.slug);
+const nextIndex = (index + 1) % projects.length;
+const next = projects[nextIndex];
+const { story: storyLabels } = content.portfolio;
+const pad = (value: number) => String(value).padStart(2, '0');
+// Where "Back" leads: the project's own place in the story (or the work history, set by story-return.ts).
+const storyHref = `${base}#work-${project.slug}`;
+const historyHref = `${base}past/#work-${project.slug}`;
 if (!next) throw new Error('The portfolio must have a next project.');
 const study = project.stage === 'case-study' ? project : undefined;
 let figure = 0;
@@ -57,9 +64,19 @@ const chapter = (label: string) => String(chapters.indexOf(label) + 1).padStart(
 const nameChars = Math.max(6, ...project.name.split(/\s+/).map(word => word.length), Math.ceil(project.name.length * .6));
 ---
 <Portfolio era="past" title={`${project.name} | Paritosh Pundir`} description={project.summary}>
-    <article class="case-study" data-stage={project.stage} data-case-study>
+    <article class="case-study" data-stage={project.stage} data-case-study data-slug={project.slug}>
+        <div class="story-dock" role="navigation" aria-label={labels.projectNav} data-story-dock>
+            <a class="story-back" href={storyHref} data-story-back data-history-href={historyHref} data-history-label={labels.backHistory}>
+                <span class="story-arrow" aria-hidden="true">←</span><span data-story-back-label>{labels.backStory}</span></a>
+            <ol class="dock-dots" data-dock-dots>{projects.map((item, i) => <li data-group-start={i > 0 && projects[i - 1]?.collection !== item.collection ? '' : undefined}>
+                <a href={`${base}work/${item.slug}/`} data-state={i < index ? 'past' : i === index ? 'active' : 'ahead'}
+                    aria-current={i === index ? 'page' : undefined} aria-label={`${storyLabels.position} ${pad(i + 1)}: ${item.name}`}>
+                    <i class="dock-dot" style={`view-transition-name: project-dot-${i}`}></i>
+                    <span class="dock-tip" aria-hidden="true"><span>{pad(i + 1)} / {pad(projects.length)}</span> {item.name}</span>
+                </a></li>)}</ol>
+            <a class="story-next" href={`${base}work/${next.slug}/`} aria-label={`${storyLabels.next}: ${next.name}`}><span class="story-next-label">{storyLabels.next}</span><span class="story-arrow" aria-hidden="true">→</span></a>
+        </div>
         <div class="container">
-            <a class="back-link eyebrow" href={`${base}past/`}><span aria-hidden="true">← </span>{labels.back}</a>
             <header class="case-hero">
                 <p class="case-index eyebrow"><span>{project.number}</span> / {project.category} / {project.status}</p>
                 <p class="case-name" data-pixel-trace style={`--chars: ${nameChars}`}>{project.name}</p>
@@ -162,15 +179,24 @@ const nameChars = Math.max(6, ...project.name.split(/\s+/).map(word => word.leng
                 </video>
             </section>}
             {study && <aside class="evidence"><h2 class="eyebrow">{labels.evidence}</h2><p>{study.evidence}</p></aside>}
-            <a class="next-project" href={`${base}work/${next.slug}/`}>
-                <span class="eyebrow">{labels.next}</span>
-                <span class="next-name" data-pixel-trace>{next.name}</span>
-                <span class="next-title">{next.title}<span aria-hidden="true"> ↗</span></span>
-            </a>
+            <div class="next-block">
+                <a class="next-project" href={`${base}work/${next.slug}/`}>
+                    <span class="next-head"><span class="eyebrow">{storyLabels.next} · {pad(nextIndex + 1)} / {pad(projects.length)}</span>
+                        <span class="story-dots" aria-hidden="true">{projects.map((_, i) =>
+                            <i data-state={i < nextIndex ? 'past' : i === nextIndex ? 'active' : 'ahead'}></i>)}</span></span>
+                    <span class="next-name" data-pixel-trace>{next.name}</span>
+                    <span class="next-title">{next.title}<span aria-hidden="true"> →</span></span>
+                </a>
+                <a class="story-back next-back" href={storyHref} data-story-back data-history-href={historyHref} data-history-label={labels.backHistory}>
+                    <span class="story-arrow" aria-hidden="true">←</span><span data-story-back-label>{labels.backStory}</span></a>
+            </div>
         </div>
     </article>
 </Portfolio>
 <script>
     import { mountCaseStudy } from '../../scripts/case-study';
+    import { mountStoryReturn, mountStoryDock } from '../../scripts/story-return';
     mountCaseStudy();
+    mountStoryReturn();
+    mountStoryDock();
 </script>

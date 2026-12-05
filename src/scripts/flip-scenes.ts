@@ -1,5 +1,5 @@
 import { clamp, fitCanvas, readPalette, type Palette } from './pixel';
-import { layoutPhrase, paintFlip, pairCells, type FlipPair, type PixelLayout } from './flip';
+import { layoutPhrase, paintFlip, pairCells, phraseBitmap, placePhrase, type FlipPair, type PixelLayout } from './flip';
 
 // Scroll scenes where pixel phrases flip into each other. A scene is a tall section with a sticky stage; the
 // distance scrolled through it drives the flip. Reduced motion, or a stage that does not fit, keeps normal flow.
@@ -90,15 +90,36 @@ export function mountHeroFlip(root: HTMLElement) {
             const box = stage.getBoundingClientRect();
             const from = relative(hero.pixelGeometry(), box);
             const left = Math.min(...from.cells.map(cell => cell.x)) - from.size / 2;
+            // The phrase lands exactly on the about heading's pixels, where that heading pins (see portfolio.css), so
+            // the heading can take over from the flip and stay while the intro rises to meet it.
+            const section = root.nextElementSibling as HTMLElement | null;
+            const title = section?.querySelector<HTMLElement>('.about-title');
+            const pixels = title?.querySelector<SVGSVGElement>('.about-title-pixels');
+            if (section && title && pixels) {
+                // Pin it where the name begins: the top-left of PARITOSH.
+                const nameTop = Math.min(...from.cells.map(cell => cell.y)) - from.size / 2;
+                section.style.setProperty('--about-pin-top', `${Math.max(0, nameTop)}px`);
+                section.style.setProperty('--about-pin-left', '0px');
+                const base = title.getBoundingClientRect().left - box.left;
+                section.style.setProperty('--about-pin-left', `${Math.max(0, left - base)}px`);
+                const rect = pixels.getBoundingClientRect();
+                const cell = rect.width / phraseBitmap(lines).cols;
+                const top = Number.parseFloat(getComputedStyle(title).top) - Number.parseFloat(getComputedStyle(stage).top)
+                    + rect.top - title.getBoundingClientRect().top;
+                return { from, to: placePhrase(lines, rect.left - box.left, top, cell) };
+            }
             const pad = Math.max(24, stage.clientHeight * .12);
             const to = layoutPhrase(lines, { left, top: pad, width: stage.clientWidth - left * 2, height: stage.clientHeight - pad * 2 },
                 from.size / .88);
             return { from, to };
         },
-        progress: raw => clamp((raw - .06) / .74),
+        // The flip lands near the end of the scene; the pinned about heading then holds it while the intro rises.
+        progress: raw => clamp((raw - .05) / .8),
         apply: (raw, flip) => {
             root.style.setProperty('--hero-fade', String(clamp(raw / .22)));
             hero.toggleAttribute('data-flipping', flip > 0);
+            // Once the flip has landed, the about heading takes over from the canvas.
+            root.toggleAttribute('data-flip-done', flip >= 1);
         },
     });
     hero.addEventListener('pixelheromeasure', configure);

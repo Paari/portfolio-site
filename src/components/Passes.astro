@@ -7,8 +7,11 @@
 import PixelArt from './PixelArt.astro';
 import Words from './Words.astro';
 import { content } from '../site-content';
+import { phraseBitmap } from '../scripts/flip';
 const { about, journey } = content.portfolio;
 const channels = ['k', 'r', 'g', 'b', 'k'] as const;
+// The heading is drawn with the same pixels the hero's name flips into, so the flip can land on it.
+const heading = phraseBitmap(about.flip);
 // The desk: every interest is also an object that lands on a shared desk when its beat arrives. The coffee cup
 // comes first: it lands once its steam has become the cursor, and keeps steaming.
 const desk = [
@@ -20,9 +23,14 @@ const desk = [
 ---
 <section id="about" class="about-me passes" aria-labelledby="about-heading" data-passes>
     <header class="container passes-lead">
+        <div class="about-pin">
+            <h2 id="about-heading" class="about-title"><span class="visually-hidden">{about.title}</span><svg class="about-title-pixels"
+                viewBox={`0 0 ${heading.cols} ${heading.rows}`} aria-hidden="true" focusable="false">{heading.cells.map(c =>
+                <rect x={c.x + .06} y={c.y + .06} width=".88" height=".88"/>)}</svg></h2>
+        </div>
         <span class="eyebrow" data-scramble>{about.eyebrow}</span>
-        <h2 id="about-heading" class="about-title">{about.title}</h2>
         <p class="passes-intro">{about.intro}</p>
+        <p class="passes-note">{about.note}</p>
     </header>
     <div class="passes-scroll">
     <div class="container passes-body">
@@ -173,10 +181,10 @@ const desk = [
                 desk.style.setProperty('--cat-x', `${keyboard.offsetLeft + keyboard.offsetWidth * 0.56 - cat.offsetWidth / 2}px`);
                 desk.style.setProperty('--cat-y', `${keyboard.offsetHeight * (9 / 11)}px`);
             }
-            // Short holds and long, near-linear hand-overs: the beats keep moving at a steady rate with the scroll,
-            // so a wheel notch always moves things about the same amount.
+            // Each beat anchors: it eases into place and holds for about half a screen of scroll, long enough to read,
+            // before the next one takes over. Coffee also has the lead-in while its steam rises.
             const unit = innerHeight * 0.52;
-            const settle = unit * 0.16;
+            const settle = unit * 0.6;
             const stage = track.clientHeight;
             lead = unit * 0.6;
             let y = lead;
@@ -188,8 +196,8 @@ const desk = [
                 const beat = {
                     arrive: [previous.start + previous.length * 0.7, y + settle * 0.5] as [number, number],
                     lift: y + settle, over,
-                    leave: y + settle + over + (last ? unit * 0.5 : settle),
-                    move: last ? 0 : unit * 1.5,
+                    leave: y + settle + over + (last ? unit * 0.8 : settle),
+                    move: last ? 0 : unit * 1.2,
                 };
                 previous = { start: beat.leave, length: beat.move };
                 y = beat.leave + beat.move;
@@ -334,7 +342,8 @@ const desk = [
                     if (y < beat.leave) return i;
                     if (beat.move && y < beat.leave + beat.move) {
                         const t = (y - beat.leave) / beat.move;
-                        return i + t * 0.7 + smooth(0, 1, t) * 0.3;
+                        // Eased, so the next beat slows down into its anchor instead of arriving at full speed.
+                        return i + t * 0.25 + smooth(0, 1, t) * 0.75;
                     }
                 }
                 return steps.length - 1;
@@ -580,7 +589,11 @@ const desk = [
 <style>
     .passes { padding-block: clamp(56px, 8vw, 120px) clamp(48px, 7vw, 110px); counter-reset: beat; overflow-x: clip; }
     .passes-lead { display: grid; gap: 18px; margin-bottom: clamp(32px, 5vw, 72px); }
-    .about-title { margin: 0; font-family: var(--font-pixel); font-size: clamp(2.6rem, 6vw, 6rem); line-height: .92; letter-spacing: -.05em; color: var(--ink); }
+    .about-title { margin: 0; color: var(--ink); }
+    /* Larger than the beat words below it: the section's heading leads the hierarchy. */
+    .about-title-pixels { display: block; width: clamp(16rem, 50vw, 46rem); height: auto; fill: currentColor; shape-rendering: crispEdges; }
+    /* The strong line on its own, and a quieter invitation beneath it. */
+    .passes-note { max-width: 44ch; margin: 0; font-size: clamp(.95rem, 1.1vw, 1.1rem); line-height: 1.5; color: var(--ink-soft); }
     .passes-intro { max-width: 30ch; margin: 0; font-size: clamp(1.4rem, 2.6vw, 2.4rem); line-height: 1.15; letter-spacing: -.04em; color: var(--ink); }
 
     .passes-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(2rem, 5vw, 5rem); }

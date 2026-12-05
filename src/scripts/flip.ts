@@ -14,14 +14,27 @@ export interface FlipPair {
 }
 // Each square flips over this share of the whole flip, starting at its own delay.
 const SPAN = .42;
-const PIXEL_FILL = .88;
+export const PIXEL_FILL = .88;
 
-// Lay out phrase lines on the name's staggered grid: odd lines right-aligned to the widest line.
-export function layoutPhrase(lines: string[], box: { left: number; top: number; width: number; height: number }, maxCell: number,
-    align: 'start' | 'centre' = 'start'): PixelLayout {
+// Phrase lines on the name's staggered grid: odd lines right-aligned to the widest line.
+export function phraseBitmap(lines: string[]) {
     const widths = lines.map(line => textBitmap([line]).cols);
     const widest = Math.max(...widths);
-    const bitmap = textBitmap(lines, 2, widths.map((width, index) => index % 2 ? widest - width : 0));
+    return textBitmap(lines, 2, widths.map((width, index) => index % 2 ? widest - width : 0));
+}
+
+// Place a phrase's squares on a grid of the given cell size, from a top-left corner.
+export function placePhrase(lines: string[], left: number, top: number, cell: number): PixelLayout {
+    const bitmap = phraseBitmap(lines);
+    return {
+        size: cell * PIXEL_FILL,
+        cells: bitmap.cells.map(c => ({ x: left + c.x * cell + cell / 2, y: top + c.y * cell + cell / 2 })),
+    };
+}
+
+export function layoutPhrase(lines: string[], box: { left: number; top: number; width: number; height: number }, maxCell: number,
+    align: 'start' | 'centre' = 'start'): PixelLayout {
+    const bitmap = phraseBitmap(lines);
     const cell = Math.max(2, Math.min(maxCell, Math.floor(box.width / bitmap.cols), Math.floor(box.height / bitmap.rows)));
     const left = box.left + (align === 'centre' ? Math.floor((box.width - bitmap.cols * cell) / 2) : 0);
     const top = box.top + Math.floor((box.height - bitmap.rows * cell) / 2);

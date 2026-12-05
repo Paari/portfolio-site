@@ -1,4 +1,24 @@
 @view-transition { navigation: auto; }
+/* Coming back to a project: the header stays, the page waits in the past's tone, and the header's pixel edge
+   rewinds to the project's place before the content fades in. Nothing else of the page shows until then. */
+html[data-returning] { --past-dim: 1; background-color: var(--past-tone); }
+/* (and keeps it while the archive fades in over it, or the page would dip to its own colour in between) */
+html[data-revealing] { background-color: var(--past-tone); }
+html[data-returning] .portfolio > :not(.time-header) { visibility: hidden; }
+/* The rewind waits a beat, then runs slowly enough to read, on into the page's fade-in; each chapter mark lights as
+   the head reaches it (--mark-at, its share of the way, set in Portfolio.astro). */
+html:is([data-returning], [data-revealing]) .header-edge-fill { transition: width 1.1s steps(28, end) .3s; }
+html:is([data-returning], [data-revealing]) .header-edge-head { transition: left 1.1s steps(28, end) .3s, background-color .3s; }
+html:is([data-returning], [data-revealing]) .header-edge i { transition: background-color .15s calc(.3s + 1.1s * var(--mark-at, 0)); }
+html[data-returning]::view-transition { display: none; }
+/* Then the page rises gently into place while the dock's dots fly home to the rail (story-return.ts). */
+/* (Only the archive's own columns move: the page holds fixed layers, like the past's veil, that must not shift.) */
+html[data-revealing] .portfolio > :not(.time-header) { animation: return-in .6s ease-out .1s both; }
+html[data-revealing] :is(.rewind-rail, .rewind-window) { animation: return-rise .8s cubic-bezier(.2, .7, .2, 1) .1s both; }
+html[data-revealing] .rewind-window { animation-delay: .18s; }
+@keyframes return-in { from { opacity: 0; } }
+@keyframes return-rise { from { opacity: 0; translate: 0 32px; } }
+@media (prefers-reduced-motion: reduce) { html[data-revealing] :is(.portfolio > :not(.time-header), .rewind-rail, .rewind-window) { animation: none; } }
 
 html:has(.portfolio) { background-image: none; }
 .portfolio { --art-paper: rgb(var(--ink-rgb) / .025); --story-header: 64px; font-size: 1rem; }
@@ -57,14 +77,21 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 .hero-coordinate { display: flex; align-items: center; gap: 9px; }
 /* Scrolling past the hero flips the name's pixels into the about heading (src/scripts/flip-scenes.ts). */
 .hero-flip-canvas { display: none; }
-.present-scene[data-flip-enhanced] { height: calc(100svh - var(--story-header) + 110svh); }
+.present-scene[data-flip-enhanced] { height: calc(100svh - var(--story-header) + 85svh); }
 .present-scene[data-flip-enhanced] .present-hero { position: sticky; top: var(--story-header); height: calc(100svh - var(--story-header)); min-height: 0; overflow: hidden; }
 .present-scene[data-flip-enhanced] .hero-flip-canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .present-scene[data-flip-enhanced] :is(.hero-coordinate, .hero-portrait, .hero-caption, .scroll-cue) {
     opacity: calc(1 - var(--hero-fade, 0)); translate: 0 calc(var(--hero-fade, 0) * var(--pixel-size, 8px) * -2);
 }
 .present-scene[data-flip-enhanced][data-flipping] :is(.hero-coordinate, .hero-portrait, .hero-caption, .scroll-cue) { pointer-events: none; }
-.present-scene[data-flip-enhanced] + .about-me .about-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.present-scene[data-flip-done] .hero-flip-canvas { visibility: hidden; }
+/* The flipped "ABOUT ME." becomes the about heading. Its pin overlaps the end of the hero scene, so the heading is
+   already pinned where the flip lands (hidden until then); it stays while the intro rises from below, and lets go as
+   the intro reaches it, so they scroll on together. flip-scenes.ts sets --about-pin-top/left to where the name begins. */
+.present-scene[data-flip-enhanced] + .about-me { --about-pin-top: 8svh; --pin-overlap: calc(124svh - var(--story-header)); padding-top: 0; }
+.present-scene[data-flip-enhanced] + .about-me .about-pin { position: relative; z-index: 2; height: var(--pin-overlap); margin-top: calc(-1 * var(--pin-overlap)); pointer-events: none; }
+.present-scene[data-flip-enhanced] + .about-me .about-title { position: sticky; top: calc(var(--story-header) + var(--about-pin-top)); margin-left: var(--about-pin-left, 0px); opacity: 0; }
+.present-scene[data-flip-done] + .about-me .about-title { opacity: 1; }
 .live-pixel { width: 6px; height: 6px; background: currentColor; }
 .hero-identity { width: 100%; margin-top: 20px; text-align: left; }
 .hero-name-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
@@ -129,13 +156,50 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 .rewind-panel { border-top: 1px solid var(--line); padding-block: 26px; }
 .rewind-panel .work-card { padding-block: 18px; }
 .rewind-panel .work-image, .archive-section .work-image, .case-visual .time-art { filter: grayscale(1); }
-.rewind-panel .work-image:hover, .archive-section .work-image:hover, .case-visual:hover .time-art { filter: none; }
+/* The whole card is the target: hovering the copy colours the image too. */
+.rewind-panel .work-card a:is(:hover, :focus-visible) .work-image, .archive-section .work-card a:is(:hover, :focus-visible) .work-image, .case-visual:hover .time-art { filter: none; }
 .rewind-controls { margin-top: 28px; }
 .rewind-group { margin-block: 26px 22px; padding-top: 14px; border-top: 1px solid var(--ink); }
 .rewind-group-count { font-family: var(--font-mono); font-size: .65rem; letter-spacing: .07em; }
 .rewind-archive .rewind-group-title { min-height: 2em; margin-top: 10px; font-family: var(--font-pixel); font-size: 2.3rem; line-height: .95; letter-spacing: -.05em; color: var(--ink); }
 .rewind-dots { display: flex; flex-wrap: wrap; gap: calc(var(--pixel-size, 8px) * .25); margin: 16px 0 0; padding: 0; list-style: none; }
-.rewind-dots li { width: calc(var(--pixel-size, 8px) * .5); height: calc(var(--pixel-size, 8px) * .5); box-shadow: inset 0 0 0 1px var(--ink); transition: background-color .25s, box-shadow .25s; }
+.rewind-dots li { width: calc(var(--pixel-size, 8px) * .5); height: calc(var(--pixel-size, 8px) * .5); box-shadow: inset 0 0 0 1px var(--ink); transition: background-color .25s, box-shadow .25s; view-transition-class: project-dot; }
+/* The project dots travel between pages: each has the same view-transition-name in this rail and in a case study's
+   dock, so opening a project flies them from the rail into the dock (and between projects they stay put). On a
+   return, which skips the page transition, the rail's dots light up in steps to the project instead. */
+/* The dots fly from the rail into the dock, swelling a little on the way, still in the rail's colours; only as they
+   land do they take the dock's. The dock slides up from the bottom at the same moment, so they arrive together. */
+::view-transition-group(*.project-dot) { z-index: 10; animation-duration: .7s; animation-timing-function: cubic-bezier(.3, .1, .2, 1); }
+::view-transition-image-pair(*.project-dot) { animation: dot-swell .7s cubic-bezier(.3, .1, .2, 1) both; }
+::view-transition-old(*.project-dot) { height: 100%; animation: dot-old .7s linear both; }
+::view-transition-new(*.project-dot) { height: 100%; animation: dot-new .7s linear both; }
+@keyframes dot-swell { 45% { scale: 1.6; } }
+@keyframes dot-old { 0%, 70% { opacity: 1; } 92%, 100% { opacity: 0; } }
+@keyframes dot-new { 0%, 50% { opacity: 0; } 78%, 100% { opacity: 1; } }
+::view-transition-group(project-dot-0), ::view-transition-image-pair(project-dot-0), ::view-transition-old(project-dot-0), ::view-transition-new(project-dot-0) { animation-delay: 0ms; }
+::view-transition-group(project-dot-1), ::view-transition-image-pair(project-dot-1), ::view-transition-old(project-dot-1), ::view-transition-new(project-dot-1) { animation-delay: 25ms; }
+::view-transition-group(project-dot-2), ::view-transition-image-pair(project-dot-2), ::view-transition-old(project-dot-2), ::view-transition-new(project-dot-2) { animation-delay: 50ms; }
+::view-transition-group(project-dot-3), ::view-transition-image-pair(project-dot-3), ::view-transition-old(project-dot-3), ::view-transition-new(project-dot-3) { animation-delay: 75ms; }
+::view-transition-group(project-dot-4), ::view-transition-image-pair(project-dot-4), ::view-transition-old(project-dot-4), ::view-transition-new(project-dot-4) { animation-delay: 100ms; }
+::view-transition-group(project-dot-5), ::view-transition-image-pair(project-dot-5), ::view-transition-old(project-dot-5), ::view-transition-new(project-dot-5) { animation-delay: 125ms; }
+::view-transition-group(project-dot-6), ::view-transition-image-pair(project-dot-6), ::view-transition-old(project-dot-6), ::view-transition-new(project-dot-6) { animation-delay: 150ms; }
+::view-transition-group(project-dot-7), ::view-transition-image-pair(project-dot-7), ::view-transition-old(project-dot-7), ::view-transition-new(project-dot-7) { animation-delay: 175ms; }
+::view-transition-group(project-dot-8), ::view-transition-image-pair(project-dot-8), ::view-transition-old(project-dot-8), ::view-transition-new(project-dot-8) { animation-delay: 200ms; }
+::view-transition-group(project-dot-9), ::view-transition-image-pair(project-dot-9), ::view-transition-old(project-dot-9), ::view-transition-new(project-dot-9) { animation-delay: 225ms; }
+::view-transition-group(project-dot-10), ::view-transition-image-pair(project-dot-10), ::view-transition-old(project-dot-10), ::view-transition-new(project-dot-10) { animation-delay: 250ms; }
+::view-transition-group(project-dot-11), ::view-transition-image-pair(project-dot-11), ::view-transition-old(project-dot-11), ::view-transition-new(project-dot-11) { animation-delay: 275ms; }
+::view-transition-group(project-dot-12), ::view-transition-image-pair(project-dot-12), ::view-transition-old(project-dot-12), ::view-transition-new(project-dot-12) { animation-delay: 300ms; }
+::view-transition-group(project-dot-13), ::view-transition-image-pair(project-dot-13), ::view-transition-old(project-dot-13), ::view-transition-new(project-dot-13) { animation-delay: 325ms; }
+::view-transition-group(project-dot-14), ::view-transition-image-pair(project-dot-14), ::view-transition-old(project-dot-14), ::view-transition-new(project-dot-14) { animation-delay: 350ms; }
+::view-transition-group(project-dot-15), ::view-transition-image-pair(project-dot-15), ::view-transition-old(project-dot-15), ::view-transition-new(project-dot-15) { animation-delay: 375ms; }
+/* The dock waits until the dots are almost home (they are most of the way there by ~.4s), then slides up underneath
+   them so it lands with the dots rather than ahead of them. */
+::view-transition-new(project-dock):only-child { animation: dock-in .38s cubic-bezier(.2, .8, .2, 1) .4s both; }
+@keyframes dock-in { from { opacity: 0; translate: 0 56px; } }
+@media (prefers-reduced-motion: no-preference) {
+    html[data-revealing]:not([data-dots-flying]) .rewind-dots li { animation: rail-dot .32s steps(2, end) both; animation-delay: calc(var(--i) * 45ms); }
+    @keyframes rail-dot { from { scale: 1.8; opacity: 0; } }
+}
 .rewind-dots li[data-group-start] { margin-left: calc(var(--pixel-size, 8px) * .5); }
 .rewind-dots li[data-state="past"] { background: var(--ink); }
 .rewind-dots li[data-state="active"] { background: rgb(var(--r)); box-shadow: none; }
@@ -168,12 +232,13 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
     .rewind-invitation-arrow { animation: invitation-rise 1.6s steps(4, end) infinite; }
     @keyframes invitation-rise { 50% { translate: 0 calc(var(--pixel-size, 8px) * -.5); } }
 }
-.rewind-archive[data-rewind-enhanced] .rewind-window { height: 100%; overflow: hidden; }
+/* clip, not hidden: a hidden box can still be scrolled, and jumping to #work-<slug> scrolled it, offsetting the cards. */
+.rewind-archive[data-rewind-enhanced] .rewind-window { height: 100%; overflow: clip; }
 .rewind-archive[data-rewind-enhanced] .rewind-track { display: flex; flex-direction: column-reverse; will-change: transform; }
 .rewind-archive[data-rewind-enhanced] .rewind-panel { flex: 0 0 var(--rewind-height); min-height: 0; display: flex; flex-direction: column; justify-content: center; border: 0; padding-block: 32px; }
 .rewind-archive[data-rewind-enhanced] .work-image { height: min(43svh, 380px); }
 .rewind-archive[data-rewind-enhanced] .work-card a { gap: 32px; }
-.work-image img { display: block; width: 100%; height: 100%; padding: 6%; object-fit: contain; object-position: center; background: rgb(var(--ink-rgb) / .03); filter: grayscale(1); transition: filter .35s var(--ease); }
+.work-image img { display: block; width: 100%; height: 100%; padding: 6%; object-fit: contain; object-position: center; filter: grayscale(1); transition: filter .35s var(--ease); }
 .work-card a:is(:hover, :focus-visible) .work-image img { filter: none; }
 .story-pivot { overflow: hidden; padding-block: 72px; border-top: 1px solid var(--line); }
 .story-pivot h2 { white-space: pre-line; font-size: clamp(3rem, 9vw, 9rem); line-height: .96; margin-block: 28px; }
@@ -186,7 +251,7 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 .work-grid { display: grid; grid-template-columns: 1fr; }
 .work-card { min-width: 0; padding-block: 32px; }
 .work-card a { display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 8%; }
-.work-image { position: relative; height: clamp(280px, 30vw, 420px); overflow: hidden; border: 1px solid var(--line); }
+.work-image { position: relative; height: clamp(280px, 30vw, 420px); overflow: hidden; border: 1px solid var(--line); background: rgb(var(--ink-rgb) / .03); }
 .work-card:nth-child(even) .work-image { --art-paper: rgb(var(--b) / .035); }
 .work-number, .work-open { position: absolute; top: 18px; font-family: var(--font-mono); font-size: .65rem; }
 .work-number { left: 20px; z-index: 1; font-family: var(--font-pixel); font-size: clamp(2.5rem, 4vw, 4rem); line-height: 1; color: rgb(var(--ink-rgb) / .2); }
@@ -198,16 +263,38 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 .preview-reticle i { position: absolute; width: calc(var(--pixel-size) * .25); height: calc(var(--pixel-size) * .25); top: -3px; left: -3px; background: rgb(var(--r)); }
 .preview-reticle i:nth-of-type(2) { top: auto; left: auto; bottom: -3px; right: -3px; background: rgb(var(--g)); }
 .preview-reticle i:nth-of-type(3) { top: auto; bottom: -3px; background: rgb(var(--b)); }
-[data-preview-active] .preview-reticle { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-[data-preview-active] .work-open, .work-card a:focus-visible .work-open { opacity: 0; }
+[data-preview-over] .preview-reticle { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+[data-preview-over] .work-open, .work-card a:focus-visible .work-open { opacity: 0; }
 .work-card a:focus-visible .preview-reticle { opacity: 1; left: auto; right: 16px; top: 16px; transform: none; }
-.work-meta { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; font-family: var(--font-mono); font-size: .65rem; text-transform: uppercase; letter-spacing: .02em; color: var(--ink-soft); }
-.work-meta span:last-child { color: var(--ink-faint); }
+.work-meta { margin-bottom: 14px !important; font-family: var(--font-mono); font-size: .65rem; text-transform: uppercase; letter-spacing: .02em; color: var(--ink-soft); }
+/* Hovering anywhere on a card: the image takes colour and grows a little, the copy leans toward it (one card, one
+   target), and the action darkens with one red pixel marking where the click goes. Nothing else. */
+.work-card { scroll-margin-top: calc(var(--story-header) + 24px); }
+.work-card-copy { transition: translate .45s var(--ease); }
+/* The copy drifts with the pointer the way the image tilts (preview.ts sets --card-nx/ny across the whole card). */
+.work-card a:is(:hover, :focus-visible) .work-card-copy { translate: calc(var(--card-nx, .4) * 8px) calc(var(--card-ny, 0) * 6px); }
 .work-card h3 { position: relative; font-size: clamp(1.6rem, 2.4vw, 2.35rem); letter-spacing: -.04em; max-width: 500px; }
-.work-card h3::after { content: ''; position: absolute; left: 0; bottom: -6px; width: min(7ch, 100%); height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
-.work-card a:hover h3::after, .work-card a:focus-visible h3::after { transform: scaleX(1); }
+/* At rest the art sits slightly zoomed in, cropped by the frame. On hover the frame stays put, the art grows a touch
+   and the crop opens by a fixed margin, so the screens and slides step out past the edges without ever reaching the
+   copy (the margin on the copy's side is smaller than the gap, even with the copy's drift). The tilt adds no zoom. */
+.work-card .work-image { --overshoot: 22px; overflow: visible; clip-path: inset(0); transition: clip-path .5s var(--ease); }
+.work-card .work-image .project-art { overflow: visible; }
+.work-card .work-image[data-preview-active] > .preview-surface { transform: perspective(900px) rotateX(var(--preview-rx, 0deg)) rotateY(var(--preview-ry, 0deg)); }
+.work-image img, .work-image .project-art > :not(.pa-grid) { scale: 1.05; transition: filter .35s var(--ease), scale .6s cubic-bezier(.2, 1.15, .4, 1); }
+.work-card a:is(:hover, :focus-visible) .work-image { z-index: 2; clip-path: inset(calc(var(--overshoot) * -1) -12px calc(var(--overshoot) * -1) calc(var(--overshoot) * -1)); }
+.work-card a:is(:hover, :focus-visible) .work-image :is(img, .project-art > :not(.pa-grid)) { scale: 1.1; }
 .work-card p { margin-top: 12px; max-width: 440px; font-size: .85rem; }
-.work-read { display: inline-block; margin-top: 18px; font-size: .7rem; border-bottom: 1px solid var(--line); }
+.work-read { position: relative; display: inline-flex; align-items: center; margin-top: 20px; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-soft); transition: color .25s var(--ease); }
+.work-read i { position: absolute; left: -12px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; background: rgb(var(--r)); opacity: 0; transition: opacity .2s var(--ease); }
+.work-read-arrow { display: inline-block; margin-left: .4em; transition: translate .3s var(--ease); }
+.work-card a:is(:hover, :focus-visible) .work-read { color: var(--ink); }
+.work-card a:is(:hover, :focus-visible) .work-read i { opacity: 1; }
+.work-card a:is(:hover, :focus-visible) .work-read-arrow { translate: 2px -2px; }
+@media (prefers-reduced-motion: reduce) {
+    .work-card-copy, .work-card .work-image, .work-image img, .work-image .project-art > :not(.pa-grid), .work-read-arrow { transition: none; }
+    .work-card a:is(:hover, :focus-visible) :is(.work-card-copy, .work-read-arrow) { translate: none; }
+    .work-card a:is(:hover, :focus-visible) .work-image :is(img, .project-art > :not(.pa-grid)) { scale: 1.05; }
+}
 .time-footer { background: var(--contact-background); color: var(--contact-ink); padding-top: 54px; --paper: var(--contact-background); --ink: var(--contact-ink); --ink-rgb: var(--contact-ink-rgb); --ink-soft: var(--contact-ink-soft); --line: var(--contact-line); color-scheme: var(--contact-scheme); }
 .footer-top { display: flex; justify-content: space-between; gap: 20px; padding-bottom: 54px; }
 .time-footer h2 { white-space: pre-line; font-size: clamp(3.2rem, 7.5vw, 8rem); line-height: 1.04; letter-spacing: -.065em; }

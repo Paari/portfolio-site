@@ -45,7 +45,11 @@ footer silhouette, pointer repulsion, and reduced-motion/visibility behavior.
 Use the `portfolio.about` beats for that passage, not the old service-section copy.
 
 The pixel name is also explicitly restored. Keep the Escape-dismissible, every-reload
-pixel opening (longer first visit, faster repeats) intentional and bounded.
+pixel opening (longer first visit, faster repeats) intentional and bounded. It greets
+arrivals from outside the site and reloads only: the user asked that coming back from
+within the site (Back to the story, the header name, an anchor, browser back) never
+replays it; that return plays a short fade (not a pixel reveal) instead, with the case study's
+dock dots flying home to the archive rail.
 The user removed the Present-to-Past starfield travel; do not restore it.
 The user explicitly requested this opening
 sequence: start on the blank page colour (the active theme, not forced dark)
@@ -66,7 +70,7 @@ or additional page/name fade or zoom. Suppress native transition snapshots
 only while the opening is active.
 The user explicitly requested the scroll story that follows: as you scroll,
 the name's own pixels flip (turning over with an RGB back) and rearrange into
-"A little about me.", then one bold, kinetic about scene: five beats (Coffee,
+"About me.", then one bold, kinetic about scene: five beats (Coffee,
 Design, Engineering, Words, People) with large pixel words, statements, and
 the interests woven in (productivity and psychology, mechanical keyboard and
 vertical mouse, three books, cats), while the scroll-built cursor assembles

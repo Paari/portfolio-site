@@ -83,8 +83,12 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 <script>
     import { mountVisualEffects } from '../scripts/preview';
     import { mountKinetics } from '../scripts/kinetic';
+    import { rememberWorkOrigin } from '../scripts/story-return';
     mountVisualEffects();
     mountKinetics();
+    rememberWorkOrigin();
+    // Mark in-site navigation, so the next page here never mistakes it for a new arrival (see Layout.astro).
+    addEventListener('pagehide', () => { try { sessionStorage.setItem('portfolio-left-at', String(Date.now())); } catch { /* none */ } });
     // The header's edge is a row of pixels that fills as you read, with a mark where each chapter begins.
     const header = document.querySelector<HTMLElement>('.time-header');
     const edge = header?.querySelector<HTMLElement>('.header-edge');
@@ -105,13 +109,21 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
                 const mark = marks[i]!;
                 mark.style.left = `${Math.min(width - PITCH, Math.max(0, at))}px`;
                 mark.toggleAttribute('data-passed', at <= filled);
+                mark.style.setProperty('--mark-at', String(Math.min(1, Math.max(0, at) / Math.max(1, filled))));
             });
         };
         const schedule = () => { if (!frame) frame = requestAnimationFrame(read); };
         addEventListener('scroll', schedule, { passive: true });
         addEventListener('resize', schedule);
         new ResizeObserver(schedule).observe(document.body);
-        read();
+        // Coming back to a project: start the edge at the beginning, so it visibly rewinds to where you were.
+        if (document.documentElement.hasAttribute('data-returning')) {
+            header.style.setProperty('--edge-fill', '0px');
+            void edge.offsetWidth;
+            // story.ts waits for the rewind to finish before showing the page.
+            document.documentElement.dataset.rewindAt = String(performance.now());
+            schedule();
+        } else read();
     }
     const menu = document.querySelector<HTMLDetailsElement>('.chapter-menu');
     menu?.addEventListener('click', event => {

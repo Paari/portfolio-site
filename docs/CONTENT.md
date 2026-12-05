@@ -34,7 +34,9 @@ portfolio:
     talk: "Let's talk"
     selected: "Selected work"
     allWork: "Explore the archive"
-    back: "Back to the past"
+    backStory: "Back to the story"
+    backHistory: "Back to work history"
+    projectNav: "Project navigation"
     read: "Explore the work"
     context: "The context"
     contribution: "My contribution"
@@ -86,10 +88,11 @@ portfolio:
     pivotBody: "The work behind me informs the questions ahead."
     futurePrompt: "Explore the concepts"
   about:
-    title: "A little about me."
-    flip: ["A LITTLE", "ABOUT ME."]
+    title: "About me."
+    flip: ["ABOUT ME."]
     eyebrow: "Design x Engineering x Words"
-    intro: "A designer with an engineer's background and a writer's habit. Keep scrolling, and my desk fills up as you get to know me."
+    intro: "A designer with an engineer's background and a writer's habit."
+    note: "Coffee's on. Stick around, and watch my desk fill up, one obsession at a time."
     desk: "On my desk"
     steps:
       - word: "Coffee"
@@ -151,8 +154,8 @@ portfolio:
     eyebrow: "Design x Engineering x Words"
     firstLine: "Solving problems,"
     lastLine: "pixel by pixel."
-    scrollCue: "Scroll to flip the pixels."
-    introduction: "I help people through design, code, and words."
+    scrollCue: "Once upon a pixel… scroll."
+    introduction: "I help teams turn fuzzy ideas into things people love to use."
     portraitAlt: "Pixelated portrait of Paritosh Pundir"
     body: "Sometimes through design. Sometimes through code. Sometimes through the words that make it all make sense. I connect the idea to the thing you can actually use."
     note: "Product designer. UX engineer. A generalist, on purpose."

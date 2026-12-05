@@ -1,5 +1,6 @@
 import { clamp, fitCanvas, hash, lerp, readPalette, rgba, scrollFollower, smooth } from './pixel';
 import { mountJourneySummary } from './journey-summary';
+import { flyDotsHome } from './story-return';
 
 export const REWIND_MEDIA = '(min-width: 1000px) and (min-height: 720px)';
 
@@ -112,7 +113,9 @@ function pastVeil(canvas: HTMLCanvasElement) {
             shown = -1;
         },
         paint(dim: number) {
-            if (!context || Math.abs(dim - shown) < .004) return;
+            // Small changes are skipped, but never the last step to empty or full: skipping that left a few squares
+            // (some in RGB) on screen after the past had cleared.
+            if (!context || dim === shown || (Math.abs(dim - shown) < .004 && dim > 0 && dim < 1)) return;
             shown = dim;
             canvas.style.visibility = dim > 0 ? 'visible' : 'hidden';
             context.clearRect(0, 0, innerWidth, innerHeight);
@@ -201,6 +204,9 @@ export function mountRewind(root: HTMLElement) {
     const update = (now = performance.now()) => {
         frame = 0;
         if (!enabled) return;
+        // Only the track moves; undo any scroll the browser gave the window or stage (anchor jumps, find-in-page).
+        if (viewport.scrollTop || viewport.scrollLeft) viewport.scrollTo(0, 0);
+        if (stage.scrollTop) stage.scrollTop = 0;
         const top = header.getBoundingClientRect().height;
         const target = Math.max(0, top - root.getBoundingClientRect().top) / height;
         const position = document.hidden ? target : follow.step(target, now, 0.5 / height);
@@ -281,7 +287,17 @@ export function mountRewind(root: HTMLElement) {
         veil.measure();
         summary?.measure();
         update();
+        // The layout above settles as scripts and fonts load, so keep landing on the wanted project until then.
+        if (pending >= 0) goTo(pending);
     };
+    // Arriving with #work-<slug> (Back to the story) lands on that project's step, with the past already in place.
+    const wanted = () => {
+        const slug = decodeURIComponent(location.hash.match(/^#work-(.+)$/)?.[1] ?? '');
+        return slug ? panels.findIndex(panel => panel.querySelector(`[id="work-${CSS.escape(slug)}"]`)) : -1;
+    };
+    let pending = wanted();
+    let finishReturn = () => {};
+    let finishing = false;
     // Previous and Next go to a project's own step, past any group intro.
     const goTo = (index: number) => {
         const step = steps.findIndex(item => item.kind === 'panel' && item.index === index);
@@ -302,6 +318,50 @@ export function mountRewind(root: HTMLElement) {
     motion.addEventListener('change', configure);
     document.addEventListener('themechange', () => { veil.measure(); configure(); });
     document.addEventListener('visibilitychange', () => update());
+    addEventListener('load', () => {
+        if (pending >= 0 && enabled) goTo(pending);
+        // In the plain list (small screens, reduced motion) the card itself is the anchor.
+        else if (pending >= 0) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: 'start' });
+        setTimeout(() => { if (pending >= 0 && enabled) goTo(pending); pending = -1; finishReturn(); }, 400);
+    });
+    addEventListener('hashchange', () => {
+        const index = wanted();
+        if (index >= 0 && enabled) goTo(index);
+    });
     configure();
     void document.fonts.ready.then(configure);
+    // The page stays hidden on a return (Layout.astro) until everything above has loaded and the last correction has
+    // put it on the project, and the header's edge has rewound to it; then it fades in.
+    const html = document.documentElement;
+    // Reveal as soon as the layout above the archive stops moving (fonts in, scenes measured), not on a timer.
+    finishReturn = () => {
+        if (!html.hasAttribute('data-returning') || finishing) return;
+        finishing = true;
+        let last = NaN;
+        let still = 0;
+        const check = () => {
+            const top = root.getBoundingClientRect().top + scrollY;
+            still = Math.abs(top - last) < .5 ? still + 1 : 0;
+            last = top;
+            const target = wanted();
+            if (still < 3) {
+                if (enabled && target >= 0) goTo(target);
+                requestAnimationFrame(check);
+                return;
+            }
+            if (enabled && target >= 0) goTo(target);
+            else if (target >= 0) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: 'start' });
+            const wait = Math.max(0, Number(html.dataset.rewindAt ?? 0) + 360 - performance.now());
+            setTimeout(() => requestAnimationFrame(() => {
+                // Measured while still hidden, so the dots fly to where the rail will rest.
+                if (flyDotsHome(dots)) html.dataset.dotsFlying = '';
+                html.dataset.revealing = '';
+                delete html.dataset.returning;
+                delete html.dataset.rewindAt;
+                setTimeout(() => { delete html.dataset.revealing; delete html.dataset.dotsFlying; }, 1600);
+            }), wait);
+        };
+        void document.fonts.ready.then(() => requestAnimationFrame(check));
+    };
+    finishReturn();
 }

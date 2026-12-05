@@ -194,7 +194,22 @@ over the hidden name canvas while it runs.
 
 `PixelJourney.astro` owns the bounded opening;
 `src/scripts/journey.ts` paints its deterministic frames.
-`portfolio.motion` owns labels. The opening runs on every homepage load:
+`portfolio.motion` owns labels. The opening runs on every homepage load from
+outside the site and on reloads, but not when arriving from inside the site
+(same-origin referrer under the home path), with an anchor, or via back/forward.
+Arriving at `#work-<slug>` skips the cross-fade and keeps the page content hidden
+(`html[data-returning]`) until the layout above the archive has stopped moving
+(a few still frames after fonts load, not a timer) and sits on the project,
+then fades it in (`data-revealing`), so nothing else of the homepage shows first.
+Meanwhile the header stays, the page waits in the past's tone, and the
+header's pixel edge rewinds in steps from the start to the project's place:
+it waits .3s and then takes 1.1s (28 steps) so the rewind plays into the
+fade-in visibly, each chapter mark lighting as the head passes it (`--mark-at`);
+the user found a quicker rewind went unnoticed (the user found a blank white wait looked broken; not a pixel reveal, which
+reads as the opening). Pages record `portfolio-left-at` on pagehide, so an arrival moments later counts
+as in-site even when the browser sends no referrer. Coming back uses the
+site's normal page-entry fade (the view transition); the user did not want a
+pixel effect there, as it reads as the opening. Otherwise:
 6.2 seconds initially and 3.1 seconds on repeats. `portfolio-intro-seen`
 selects the pace, never suppresses the opening. It starts on the page colour
 of the active theme with a single pixel at the first pixel of the "P"
@@ -258,6 +273,15 @@ fills with ink as you read the page, with a taller mark where each chapter
 (Present, Past, Future, Contact) begins and a leading pixel cycling through
 red, green, and blue (script in `Portfolio.astro`).
 
+The name flips into "ABOUT ME." (one line, `about.flip`), which lands exactly
+on the about heading: an SVG drawn from the same pixel bitmap (`phraseBitmap`
+in flip.ts), with the title text visually hidden for assistive technology.
+`.about-pin` overlaps the end of the hero scene, so the heading is already
+pinned (sticky) where the name began, the top-left of PARITOSH
+(`--about-pin-top`/`--about-pin-left`, measured by flip-scenes.ts), larger than
+the beat words below; it takes over from the
+canvas (`data-flip-done`), stays while the intro rises to meet it, then the
+two scroll on together. The user asked for a smaller, pinned heading here.
 The user subsequently requested the v1 cursor and footer animation back:
 `Passes.astro` is the about scene (`#about`, `portfolio.about`): an intro, then
 five beats (Coffee, Design, Engineering, Words, People), each with a large
@@ -295,9 +319,9 @@ vertical scroll through whatever is taller than the stage above the desk
 screen, so the next beat glides in); it sets the scroll length to match.
 Progress is read live each frame, then eased by `scrollFollower` (pixel.ts):
 a time-based exponential approach (0.12s) so mouse-wheel notches glide instead
-of jumping, with no per-frame lerp (that once lagged, then jumped). Holds are
-short and hand-overs long and near-linear, so the scene moves at a steady rate
-with the scroll. The archive uses the same follower; large jumps snap. Dissolve masks are pre-decoded
+of jumping, with no per-frame lerp (that once lagged, then jumped). Each beat
+anchors: it eases into place and holds for about half a screen of scroll (the
+user found shorter holds slid away before they could be read). The archive uses the same follower; large jumps snap. Dissolve masks are pre-decoded
 blob URLs, so swapping levels mid-scroll does not stall a frame. The next beat waits off the right edge; a leaving beat
 shrinks toward the cursor's centre, in both axes, so content above or below
 the stage also gathers into the shape, and breaks into pixels: cached masks
@@ -372,8 +396,55 @@ Microsoft, Canvas desktop, Developer experience on Windows) live in
 `compositions.json`, resized to at most 1600px wide. The dev-only
 `local-work` and `review-media` plumbing was removed.
 
+Leaving and returning to the story (`src/scripts/story-return.ts`): clicking
+a work card records its origin (story or work history) in sessionStorage. Each
+case study has a floating dock at the bottom (`.story-dock`, inverted to the
+footer's opposite palette so it reads as a control, not page content): Back to the
+story, an index of every project as dots that magnify around the pointer like
+a dock and show a name bubble (each dot links to its project; the current one
+is red), and Next. It steps aside when the large "Next project" block at the
+end comes into view. The dots share `view-transition-name: project-dot-N` (class
+`project-dot`) with the story rail's `.rewind-dots`, so opening a project flies
+the rail's dots into the dock one after another, swelling a little and keeping
+the rail's colours until they land. The dock (`project-dock`) waits until the
+dots are almost home (.4s delay) and slides up from the bottom so it lands with
+them; the user did not want it arriving before the merge. The case study then fades in plainly and
+its pixel name rises first; only once it settles does the rest of the opening
+dissolve in slowly (1s fades from .45-.95s, the page body from 1s), because a
+quick follow-up read as a jump (the user also found a travelling title too much motion); the dock draws
+the dots at the rail's size (the story's `--pixel-size`, carried in
+sessionStorage) with the same gaps and states; between projects they stay put. A return skips
+the page transition (the archive must settle first). Instead the case study
+saves its dock on `pagehide` (`portfolio-dock`: rect, colours, labels, dot
+positions); the story's head script repaints that dock on its first frame (a
+fixed `.return-flight` layer), so it stays on screen through the jump. Once the
+archive has settled, `flyDotsHome()` sinks the dock away and flies its dots to
+the rail one after another along a curved, gently waving path, taking the
+rail's colours just after leaving the dock; the rail and card rise in beneath
+them, and the page background keeps the past tone throughout so it never dips.
+Without a saved dock (reduced motion, stale, resized), the rail's dots light up
+in steps as before; where the rail is off-screen the dots just rise away. The
+user wanted the return to feel connected, not a lag then an appearance. The user found a sticky bar under the header cramped (an
+odd top margin and a second line under the header). Back
+leads to `#work-<slug>` of the project being read on the origin page (the
+story by default), so after Next, Next it lands there; the archive turns that
+hash into the project's step (`wanted`/`goTo` in story.ts) with the past in
+place. `.rewind-window` uses `overflow: clip`: with `hidden`, the browser's
+own anchor jump scrolled the window itself and offset every card from the rail. Back always navigates to that anchor (an earlier `history.back()`
+shortcut dropped the anchor from the address). Escape does the same as Back. Arriving with a hash or
+via back/forward skips the opening.
 Work cards show a project's Figma-derived `cover` when it has one, greyscale
-until hover or focus. Microsoft work without a publishable cover uses `art`
+until hover or focus. The copy is one meta line (name / period), the title,
+the summary, and a quiet "Explore the work" text link. The pointer anywhere on
+the card tilts the image and drifts the copy the same way (preview.ts uses the
+whole card as the target), so they move as one block; hovering also colours
+and the image's art steps out of its frame: at rest it sits slightly zoomed
+(1.05) and cropped; on hover it grows to 1.1 and the frame's `clip-path` opens
+by a fixed margin (22px, 12px on the copy's side), so it never reaches the
+text (the user found a bigger zoom too much; the tilt adds no zoom), and
+darkens the link with one red pixel and a lifting arrow; nothing decorative
+(the user asked that every pixel have a purpose). Reduced motion keeps only the
+colour changes. Microsoft work without a publishable cover uses `art`
 (`ProjectArt.astro`): a project-specific vector scene (canvas, home, usage, or
 terminal) whose screens show the screenshots named in `art.images`. Anything
 else uses the explanatory diagrams. Recordings keep their sound, with native

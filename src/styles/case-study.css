@@ -10,12 +10,26 @@
     --type-figure: clamp(2.6rem, 5vw, 4.75rem);
     padding-block: 28px clamp(64px, 8vw, 110px);
 }
-.case-study .back-link { display: inline-block; padding-block: 8px; }
 
 
 /* Hero */
 .case-hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); padding-top: clamp(32px, 5vw, 64px); }
 .case-hero > * { grid-column: 1 / -1; }
+/* Arriving at a project: the page itself simply fades in; then the project's pixel name rises in first. Once it has
+   settled, the rest of the opening dissolves in slowly, one piece after another, while the dots settle into the dock. */
+::view-transition-new(root) { animation: case-page-in .3s ease-out both; }
+@keyframes case-page-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+    .case-hero .case-name { animation: case-rise .6s cubic-bezier(.2, .8, .2, 1) .05s both; }
+    .case-hero > :not(.case-name) { animation: case-dissolve 1s cubic-bezier(.25, .6, .3, 1) .55s both; }
+    .case-hero > .case-index { animation-delay: .45s; }
+    .case-hero > .case-facts { animation-delay: .75s; }
+    .case-hero > .case-impact { animation-delay: .95s; }
+    .case-study > .container > :not(.case-hero) { animation: case-fade 1.1s ease-out 1s both; }
+    @keyframes case-rise { from { opacity: 0; translate: 0 14px; } }
+    @keyframes case-dissolve { from { opacity: 0; translate: 0 6px; } }
+    @keyframes case-fade { from { opacity: 0; } }
+}
 .case-hero .case-index { color: var(--ink-soft); }
 .case-hero .case-index span { font-family: var(--font-pixel); font-size: .95rem; letter-spacing: 0; color: var(--ink); }
 .case-study .case-name {
@@ -150,13 +164,52 @@
 .case-study .evidence { margin-top: clamp(64px, 8vw, 110px); padding: 24px 28px; background: rgb(var(--ink-rgb) / .035); }
 .case-study .evidence p { max-width: 780px; margin-top: 10px; font-size: .85rem; }
 
-.next-project { display: grid; gap: 14px; margin-top: clamp(64px, 8vw, 110px); padding-top: 24px; border-top: 1px solid var(--ink); }
+.case-study .back-link { display: inline-block; padding-block: 8px; }
+/* The story dock: a small floating bar at the bottom, so it never competes with the header. Back to the story, an
+   index of every project (dots that magnify like a dock and name their project), and Next. It steps aside when
+   the end of the page offers the same choices. */
+.story-dock { position: fixed; z-index: 35; left: 50%; bottom: 24px; display: flex; align-items: center; gap: 20px; padding: 6px 18px;
+    font-family: var(--font-mono); font-size: .68rem; --ink: var(--contact-ink); --ink-rgb: var(--contact-ink-rgb); --paper: var(--contact-background);
+    color: var(--ink); background: var(--paper); box-shadow: 0 14px 40px rgb(0 0 0 / .22); translate: -50% 0; transition: translate .4s var(--ease), opacity .3s var(--ease); }
+.story-dock[data-away] { translate: -50% calc(100% + 32px); opacity: 0; pointer-events: none; }
+.story-back, .story-next { display: inline-flex; align-items: center; padding-block: 10px; color: var(--ink); white-space: nowrap; }
+.story-arrow { display: inline-block; transition: translate .3s var(--ease); }
+.story-back .story-arrow { margin-right: .7em; }
+.story-next .story-arrow { margin-left: .7em; }
+.story-back:is(:hover, :focus-visible) .story-arrow { translate: -3px 0; }
+.story-next:is(:hover, :focus-visible) .story-arrow { translate: 3px 0; }
+.story-dock { --pixel-size: 18px; view-transition-name: project-dock; }
+/* The same dots as the story's rail: half a story pixel square, a quarter-pixel apart, a gap between the groups. */
+.dock-dots { display: flex; align-items: center; height: 28px; margin: 0; padding: 0; list-style: none; }
+.dock-dots li { display: flex; }
+.dock-dots li[data-group-start] { margin-left: calc(var(--pixel-size) * .5); }
+.dock-dots a { --mag: 1; position: relative; display: grid; place-items: center; height: 28px; padding-inline: calc(var(--pixel-size) * .125); }
+.dock-dot { display: block; width: calc(var(--pixel-size) * .5); height: calc(var(--pixel-size) * .5); box-shadow: inset 0 0 0 1px var(--ink);
+    view-transition-class: project-dot; scale: var(--mag); transition: scale .12s linear, background-color .2s; }
+.dock-dots a[data-state="past"] .dock-dot { background: var(--ink); }
+.dock-dots a[data-state="active"] .dock-dot { background: rgb(var(--r)); box-shadow: none; }
+.dock-dots a:is(:hover, :focus-visible) .dock-dot { background: var(--ink); box-shadow: none; }
+.dock-dots a:focus-visible { outline: none; }
+.dock-tip { position: absolute; bottom: calc(100% + 14px); left: 50%; translate: -50% 4px; padding: 6px 10px; white-space: nowrap; font-size: .66rem; color: var(--ink); background: var(--paper); box-shadow: 0 8px 24px rgb(0 0 0 / .2); opacity: 0; pointer-events: none; transition: opacity .15s, translate .2s var(--ease); }
+.dock-tip > span { opacity: .6; margin-right: .5em; }
+.dock-dots a:is(:hover, :focus-visible) .dock-tip { opacity: 1; translate: -50% 0; }
+.case-study { padding-bottom: 96px; }
+.case-study > .container { padding-top: 24px; }
+/* The end of a project: a large, clear way on to the next one, and the way back to the story beside it. */
+.next-block { display: grid; gap: 20px; margin-top: clamp(96px, 12vw, 180px); padding-top: clamp(32px, 4vw, 56px);
+    background: repeating-linear-gradient(90deg, var(--line) 0 3px, transparent 3px 6px) top left / 100% 3px no-repeat; }
+.next-project { display: grid; gap: 18px; }
+.next-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.next-head .eyebrow { color: var(--ink); }
+.next-back { justify-self: start; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-soft); }
+.next-project:is(:hover, :focus-visible) .next-name { color: var(--ink); }
+.next-project:is(:hover, :focus-visible) .story-dots [data-state="active"] { background: rgb(var(--b)); }
 .case-study .next-name {
     font-family: var(--font-pixel); font-size: clamp(3rem, 10vw, 9.5rem); line-height: .85; letter-spacing: -.055em; color: var(--ink);
 }
 .next-title { font-size: clamp(1.15rem, 2vw, 1.75rem); letter-spacing: -.03em; color: var(--ink-soft); }
 .next-title > span { display: inline-block; transition: transform .3s var(--ease); }
-.next-project:hover .next-title > span, .next-project:focus-visible .next-title > span { transform: translate(6px, -6px); }
+.next-project:hover .next-title > span, .next-project:focus-visible .next-title > span { transform: translateX(8px); }
 
 
 @media (prefers-reduced-motion: reduce) {
@@ -170,6 +223,9 @@
     .case-learnings ol { grid-template-columns: 1fr; gap: 36px; }
 }
 @media (max-width: 700px) {
+    .story-dock { left: 12px; right: 12px; bottom: 12px; justify-content: space-between; gap: 8px; padding: 4px 10px; translate: none; }
+    .story-dock[data-away] { translate: 0 calc(100% + 24px); }
+    .story-next-label { display: none; }
     .case-study { padding-top: 20px; }
     .case-study .case-name { font-size: clamp(2.2rem, calc((100vw - 40px) / (var(--chars, 7) * .58)), 6.5rem); }
     .case-facts { grid-template-columns: 1fr 1fr; }

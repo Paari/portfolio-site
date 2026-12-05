@@ -78,8 +78,57 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     {intro && <script is:inline>
         (() => {
             const navigation = performance.getEntriesByType('navigation')[0];
-            if ((location.hash && navigation?.type !== 'reload') ||
-                matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            // Returning to a project (#work-<slug>): no cross-fade, and the page stays hidden until it has loaded and
+            // settled on that project; story.ts then fades it in. The timeout is a safety net.
+            if (location.hash.startsWith('#work-')) {
+                document.documentElement.dataset.returning = '';
+                setTimeout(() => { delete document.documentElement.dataset.returning; }, 2500);
+                // Paint the case study's dock exactly where it was (story-return.ts saved it on leaving), so it stays
+                // on screen through the jump; story-return.ts flies its dots home once the archive is in place.
+                try {
+                    const dock = JSON.parse(sessionStorage.getItem('portfolio-dock') ?? 'null');
+                    sessionStorage.removeItem('portfolio-dock');
+                    if (dock && Date.now() - dock.at < 15000 && Math.abs(dock.vw - innerWidth) < 2 && Math.abs(dock.vh - innerHeight) < 2
+                        && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        const layer = document.createElement('div');
+                        layer.className = 'return-flight';
+                        layer.setAttribute('aria-hidden', 'true');
+                        layer.style.cssText = 'position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden';
+                        if (!dock.away) {
+                            const bar = document.createElement('div');
+                            bar.className = 'return-dock';
+                            bar.style.cssText = `position:absolute;left:${dock.x}px;top:${dock.y}px;width:${dock.w}px;height:${dock.h}px;background:${dock.bg};box-shadow:${dock.sh}`;
+                            for (const text of dock.text) {
+                                const label = document.createElement('span');
+                                label.textContent = text.t;
+                                label.style.cssText = `position:absolute;left:${text.x}px;top:${text.y}px;white-space:pre;font:${text.f};letter-spacing:${text.l};color:${text.c}`;
+                                bar.append(label);
+                            }
+                            layer.append(bar);
+                        }
+                        for (const mark of dock.marks) {
+                            const dot = document.createElement('i');
+                            dot.style.cssText = `position:absolute;left:${mark.x - mark.s / 2}px;top:${mark.y - mark.s / 2}px;width:${mark.s}px;height:${mark.s}px;background:${mark.b};box-shadow:${mark.h}`;
+                            layer.append(dot);
+                        }
+                        document.documentElement.append(layer);
+                        setTimeout(() => layer.remove(), 6000);
+                    }
+                } catch { /* no dock: the rail lights up instead */ }
+            }
+            // The opening greets arrivals from outside and reloads; never someone coming back from within the site
+            // (Back to the story, the header name, an anchor, or the browser's back button).
+            // Pages of this site record when they are left (Portfolio.astro); arriving moments later is in-site,
+            // even where the browser sends no referrer.
+            const inside = (() => {
+                try {
+                    const from = new URL(document.referrer);
+                    if (from.origin === location.origin && from.pathname.startsWith(location.pathname)) return true;
+                } catch { /* no referrer */ }
+                try { return Date.now() - Number(sessionStorage.getItem('portfolio-left-at') ?? 0) < 15000; } catch { return false; }
+            })();
+            if (navigation?.type !== 'reload' && (location.hash || inside || navigation?.type === 'back_forward')) return;
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             document.documentElement.dataset.pixelIntro = 'pending';
             setTimeout(() => {
                 if (document.documentElement.dataset.pixelIntro !== 'pending') return;

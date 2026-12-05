@@ -8,7 +8,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const cover = project.stage === 'case-study' && project.cover ? workImages[project.cover] : undefined;
 const art = !cover && project.stage === 'case-study' ? project.art : undefined;
 ---
-<article class="work-card" data-stage={project.stage}>
+<article class="work-card" id={`work-${project.slug}`} data-stage={project.stage}>
     <a href={`${base}work/${project.slug}/`}>
         <div class="work-image" data-interactive-preview data-pixel-reveal={reveal ? '' : undefined}>
             <div class="preview-surface">
@@ -23,10 +23,10 @@ const art = !cover && project.stage === 'case-study' ? project.art : undefined;
             </span>
         </div>
         <div class="work-card-copy">
-            <div class="work-meta"><span>{project.name} / {project.period}</span><span>{project.category}</span><span>{project.status}</span></div>
+            <p class="work-meta">{project.name} / {project.period}</p>
             <h3>{project.title}</h3>
             <p>{project.summary}</p>
-            <span class="work-read">{content.portfolio.labels.read}<span aria-hidden="true"> ↗</span></span>
+            <span class="work-read"><i aria-hidden="true"></i>{content.portfolio.labels.read}<span class="work-read-arrow" aria-hidden="true"> ↗</span></span>
         </div>
     </a>
 </article>

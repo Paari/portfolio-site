@@ -23,7 +23,8 @@ const startsGroup = (index: number) => index === 0 || projects[index - 1]?.colle
                 <p class="rewind-group-count" data-rewind-group-count></p>
                 <p class="rewind-group-title" data-rewind-group-title></p>
                 <ol class="rewind-dots">{projects.map((project, index) =>
-                    <li data-group-start={startsGroup(index) && index > 0 ? '' : undefined} data-collection={project.collection}></li>)}
+                    <li data-group-start={startsGroup(index) && index > 0 ? '' : undefined} data-collection={project.collection}
+                        style={`--i: ${index}; view-transition-name: project-dot-${index}`}></li>)}
                 </ol>
             </div>
             <a class="text-link" href="#future">{story.futureShortcut}<span aria-hidden="true"> ↗</span></a>
