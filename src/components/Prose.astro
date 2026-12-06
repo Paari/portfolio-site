@@ -1,0 +1,18 @@
+---
+// Copy from docs/CONTENT.md written as short blocks: a blank line starts a new paragraph, and a block whose lines
+// all start with "- " is a bullet list. Key phrases inside (**phrase**) are emphasised by Emphasis.
+import Emphasis from './Emphasis.astro';
+interface Props { text: string; class?: string }
+const { text, class: className } = Astro.props;
+const blocks = text.trim().split(/\n\s*\n/).map(block => {
+    const lines = block.split('\n').map(line => line.trim()).filter(Boolean);
+    return lines.every(line => line.startsWith('- '))
+        ? { list: lines.map(line => line.slice(2)) }
+        : { paragraph: lines.join(' ') };
+});
+---
+<div class:list={['prose', className]}>
+    {blocks.map(block => block.list
+        ? <ul>{block.list.map(item => <li><Emphasis text={item}/></li>)}</ul>
+        : <p><Emphasis text={block.paragraph!}/></p>)}
+</div>

@@ -42,17 +42,39 @@ const projectBase = {
     collection: z.enum(['microsoft', 'before']),
     kind: z.enum(['spatial', 'intent', 'archive', 'making']),
     context: text,
-    video: z.enum(['spatial-desktop', 'ai-prototyping', 'ai-workflow']).optional(),
+    video: z.enum(['spatial-desktop', 'ai-workflow']).optional(),
     videoAlt: text.optional(),
     videoIntro: text.optional(),
 };
 // A case study reads as one chronological story; visuals belong to the moment they illustrate.
 const quote = z.object({ text, source: text }).strict();
+// A specification cut into readable parts, grouped like the spec's own chapters. A part is one image, or a row of
+// images at one height with a label each (such as a page at several breakpoints), with optional notes as text.
+const specNote = z.object({ marker: text, title: text, body: text }).strict();
+const specPart = z.object({
+    title: text, images: z.array(workImage).min(1).max(4), labels: z.array(text).optional(), alt: text,
+    notes: z.array(specNote).min(1).max(4).optional(),
+}).strict()
+    .refine(part => !part.labels || part.labels.length === part.images.length, { message: 'A spec part needs one label per image.' });
+const specSheet = z.object({
+    label: text, caption: text,
+    sections: z.array(z.object({ title: text, note: text, parts: z.array(specPart).min(1).max(6) }).strict()).min(2).max(5),
+}).strict();
+const reachScene = z.object({ name: text, span: text, note: text }).strict();
 const storyMoment = z.object({
-    date: text.optional(), title: text, body: text,
+    // part: a group heading opening a part of the story, with a one-line intro; **phrase** in a body marks a key phrase.
+    part: z.object({ title: text, note: text }).strict().optional(), date: text.optional(), title: text, body: text,
     stat: z.object({ value: text, label: text }).strict().optional(),
     quote: quote.optional(),
     visuals: z.array(visual).min(1).max(3).optional(),
+    // A static, top-down explainer of reach: how much of two monitors, an ultrawide, and a canvas sits straight ahead.
+    reach: z.object({
+        alt: text, caption: text, you: text, front: text, turn: text, slide: text,
+        scenes: z.tuple([reachScene, reachScene, reachScene]),
+    }).strict().optional(),
+    spec: specSheet.optional(),
+    // A static explainer of the canvas seen beyond the monitor, through a phone or a headset.
+    beyond: z.object({ alt: text, before: text, after: text, phone: text, headset: text }).strict().optional(),
 }).strict();
 // A holistic explainer: one role at the centre, three parts above it and three below.
 const systemPart = z.object({ label: text, title: text, body: text }).strict();
@@ -74,7 +96,7 @@ const caseStudy = z.object({
     skills: z.array(text).min(1).optional(),
     tools: z.array(text).min(1).optional(),
     contribution: text, story: z.array(storyMoment).min(1),
-    outcome: text, evidence: text,
+    outcome: text,
     metrics: z.array(z.object({ value: text, label: text }).strict()).optional(),
     learnings: z.array(topic).optional(),
     cover: workImage.optional(),
@@ -200,7 +222,8 @@ const schema = z.object({
         labels: z.object({
             skip: text, navigation: text, talk: text, selected: text, allWork: text,
             backStory: text, backHistory: text, projectNav: text, read: text, context: text, contribution: text, approach: text,
-            outcome: text, evidence: text, next: text, media: text, mediaFallback: text,
+            outcome: text, next: text, media: text, mediaFallback: text,
+            player: z.object({ play: text, replay: text, sound: text, pause: text, resume: text, mute: text, unmute: text, fullscreen: text, seek: text }).strict(),
             diagram: text, pause: text, play: text,
             chapters: text, choose: text, thinking: text,
             role: text, period: text, team: text, impact: text,

@@ -84,9 +84,11 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     import { mountVisualEffects } from '../scripts/preview';
     import { mountKinetics } from '../scripts/kinetic';
     import { rememberWorkOrigin } from '../scripts/story-return';
+    import { mountPixelJump } from '../scripts/pixel-jump';
     mountVisualEffects();
     mountKinetics();
     rememberWorkOrigin();
+    mountPixelJump();
     // Mark in-site navigation, so the next page here never mistakes it for a new arrival (see Layout.astro).
     addEventListener('pagehide', () => { try { sessionStorage.setItem('portfolio-left-at', String(Date.now())); } catch { /* none */ } });
     // The header's edge is a row of pixels that fills as you read, with a mark where each chapter begins.

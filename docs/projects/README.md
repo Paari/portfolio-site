@@ -17,7 +17,7 @@ The site tells one story, Present -> Past -> Future. The work fits that story:
 
 | Chapter | Meaning | Projects |
 | --- | --- | --- |
-| **Past / At Microsoft.** | Employer work on the Windows Experience team. Exploration is labelled as exploration, not shipped features. | Canvas desktop, Microsoft account home, AI across Microsoft products, Developer experience on Windows |
+| **Past / At Microsoft.** | Employer work on the Windows Experience team. Exploration is labelled as exploration, not shipped features. | Canvas desktop, Microsoft account home, Microsoft accounts (the design-lead role), Developer experience on Windows |
 | **Past / Before that.** | Products shaped with founders and clients through Rubico, plus one founder product of my own. | PixSeat, Scrappi, ISM FAST, DoRemember, e-hallpass |
 | **Future** | Independent concepts. Not client or employer work. | Future of multitasking, NoDesign, Fluid continuity |
 
@@ -35,7 +35,7 @@ seed of the Fluid continuity concept.
 | --- | --- | --- | --- | --- | --- |
 | 01 | Canvas desktop | [microsoft/canvas-desktop.md](microsoft/canvas-desktop.md) | `/work/canvas-desktop/` | Case study (visuals and recording local until cleared) | Yes |
 | 02 | Microsoft account home | [microsoft/account-home.md](microsoft/account-home.md) | `/work/account-home/` | Case study (visuals local until cleared) | Yes |
-| 03 | AI across Microsoft products | [microsoft/ai-across-microsoft.md](microsoft/ai-across-microsoft.md) | `/work/ai-across-microsoft/` | Case study (visuals local until cleared) | Yes |
+| 03 | Microsoft accounts (formerly "AI across Microsoft products") | [microsoft/ai-across-microsoft.md](microsoft/ai-across-microsoft.md) | `/work/ai-across-microsoft/` | Case study (visuals local until cleared) | Yes |
 | 04 | Developer experience on Windows | [microsoft/windows-developer-experience.md](microsoft/windows-developer-experience.md) | `/work/windows-developer-experience/` | Case study (visuals local until cleared) | No |
 | 05 | PixSeat | [before-microsoft/pixseat.md](before-microsoft/pixseat.md) | `/work/pixseat/` | Case study | Yes |
 | 06 | Scrappi | [before-microsoft/scrappi.md](before-microsoft/scrappi.md) | `/work/scrappi/` | Case study | Yes |
@@ -76,14 +76,11 @@ while the site's text stays live. Images are not zoomable.
 - `<slug>/cover.webp` is a flattened copy of one composition, used on cards.
 - On the page, each composition sits in a frame whose shape stays between
   1.25:1 and 3:1 (1:1 to 2:1 on small screens) and whose height is capped, so
-  groups fit the reading column. Very wide rows are cropped at the sides. The
-  edges of groups with several images dissolve gently through a short band of
-  small cells (0.4 x `--pixel-size`, 4 cells deep) whose density ramps from
-  about a third at the edge to solid inside; single images keep a clean edge (see
-  `src/scripts/pixel-edge.ts`), and in the light theme the frame multiplies
-  into the paper so white slide backgrounds disappear.
+  groups fit the reading column. Very wide rows are cropped at the sides. Edges
+  stay clean (the user removed an earlier pixel dissolve), and in the light
+  theme the frame multiplies into the paper so white slide backgrounds disappear.
 - Compositions are static: no reveal animation and no scroll-linked motion
-  (both were removed for smoothness). Without JavaScript the edges stay square.
+  (both were removed for smoothness).
 - Coverage: every marked layer is used except PixSeat's workshop photos and
   Scrappi's "Acorn" image; unmarked Scrappi screens were added too. Only tiny
   cover-slide logos remain unused.

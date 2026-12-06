@@ -42,10 +42,19 @@ portfolio:
     contribution: "My contribution"
     approach: "How it unfolded"
     outcome: "What it led to"
-    evidence: "About the evidence"
     next: "Keep exploring"
     media: "Watch the walkthrough"
     mediaFallback: "Download the recording"
+    player:
+      play: "Play the walkthrough"
+      replay: "Watch it again"
+      sound: "With sound"
+      pause: "Pause"
+      resume: "Play"
+      mute: "Mute"
+      unmute: "Turn sound on"
+      fullscreen: "Full screen"
+      seek: "Position in the recording"
     diagram: "Explanatory illustration, not a product screenshot."
     pause: "Pause illustration"
     play: "Play illustration"
@@ -230,7 +239,12 @@ portfolio:
         draft: false
         concept:
           summary: "An independent exploration of multitasking built on a simple observation: the things on a desk move with you and keep their place when you come back. Work should too, across every screen, the room around you, and your voice."
-          problem: "On a desk, nothing is stuck. You pick up a notebook, take it to a meeting, write in it, and put it back where it was, and the pile you left is still as you left it. On a computer, work is stuck to the screen that opened it. Moving it means sending, syncing, or starting again, and coming back means finding everything all over. Meanwhile, more and more of our work runs where we can't see it."
+          problem: |-
+            On a desk, nothing is stuck. You pick up a notebook, take it to a meeting, write in it, and put it back where it was, and the pile you left is still as you left it.
+
+            On a computer, work is stuck to the screen that opened it. Moving it means sending, syncing, or starting again, and coming back means finding everything all over.
+
+            Meanwhile, more and more of our work runs where we can't see it.
           pressures:
             - title: "Work is stuck to a screen."
               body: "Windows live on the device that opened them. There is no way to pick up a piece of work, carry it, and set it down somewhere else."
@@ -503,7 +517,12 @@ portfolio:
         draft: false
         concept:
           summary: "An independent exploration of local-first computing: a fabric of personal devices where every device nearby takes a part of the same task, the work sticks to people and places rather than to one screen, and nothing has to travel through a server."
-          problem: "Continuity today means passing a session from one device to the next. It still works one screen at a time: the phone takes over and the laptop goes quiet, though both are on the desk. It works best inside one company's devices, the data usually travels through someone's server, and when you walk away the work goes with the device, not with you. We own more screens, cameras, pens, and speakers than ever, and they still behave like strangers."
+          problem: |-
+            Continuity today means passing a session from one device to the next. It still works one screen at a time: the phone takes over and the laptop goes quiet, though both are on the desk.
+
+            It works best inside one company's devices, the data usually travels through someone's server, and when you walk away the work goes with the device, not with you.
+
+            We own more screens, cameras, pens, and speakers than ever, and they still behave like strangers.
           pressures:
             - title: "One screen at a time."
               body: "Handing off moves the work; it doesn't share it. Five devices in a room, and only one is ever working on the task in front of you."
@@ -722,28 +741,91 @@ portfolio:
                 kind: "browser"
       story:
         - title: "The desk that never grew."
-          body: "In 1986, researchers at Xerox PARC described 'window thrashing': the screen is too small for the work, so people spend their effort keeping the right windows visible. Their answer, Rooms, gave people several virtual workspaces. Forty years on, overlapping windows, virtual desktops, and Alt+Tab still look much the same. Extra monitors moved the problem rather than solving it."
+          body: |-
+            In 1986, researchers at Xerox PARC described 'window thrashing': the screen is too small for the work, so people spend their effort keeping the right windows visible.
+
+            Their answer, Rooms, gave people several virtual workspaces. Forty years on, overlapping windows, virtual desktops, and Alt+Tab still look much the same.
+
+            Rooms had its own catch: **finding which room held what took memory**, and people often switched to the wrong one.
+
+            Extra monitors moved the problem rather than solving it: more hardware, not a better way to manage the work.
+          visuals:
+            - composition: "canvas-desktop/thrashing"
+              alt: "A figure from Henderson and Card's 1986 Rooms paper (Xerox PARC): overlapping windows crowding a small screen."
+            - composition: "canvas-desktop/overview-then-now"
+              alt: "The overview of rooms from the 1986 paper beside Task View in Windows today, with the window contents pixelated: forty years on, the overview looks much the same."
         - title: "Learn from the stage."
-          body: "Apple's Stage Manager borrows from the theatre: the window you are using takes centre stage while related sets wait in the wings, a click away. It made focus visible, but the sets are arranged by hand and still bound to one screen. I wanted a desktop that understands the work, not one that only tidies it."
+          body: |-
+            Apple's Stage Manager borrows from the theatre: the window you are using takes centre stage while related sets wait in the wings, a click away.
+
+            It made focus visible, but the sets are arranged by hand and still bound to one screen. I wanted a desktop that understands the work, not one that only tidies it.
+        - title: "Go back to the desk."
+          body: |-
+            Windows already has a better metaphor than a stage: the desktop. On a real desk you put things down, push one pile aside, pull another in front of you, and everything keeps working where it lies.
+
+            The usual answer to too little room was more screen. But two 27-inch monitors at arm's length, or one 49-inch ultrawide, span **about 80 degrees** of your view.
+
+            - The extra space lands at the edges, where you turn your head, not just your eyes.
+            - Two monitors put the seam straight in front of you.
+            - A bigger screen spreads everything out, so every new window shrinks the rest.
+
+            Space was never the problem. **Reach is.** So the desk should slide instead: what is in front of you stays the same size, and everything else waits beside it until you pull it in.
+          reach:
+            alt: "Seen from above at arm's length: two 27-inch monitors and a 49-inch ultrawide both span about 80 degrees, with their outer parts where the head has to turn; one 27-inch screen on a canvas spans about 46 degrees, with the other working groups waiting beside it to slide in."
+            caption: "Seen from above, at arm's length (70 cm). Angles are the width each setup takes up in your view."
+            you: "You"
+            front: "Straight ahead"
+            turn: "Head turns"
+            slide: "Slides in"
+            scenes:
+              - name: "Two monitors"
+                span: "About 80°"
+                note: "Each set gets its own screen, but the seam sits right in front of you and half of each screen is off to the side."
+              - name: "One ultrawide"
+                span: "About 80°"
+                note: "One surface for everything: the ends sit where your head turns, and every new window shrinks the rest."
+              - name: "The canvas"
+                span: "About 46°"
+                note: "One screen straight ahead. The other groups wait beside it and slide in, at full size, when you need them."
         - title: "Group windows by what they are for."
-          body: "On-device AI understands what you are working on and organises windows by usage context, so the code, terminal, and browser for one project travel together and distractions stay out of the way. Each group is a workflow you can put away, restore, and resume, with every window back in its place and its context intact."
+          body: |-
+            On-device AI understands what you are working on and organises windows by usage context, so the code, terminal, and browser for one project travel together and distractions stay out of the way.
+
+            Each group is a workflow you can put away, restore, and resume, with every window back in its place and its context intact.
           visuals:
             - composition: "canvas-desktop/window-search"
               alt: "A window switcher that searches open windows and filters them by context, such as development or documents."
         - title: "Let the screen become a viewport."
-          body: "The desktop becomes a spatial canvas. The monitor is no longer the boundary; it is a viewport you pan across the canvas and zoom into whichever working group you need, while the others wait just out of view. Moving to a group brings its windows back exactly as you left them."
+          body: |-
+            The desktop becomes a spatial canvas. The monitor is no longer the boundary; it is a viewport you pan across the canvas and zoom into whichever working group you need, while the others wait just out of view.
+
+            Moving to a group brings its windows back exactly as you left them.
           visuals:
             - composition: "canvas-desktop/canvas"
               alt: "Windows stacked on a spatial canvas, and the same canvas zoomed out to show every working group at once."
         - title: "Take it past the edge of the display."
-          body: "The concept goes further with an augmented-reality experience, where the workspace extends beyond the physical screen into the space around you. The canvas does not have to end where the monitor does."
+          body: |-
+            The concept goes further with an augmented-reality experience, where the workspace extends beyond the physical screen into the space around you.
+
+            The canvas does not have to end where the monitor does.
+          beyond:
+            alt: "The same monitor on the same desk, twice: on its own, the canvas stops at the edge of the screen; seen through a phone or a headset, the other working groups float around the monitor in the room."
+            before: "On its own, the canvas stops at the edge of the screen. The other groups are there, just out of view."
+            after: "Through a phone or a headset, the other groups float around the monitor, in the room, where you can glance at them."
+            phone: "Phone"
+            headset: "Headset"
           visuals:
             - composition: "canvas-desktop/beyond"
-              alt: "A desk with windows from the canvas floating beyond the edges of the physical monitor."
+              alt: "The prototype on a real desk: windows from the canvas floating beyond the edges of the physical monitor."
         - title: "From concept to the next release."
-          body: "I presented the Spatial Desktop to Windows leadership as a direction for the next generation of the desktop and windowing. It has since moved to the team responsible for that experience, which has taken it up as a feature set to explore for the next release of Windows."
-      outcome: "The Spatial Desktop has moved from concept to exploration: the responsible Windows team has taken it up as a feature set for the next release. It is not a shipped feature, and no usage metric is claimed."
-      evidence: "Summarised from the presentation I made to the Windows team, its design file, my research board, and a recording of the prototype. Employer visuals stay off the public site until publication is cleared."
+          body: |-
+            I presented the Spatial Desktop to Windows leadership as a direction for the next generation of the desktop and windowing.
+
+            It has since moved to the team responsible for that experience, which has taken it up as a feature set to explore for the next release of Windows.
+      outcome: |-
+        The Spatial Desktop has moved from concept to exploration: the responsible Windows team has taken it up as a feature set for the next release.
+
+        It is not a shipped feature, and no usage metric is claimed.
       metrics:
         - value: "40 years"
           label: "Since Rooms, with multitasking largely unchanged."
@@ -761,9 +843,344 @@ portfolio:
       video: "spatial-desktop"
       videoAlt: "Walkthrough of the Spatial Desktop prototype, with sound."
       videoIntro: "The prototype running on Windows: zoom out to see every window on the canvas, let AI gather them into working groups, search and switch by group, and scroll past the edge of the screen."
-    - slug: "account-home"
+    - slug: "ai-across-microsoft"
       stage: "case-study"
       number: "02"
+      name: "Microsoft accounts"
+      title: "Leading design for Microsoft accounts."
+      category: "Microsoft / Accounts, design systems, and AI"
+      collection: "microsoft"
+      role: "Lead designer / Design systems / Cross-product alignment / AI workflows"
+      period: "2026"
+      team: "Lead designer for Microsoft accounts, with product managers, engineering, product leaders, and designers from Outlook, Copilot, OneDrive, and other teams."
+      status: "AI usage card rolling out to around 400 million paid users; AI workflow in use"
+      summary: "Leading design for Microsoft accounts on the web and in Windows Settings: from keeping many teams in sync on a shared AI usage card, to owning the design system's component specs, to improving how the team explores with an AI workflow."
+      kind: "intent"
+      art:
+        kind: "usage"
+        images: ["ai-across-microsoft/final-card"]
+      context: "Microsoft accounts is where people manage their subscriptions, storage, devices, and now their AI usage, on the web and in Windows Settings. Many products depend on it, and almost every team wants a place there. As its design lead, my work ranged from **aligning many teams** to **owning the design system**, and even **improving how we explore**."
+      contribution: |-
+        As **lead designer for Microsoft accounts** on the web and in Windows Settings, I was the alignment point for anything account-related.
+
+        Among my responsibilities, I **aligned many teams** on shared experiences such as the AI usage card, working with product leaders and designers from Outlook, Copilot, OneDrive, and others, and presenting direction to groups of hundreds.
+
+        I **owned the design system's component specifications**, so every team built them the same way.
+
+        And when exploration hit its bottlenecks, I **anchored building an AI harness** that composes on-spec prototypes from the design system.
+      question: "What does it take to lead design for a place every product wants to be in?"
+      challenge:
+        business: "Many products depend on Microsoft accounts. As AI arrived in Microsoft 365 and Copilot plans, almost every change touched several teams at once, from accounts and Copilot to Windows Settings."
+        people: "People come to their account to manage subscriptions, storage, and now AI usage. They needed clear answers in one consistent place, not banners, ads, or alarm."
+        opportunity: "Align the teams on shared experiences such as the AI usage card, keep the accounts design system consistent through clear component specs, and clear the bottlenecks that slowed exploration."
+      skills:
+        - "Design leadership"
+        - "Design systems governance"
+        - "Stakeholder management"
+        - "Cross-product alignment"
+        - "AI workflows"
+        - "Accessibility"
+      tools:
+        - "Figma"
+        - "Fluent design system"
+        - "AI agents and retrieval"
+        - "React prototypes"
+      system:
+        caption: "Some of my responsibilities as lead designer for Microsoft accounts, and what each one delivered."
+        centre:
+          label: "Lead designer"
+          title: "Microsoft accounts"
+          body: "On the web and in Windows Settings, and the alignment point for anything account-related."
+        parts:
+          - label: "Responsibility"
+            title: "Align many teams"
+            body: "Accounts, Copilot, Microsoft 365, Windows Settings, and partner designers, on one shared experience at a time."
+          - label: "Responsibility"
+            title: "Own the design system"
+            body: "Component specifications for accounts, so every team builds them the same way."
+          - label: "Responsibility"
+            title: "Speed up exploration"
+            body: "An AI harness that composes on-spec prototypes from the design system."
+          - label: "Result"
+            title: "An AI usage card, shipped"
+            body: "One calm card agreed across product leaders and partner teams, now rolling out to around 400 million paid users."
+          - label: "Result"
+            title: "Slot in, don't rebuild"
+            body: "Specs such as the cancellation-flow card let teams add their content without rebuilding the component."
+          - label: "Result"
+            title: "Weeks to a week"
+            body: "Early concepts in about a week instead of two to three, with a workflow still in use."
+      story:
+        - date: "Jul 2026"
+          title: "Hold one line for every team."
+          body: |-
+            Microsoft accounts sits behind many products, so almost everyone wants a place in it.
+
+            I was the **lead designer for Microsoft accounts** on the web and in **Windows Settings**, and the **alignment point** for anything account-related.
+
+            - Windows Settings is a controlled environment: you cannot put just anything there.
+            - The system we set for the new account home **rules out big banners and ads**, and controls what other teams can place there to be discovered.
+          visuals:
+            - composition: "ai-across-microsoft/surfaces"
+              alt: "The Microsoft account subscriptions page on the web, with the AI usage card, and the Accounts page in Windows Settings."
+        - part:
+            title: "The AI usage card."
+            note: "Keeping many teams in sync, from the first coloured versions to one card everyone agreed on."
+          date: "Aug 2026"
+          title: "A small card with a lot riding on it."
+          body: |-
+            As AI became part of Microsoft 365 and Copilot plans, people needed to see their **AI usage** where they manage their account, in a way that matched how Copilot itself shows it.
+
+            The card sat between accounts, Copilot, Microsoft 365, and Windows Settings, so it needed **constant sync across many teams** from the start.
+
+            The brief was simple to say and hard to do:
+
+            - **How much is left**, and when it resets.
+            - **What you can do next.**
+
+            The first versions leaned on colour to tell every state apart.
+          visuals:
+            - composition: "ai-across-microsoft/first-cards"
+              alt: "First versions of the AI usage card in healthy, approaching-limit, and add-on states."
+        - date: "Sep 2026"
+          title: "Even a colour takes a room."
+          body: |-
+            **Colour became the hardest decision.** Coloured states looked flashy and created **false urgency**.
+
+            We tried:
+
+            - the accounts brand colours and Copilot's colours;
+            - lighter and darker greys for inactive states;
+            - both themes, checked for **accessibility** and for the dark Windows Settings environment.
+
+            Every option had to work for the products on both sides, so even a bar colour took **many rounds of alignment** to finalise.
+          visuals:
+            - composition: "ai-across-microsoft/colour"
+              alt: "The same card explored in accounts brand colours, Copilot colours, and dark mode for Windows Settings."
+        - date: "Oct 2026"
+          title: "Make the call, in the room."
+          body: |-
+            I walked **product leaders** through how the card evolved: the first version's colour problem, the second version's crowded layout, and the proposal.
+
+            We agreed on:
+
+            - **one calm palette**, with urgency carried by the message, a warning glyph, and the percentage remaining instead of a recoloured bar;
+            - **one clear action at a time**;
+            - the **percentage remaining** as the number people read first.
+          stat:
+            value: "1 palette"
+            label: "For every state. Urgency lives in the words and numbers."
+          visuals:
+            - composition: "ai-across-microsoft/comparison"
+              alt: "Version one, version two, and the proposal of the subscriptions page with the AI usage card."
+        - date: "Nov 2026"
+          title: "Out to people."
+          body: |-
+            The card was **released in late November 2026** as a gradual rollout.
+
+            It has reached **around 400 million paid users** so far, with other user groups to follow in the coming months.
+          stat:
+            value: "400M"
+            label: "Paid users the AI usage card has rolled out to, with more to follow."
+        - part:
+            title: "The design system."
+            note: "Writing down the rules every team builds with, one component at a time."
+          date: "Jul–Oct 2026"
+          title: "Write it down, so it holds."
+          body: |-
+            Owning the accounts **design system** meant writing its rules down, not only reviewing screens.
+
+            I owned the **specifications of its components**, so every team built them the same way.
+
+            When the cancellation flow needed a card that offers a better-fitting plan or an offer before someone leaves, I specified it end to end:
+
+            - when to use it, and when to use the regular card instead;
+            - four variants on one fixed shell, how images behave, and a flexible body inside a card that does not change;
+            - sizing, paired layouts, breakpoints, and long localised strings;
+            - the **accessibility contract** for reading order, actions, and focus.
+
+            Teams could then slot their content in **without rebuilding the card**.
+          spec:
+            label: "The cancellation-flow card specification"
+            caption: "Pages from the specification I wrote for the accounts design system, cut into readable parts."
+            sections:
+              - title: "The component"
+                note: "A compact card that offers a better-fitting plan or an offer when someone is about to cancel. Four variants share one fixed shell; options switch the badge and footer actions."
+                parts:
+                  - title: "In context"
+                    images: ["ai-across-microsoft/spec-in-context"]
+                    alt: "The card on the Microsoft account cancellation page, offering two extra months free beside an option to change plans."
+                  - title: "Variants"
+                    images: ["ai-across-microsoft/spec-variants"]
+                    alt: "The four variants: image right, image left, image on top, and a body slot for custom content."
+                  - title: "Options"
+                    images: ["ai-across-microsoft/spec-options"]
+                    alt: "Options for badge visibility and for footer actions: one button, two buttons, or a button and a link."
+              - title: "Usage"
+                note: "Images run edge to edge in one of four placements; the body is the only slot that changes, and the card keeps its padding, minimum heights, and paired layout."
+                parts:
+                  - title: "Image placement"
+                    images: ["ai-across-microsoft/spec-image-usage"]
+                    alt: "The four supported image placements, top, inline, body, and none, with when to use each."
+                  - title: "Body slot"
+                    images: ["ai-across-microsoft/spec-body-slot"]
+                    alt: "The body slot with and without an image: replace the body content, keep the media, header, and footer."
+                  - title: "Sizing and spacing"
+                    images: ["ai-across-microsoft/spec-sizing"]
+                    alt: "Sizing and spacing: fixed minimum heights for the media, header, body, and footer, and the card's measurements."
+                  - title: "Paired cards"
+                    images: ["ai-across-microsoft/spec-paired"]
+                    alt: "Two cards side by side in a pair, kept the same height."
+              - title: "Responsive"
+                note: "Two cards share a row while the grid allows it and stack when it does not. A side image appears only when it fits; localised text always wins over the image."
+                parts:
+                  - title: "Four breakpoints"
+                    images: ["ai-across-microsoft/spec-breakpoint-xl", "ai-across-microsoft/spec-breakpoint-l", "ai-across-microsoft/spec-breakpoint-m", "ai-across-microsoft/spec-breakpoint-s"]
+                    labels: ["Extra large, over 1024px", "Large, over 640px", "Medium, over 480px", "Small"]
+                    alt: "The cancellation page at four breakpoints, with the cards side by side on wide screens and stacked on narrow ones."
+                  - title: "Image choices"
+                    images: ["ai-across-microsoft/spec-image-choices"]
+                    alt: "Permitted image choices: a side image only when it fits, a hidden image as the content-first fallback, and a top image on narrow layouts."
+              - title: "Accessibility"
+                note: "The card is read in visual order and is never a Tab stop itself; every action is its own native button or link, named by its visible label."
+                parts:
+                  - title: "Single action"
+                    images: ["ai-across-microsoft/spec-focus-a"]
+                    alt: "A card with an image and one action, marked with its reading content and its single Tab stop."
+                    notes:
+                      - marker: "Read"
+                        title: "Card content"
+                        body: "Badge, heading, body, then the action, in visual order. The wrapper adds no role, label, or Tab stop; a decorative image has empty alternative text."
+                      - marker: "Tab 1"
+                        title: "Claim offer, a native button"
+                        body: "The only Tab stop. Its name comes from its visible label, and Enter or Space activates it once."
+                  - title: "Custom content"
+                    images: ["ai-across-microsoft/spec-focus-b"]
+                    alt: "A card with a custom content slot, marked with its heading, slot, and footer action."
+                    notes:
+                      - marker: "Read"
+                        title: "Heading and slot"
+                        body: "The placeholder is replaced with structured content that keeps its headings, lists, image alternatives, and native controls."
+                      - marker: "Tab 1"
+                        title: "Footer action"
+                        body: "If the slot adds controls, they come before this action in the page order, and the focus sequence is renumbered."
+                  - title: "Two buttons"
+                    images: ["ai-across-microsoft/spec-focus-c"]
+                    alt: "A card with two footer buttons, marked with its reading content and two Tab stops."
+                    notes:
+                      - marker: "Read"
+                        title: "Card content"
+                        body: "Two independent controls, not a selectable card. Content and controls follow the visual layout."
+                      - marker: "Tab 1"
+                        title: "First action"
+                        body: "Enter or Space activates it; Tab moves on to the second button."
+                      - marker: "Tab 2"
+                        title: "Second action"
+                        body: "Shift+Tab returns to the first. Each button carries a meaningful visible label, never a placeholder."
+                  - title: "Button and link"
+                    images: ["ai-across-microsoft/spec-focus-d"]
+                    alt: "A card with a button and a link, marked with its reading content and two Tab stops."
+                    notes:
+                      - marker: "Read"
+                        title: "Card content"
+                        body: "The button performs an action and the link navigates; the card wrapper adds no Tab stop."
+                      - marker: "Tab 1"
+                        title: "Button"
+                        body: "Enter or Space activates it. If it only navigates, it should be a link instead."
+                      - marker: "Tab 2"
+                        title: "Link"
+                        body: "Enter follows a real destination and keeps the browser's link commands; its text says where it goes."
+                  - title: "Anatomy"
+                    images: ["ai-across-microsoft/spec-anatomy"]
+                    alt: "The card's anatomy: image, heading, content, and action."
+        - part:
+            title: "The AI workflow."
+            note: "Clearing the bottleneck in how we explore, without drifting from the system."
+          date: "Jul–Oct 2026"
+          title: "Build a harness, not a prompt."
+          body: |-
+            Exploration had become the **bottleneck**. Early concepts took two to three weeks, and AI-generated pages looked plausible but drifted:
+
+            - the component library was too big for a prompt;
+            - different models invented different UI;
+            - results depended on who was prompting.
+
+            I was the **main anchor in building a harness** around the AI: a workflow that **only reuses what already exists**.
+
+            It retrieves real components from a catalogue of the design system, treats tokens and business rules as data, composes the page inside the real product shell, and checks it against a **design-system gate** before anything is shared.
+
+            Teammates explored other approaches in parallel. Mine brought the retrieval catalogue and the **bridge to Figma**, and we consolidated them into one loop.
+          visuals:
+            - composition: "ai-across-microsoft/harness"
+              alt: "The governed loop from requirement to match, compose, review, and ship, and a page whose every region maps to a real component."
+        - title: "Any model, the same page."
+          body: |-
+            Because the system holds the line rather than the prompt, the same request produces **the same on-spec page whichever AI model runs it**.
+
+            A requirement can be **a sentence, a screenshot, or a whiteboard sketch**. The workflow reads the layout and intent, and maps each region to a real component.
+          visuals:
+            - composition: "ai-across-microsoft/any-model"
+              alt: "The same subscriptions page produced by three different AI models."
+            - composition: "ai-across-microsoft/sketch-to-page"
+              alt: "A whiteboard sketch and the page the workflow built from it."
+        - title: "From weeks to a week."
+          body: |-
+            Initial concepts that took **two to three weeks now take about a week**, with **more iterations and more scenarios** covered in the same time.
+
+            For the AI usage card, the workflow produced **every state and interaction** across plans, each with the reasoning behind its design decisions written beside it.
+
+            That made reviews faster, and the approved design easier to hand over.
+          stat:
+            value: "1 week"
+            label: "For initial concepts, down from two to three weeks."
+          visuals:
+            - composition: "ai-across-microsoft/states"
+              alt: "Generated AI usage card states, each annotated with why it looks the way it does."
+            - composition: "ai-across-microsoft/final-card"
+              alt: "The released AI usage card on the subscriptions page, with its usage share dialog."
+        - title: "A template others start from."
+          body: |-
+            The workflow is **still in use**:
+
+            - **product managers** use it to explore requirements;
+            - **new designers** use it to learn the system;
+            - **leadership** uses it to try concepts and bring ideas to the team.
+
+            Design and engineering now start new iterations from it, grounded in what we learn from user insights.
+
+            We are also experimenting with bringing prototypes back into Figma with real components attached.
+          visuals:
+            - composition: "ai-across-microsoft/figma-bridge"
+              alt: "A generated prototype brought into Figma, with its layers matched to design-system components."
+      outcome: |-
+        Across these responsibilities, the role led to:
+
+        - an **AI usage card** agreed across partner teams and released in late November 2026, now rolling out to **around 400 million paid users**;
+        - **component specs** that let teams slot their content in without rebuilding;
+        - an **AI workflow** that cut early concepts from two to three weeks to about a week, and is still in use.
+
+        No other usage or business metric is claimed.
+      metrics:
+        - value: "400M"
+          label: "Paid users the AI usage card has rolled out to so far."
+        - value: "2 surfaces"
+          label: "Microsoft account on the web and in Windows Settings."
+        - value: "100s"
+          label: "People in the larger reviews where I presented direction."
+        - value: "1 week"
+          label: "For initial concepts, down from two to three weeks."
+      learnings:
+        - title: "Guard the system, not the pixels."
+          body: "Saying no to banners and ads kept accounts useful; giving teams a controlled place to be discovered kept them on side."
+        - title: "Calm beats colourful."
+          body: "Urgency belongs in the words and the numbers, not in a palette that alarms everyone."
+        - title: "Make AI reuse, not invent."
+          body: "Grounding AI in the real design system made its output consistent enough to trust and fast enough to change how the team works."
+      video: "ai-workflow"
+      videoAlt: "Recording of the AI workflow building an on-spec prototype from the design system."
+    - slug: "account-home"
+      stage: "case-study"
+      number: "03"
       name: "Microsoft account home"
       title: "A home page that knows why you came."
       category: "Microsoft / Accounts and Windows Settings"
@@ -771,7 +1188,7 @@ portfolio:
       role: "Lead designer / Product strategy / Design systems / AI-assisted prototyping"
       period: "Jun - Oct 2026"
       team: "Lead designer, with one other designer and a product manager, and AI in the loop."
-      status: "Released Oct 2026"
+      status: "Rolling out since Oct 2026"
       summary: "Redesigning the Microsoft account home page around what each person needs next."
       kind: "intent"
       art:
@@ -798,13 +1215,21 @@ portfolio:
       story:
         - date: "Jun 2026"
           title: "Start from the page people already know."
-          body: "The home page had grown into a directory: sections that repeated the left navigation, generic copy where status would help, no difference between free and paid accounts, and alerts that competed for attention. The proposal to redesign it had been through several iterations; we wanted to make it modern and start a gradual redesign of the whole account experience with its most dynamic page."
+          body: |-
+            The home page had grown into a directory: sections that repeated the left navigation, generic copy where status would help, no difference between free and paid accounts, and alerts that competed for attention.
+
+            A free account and a subscriber's saw almost the same page: only the top card changed, from an upsell to a subscription row.
+
+            The proposal to redesign it had been through several iterations; we wanted to make it modern and start a gradual redesign of the whole account experience with its most dynamic page.
           visuals:
             - composition: "account-home/old-home"
-              alt: "Earlier versions of the account home page, annotated with where suggested actions and alerts competed."
+              alt: "The earlier account home page for a free account and for a subscriber, nearly identical apart from the top card."
         - date: "Jun 2026"
           title: "Map the jobs, not the menu."
-          body: "We grounded the work in how people actually use their account and where they get stuck: digging for a failed payment, guessing how much storage is left, not knowing what a free account already includes. From those insights we wrote a customer job for each kind of account holder, from a brand-new free user to families, Xbox and Microsoft 365 subscribers, and privacy-minded people, each with a Given / When / Then and a success outcome."
+          body: |-
+            We grounded the work in how people actually use their account and where they get stuck: digging for a failed payment, guessing how much storage is left, not knowing what a free account already includes.
+
+            From those insights we wrote a customer job for each kind of account holder, from a brand-new free user to families, Xbox and Microsoft 365 subscribers, and privacy-minded people, each with a Given / When / Then and a success outcome.
           stat:
             value: "13"
             label: "Customer jobs, each with its own success outcome."
@@ -813,13 +1238,19 @@ portfolio:
               alt: "A north-star wireframe of the home page: identity at the top, then a hero card and a grid of status cards."
         - date: "Jul 2026"
           title: "Take an in-between step."
-          body: "Rather than wait for the full redesign, I refined the existing page for a better conversation: a benefits card with storage and free apps, suggested actions in plain language, rewards with visible progress, and fewer competing banners. It moved the experience forward while the larger system took shape."
+          body: |-
+            Rather than wait for the full redesign, I refined the existing page for a better conversation: a benefits card with storage and free apps, suggested actions in plain language, rewards with visible progress, and fewer competing banners.
+
+            It moved the experience forward while the larger system took shape.
           visuals:
             - composition: "account-home/interim"
               alt: "Two refined versions of the home page with a benefits card, suggested actions, and rewards."
         - date: "Jul 2026"
           title: "Explore wide, with AI in the loop."
-          body: "With another designer and our product manager, I used AI to generate and prototype a wide range of layouts quickly, from bento grids and feeds to dashboards, magazines, and split focus, then reviewed them together and voted on what held up. To judge them, we sorted every card into three modes of attention: Attention for what is urgent, Discovery for what you could unlock, and Control for the calm management of what is yours."
+          body: |-
+            With another designer and our product manager, I used AI to generate and prototype a wide range of layouts quickly, from bento grids and feeds to dashboards, magazines, and split focus, then reviewed them together and voted on what held up.
+
+            To judge them, we sorted every card into three modes of attention: Attention for what is urgent, Discovery for what you could unlock, and Control for the calm management of what is yours.
           stat:
             value: "3 modes"
             label: "Attention, Discovery, and Control set the tone of every card."
@@ -830,24 +1261,43 @@ portfolio:
               alt: "Generated layout options, with the strongest marked during review."
         - date: "Aug 2026"
           title: "One card system, every state."
-          body: "I defined a card framework: a header with an icon, badge, and title; a body with a few rows of status or actions; and a footer with one primary and one persistent action. Subscription cards cover active, expiring, payment failed, and expired states across Personal, Family, and Premium plans, and adapt from PC to mobile. In-card actions align to the right, so people can scan their options quickly."
+          body: |-
+            I defined a card framework: a header with an icon, badge, and title; a body with a few rows of status or actions; and a footer with one primary and one persistent action.
+
+            Subscription cards cover active, expiring, payment failed, and expired states across Personal, Family, and Premium plans, and adapt from PC to mobile.
+
+            In-card actions align to the right, so people can scan their options quickly.
           visuals:
             - composition: "account-home/card-states"
               alt: "Subscription cards in every state across plans, beside device, suggested action, and offer cards."
         - date: "Sep 2026"
           title: "Let insight decide the order."
-          body: "An insight layer drives the page. It reads where someone is in their plan and what they are likely to do next, then chooses and orders the cards so attention goes to what matters. A new free user sees the benefits they already have; a subscriber whose payment failed sees that first."
+          body: |-
+            An insight layer drives the page. It reads where someone is in their plan and what they are likely to do next, then chooses and orders the cards so attention goes to what matters.
+
+            A new free user sees the benefits they already have; a subscriber whose payment failed sees that first.
           visuals:
             - composition: "account-home/final"
               alt: "The personalized home page on desktop and mobile, led by a subscription card and suggested actions."
         - date: "Oct 2026"
-          title: "Release the first step."
-          body: "The personalized home page was released in October, the first part of a gradual redesign across Microsoft account experiences on the web and in Windows Settings."
-      outcome: "The home page now changes with the person: what they have, where they are in their plan, and what they need to do next. It is the foundation for redesigning the rest of the account experience, one surface at a time. No unverified usage or business metric is claimed."
-      evidence: "Summarised from my design files. Internal names and artifacts are described in general terms, and employer visuals stay off the public site until publication is cleared."
+          title: "Roll it out, step by step."
+          body: |-
+            The personalized home page began rolling out in October, gradually, with experiments running alongside it.
+
+            - Each step opens it to **another 5% of people**, already millions given that there are over a billion Windows devices.
+            - What we learn from one group shapes the next.
+
+            It is the first part of a gradual redesign across Microsoft account experiences on the web and in Windows Settings.
+          stat:
+            value: "5%"
+            label: "More people at each step of the rollout, already millions."
+      outcome: |-
+        The home page now changes with the person: what they have, where they are in their plan, and what they need to do next.
+
+        It is the foundation for redesigning the rest of the account experience, one surface at a time. No unverified usage or business metric is claimed.
       metrics:
         - value: "4 months"
-          label: "From the first exploration to release."
+          label: "From the first exploration to the first rollout."
         - value: "13"
           label: "Customer jobs mapped across free and paid account holders."
         - value: "1"
@@ -859,138 +1309,6 @@ portfolio:
           body: "Generating many layouts quickly only helped because we judged them against the jobs and the three modes of attention."
         - title: "Ship the first step."
           body: "Starting with the most dynamic page let us prove the card system before taking it to the rest of the account."
-      video: "ai-prototyping"
-      videoAlt: "Recording of an AI-assisted account experience workflow."
-    - slug: "ai-across-microsoft"
-      stage: "case-study"
-      number: "03"
-      name: "AI across Microsoft products"
-      title: "One system, many products, and AI to keep pace."
-      category: "Microsoft / Accounts, design systems, and AI"
-      collection: "microsoft"
-      role: "Lead designer / Design systems / Cross-product alignment / AI workflows"
-      period: "2026"
-      team: "Lead designer for Microsoft accounts, with product managers, engineering, product leaders, and designers from Outlook, Copilot, OneDrive, and other teams."
-      status: "AI usage card approved for development; AI workflow in use"
-      summary: "Guarding the Microsoft account design system as AI arrived across products, from a shared AI usage card to a workflow that turns requirements into on-spec prototypes."
-      kind: "intent"
-      art:
-        kind: "usage"
-        images: ["ai-across-microsoft/final-card"]
-      context: "Microsoft accounts is where people manage their subscriptions, storage, devices, and now their AI usage, on the web and in Windows Settings. Many products depend on it, and almost every team wants a place there to be discovered."
-      contribution: "As lead designer for Microsoft accounts on the web and in Windows Settings, I was the alignment point for anything account-related. I guarded the accounts design system, managed stakeholders and product leaders, presented direction to groups of hundreds, and worked with designers from Outlook, Copilot, OneDrive, and others. I also set up an AI workflow that builds close-to-production components from the design system."
-      question: "How do you keep one system coherent when every product wants a place in it?"
-      challenge:
-        business: "AI was becoming part of Microsoft 365 and Copilot plans, and people needed to see their AI usage where they manage their account, consistently across products, without the account turning into a billboard."
-        people: "People wanted three answers at a glance: how much AI usage is left, when it resets, and what they can do next. Colour, urgency, and offers had to help, not alarm."
-        opportunity: "A shared card and a governed design system that partner products could rely on, and an AI workflow that lets teams explore more scenarios in less time without drifting from the system."
-      skills:
-        - "Design leadership"
-        - "Design systems governance"
-        - "Stakeholder management"
-        - "Cross-product alignment"
-        - "AI workflows"
-        - "Accessibility"
-      tools:
-        - "Figma"
-        - "Fluent design system"
-        - "AI agents and retrieval"
-        - "React prototypes"
-      system:
-        caption: "What I held together as lead designer for Microsoft accounts."
-        centre:
-          label: "Lead designer"
-          title: "Microsoft accounts"
-          body: "The alignment point for anything account-related, and the guardian of its design system."
-        parts:
-          - label: "Surface"
-            title: "Microsoft account on the web"
-            body: "Home, subscriptions, storage, and now AI usage."
-          - label: "Surface"
-            title: "Accounts in Windows Settings"
-            body: "A tightly governed space, where nothing ships without meeting its rules."
-          - label: "Partners"
-            title: "Outlook, Copilot, OneDrive, and more"
-            body: "Designers from partner products, aligned on shared patterns."
-          - label: "Guardrails"
-            title: "The accounts design system"
-            body: "No big banners or ads, and controlled places for other teams to be discovered."
-          - label: "Decisions"
-            title: "Product leaders and large forums"
-            body: "Presenting direction to groups of hundreds and making the call across products."
-          - label: "AI workflow"
-            title: "Requirement in, on-spec prototype out"
-            body: "Used by product managers, designers, leadership, and engineering."
-      story:
-        - title: "Hold one line for every team."
-          body: "Microsoft accounts sits behind many products, so almost everyone wants a place in it. I led design for accounts on the web and in Windows Settings and acted as the alignment point for anything account-related. Windows Settings is a controlled environment where you cannot put just anything, and the system we set for the new account home rules out big banners and ads and controls what other teams can place there for discoverability."
-          visuals:
-            - composition: "ai-across-microsoft/surfaces"
-              alt: "The AI usage card on the Microsoft account subscriptions page and in Windows Settings."
-        - title: "A small card with a lot riding on it."
-          body: "As AI became part of Microsoft 365 and Copilot plans, people needed to see their AI usage where they manage their account, in a way that matched how Copilot itself shows it. The brief was simple to say and hard to do: how much is left, when it resets, and what you can do next. The first versions leaned on colour to tell every state apart."
-          visuals:
-            - composition: "ai-across-microsoft/first-cards"
-              alt: "First versions of the AI usage card in healthy, approaching-limit, and add-on states."
-        - title: "Even a colour takes a room."
-          body: "Colour became the hardest decision. Coloured states looked flashy and created false urgency. We tried the accounts brand colours, Copilot's colours, lighter and darker greys for inactive states, and both themes, checking each for accessibility and for the dark Windows Settings environment. Every option had to work for the products on both sides, so even a bar colour took many rounds of alignment to finalise."
-          visuals:
-            - composition: "ai-across-microsoft/colour"
-              alt: "The same card explored in accounts brand colours, Copilot colours, and dark mode for Windows Settings."
-        - date: "Aug 2026"
-          title: "Make the call, in the room."
-          body: "I walked product leaders through how the card evolved: the first version's colour problem, the second version's crowded layout, and the proposal. We agreed on one calm palette, with urgency carried by the message, a warning glyph, and the percentage remaining instead of a recoloured bar; one clear action at a time; and the percentage remaining as the number people read first."
-          stat:
-            value: "1 palette"
-            label: "For every state. Urgency lives in the words and numbers."
-          visuals:
-            - composition: "ai-across-microsoft/comparison"
-              alt: "Version one, version two, and the proposal of the subscriptions page with the AI usage card."
-        - title: "Build a harness, not a prompt."
-          body: "Early AI-generated pages looked plausible but drifted: the component library was too big for a prompt, different models invented different UI, and results depended on who was prompting. I set up a workflow that only reuses what already exists. It retrieves real components from a catalogue of the design system, treats tokens and business rules as data, composes the page inside the real product shell, and checks it against a design-system gate before anything is shared. Teammates explored other approaches in parallel; mine brought the retrieval catalogue and the bridge to Figma, and we consolidated them into one loop."
-          visuals:
-            - composition: "ai-across-microsoft/harness"
-              alt: "The governed loop from requirement to match, compose, review, and ship, and a page whose every region maps to a real component."
-        - title: "Any model, the same page."
-          body: "Because the system holds the line rather than the prompt, the same request produces the same on-spec page whichever AI model runs it. A requirement can be a sentence, a screenshot, or a whiteboard sketch: the workflow reads the layout and intent and maps each region to a real component."
-          visuals:
-            - composition: "ai-across-microsoft/any-model"
-              alt: "The same subscriptions page produced by three different AI models."
-            - composition: "ai-across-microsoft/sketch-to-page"
-              alt: "A whiteboard sketch and the page the workflow built from it."
-        - title: "From weeks to a week."
-          body: "Initial concepts that took two to three weeks now take about a week, with more iterations and more scenarios covered in the same time. For the AI usage card, the workflow produced every state and interaction across plans, each with the reasoning behind its design decisions written beside it, which made reviews faster and the approved design easier to hand over."
-          stat:
-            value: "1 week"
-            label: "For initial concepts, down from two to three weeks."
-          visuals:
-            - composition: "ai-across-microsoft/states"
-              alt: "Generated AI usage card states, each annotated with why it looks the way it does."
-            - composition: "ai-across-microsoft/final-card"
-              alt: "The approved AI usage card on the subscriptions page, with its usage share dialog."
-        - title: "A template others start from."
-          body: "The workflow is still in use. Product managers use it to explore requirements, new designers use it to learn the system, and leadership uses it to try concepts and bring ideas to the team. Design and engineering now start new iterations from it, grounded in what we learn from user insights, and we are experimenting with bringing prototypes back into Figma with real components attached."
-          visuals:
-            - composition: "ai-across-microsoft/figma-bridge"
-              alt: "A generated prototype brought into Figma, with its layers matched to design-system components."
-      outcome: "Microsoft accounts kept one coherent system as AI arrived across products: an AI usage card agreed across partner teams and approved for development, guardrails that hold in Windows Settings and on the new home page, and an AI workflow that cut initial concepts from two to three weeks to about a week. No other usage or business metric is claimed."
-      evidence: "Summarised from my design files, the AI workflow overview I presented to Windows leadership, and a recording of the workflow. Internal names are described in general terms, and employer visuals stay off the public site until publication is cleared."
-      metrics:
-        - value: "1 week"
-          label: "For initial concepts, down from two to three weeks."
-        - value: "2 surfaces"
-          label: "Microsoft account on the web and in Windows Settings."
-        - value: "100s"
-          label: "People in the larger reviews where I presented direction."
-      learnings:
-        - title: "Guard the system, not the pixels."
-          body: "Saying no to banners and ads kept accounts useful; giving teams a controlled place to be discovered kept them on side."
-        - title: "Calm beats colourful."
-          body: "Urgency belongs in the words and the numbers, not in a palette that alarms everyone."
-        - title: "Make AI reuse, not invent."
-          body: "Grounding AI in the real design system made its output consistent enough to trust and fast enough to change how the team works."
-      video: "ai-workflow"
-      videoAlt: "Recording of the AI workflow building an on-spec prototype from the design system."
     - slug: "windows-developer-experience"
       stage: "case-study"
       number: "04"
@@ -999,15 +1317,15 @@ portfolio:
       category: "Microsoft / Windows developer experience"
       collection: "microsoft"
       role: "Concept lead / Product strategy / AI experiences / Interaction design"
-      period: "2025 - 2026"
-      status: "Proposed to the head of Windows; parts now in active workstreams"
+      period: "Feb - May 2026"
+      status: "Presented to the head of Windows; parts now in active workstreams"
       summary: "Exploring how AI could make Windows the place developers start, from agent-managed environments to an OS that holds your project context."
       kind: "making"
       art:
         kind: "terminal"
         images: ["windows-developer-experience/composer"]
       context: "Windows already has what developers need: WSL for native Linux, Windows Sandbox for safe experiments, Hyper-V for virtualisation, and Microsoft 365 for the work around the code. Coming from a developer background, I explored how AI could tie these together so Windows works for developers, not just runs their tools."
-      contribution: "I led the exploration, from framing the opportunity to designing the concepts and presenting them to the head of Windows. Some of its ideas are now in active Windows workstreams, and its most ambitious thread became the Spatial Desktop."
+      contribution: "I created the proposal in collaboration with the VP of product experience, from framing the opportunity to designing the concepts; he presented it to the head of Windows. Some of its ideas are now in active Windows workstreams, and its most ambitious thread became the Spatial Desktop. Afterwards, I organised the official Windows Insider meetup in India."
       question: "What if the OS managed your context, so you could stay in flow?"
       challenge:
         business: "Developers with established workflows rarely switch: their muscle memory, configs, and tooling are already solved. The opening is the next generation, including new coders, graduates, and career switchers, who haven't chosen a platform yet."
@@ -1025,45 +1343,96 @@ portfolio:
         - "FigJam"
         - "AI prototyping"
       story:
-        - title: "Start from what Windows already has."
-          body: "AI does not need to replace the tools developers rely on; it can make them faster. I framed the exploration around one bet: help the next generation of developers start on Windows, with AI handling Git, Linux spinning up invisibly through WSL, and their code connected to their conversations. Once those habits form, they travel with you to every project."
+        - date: "Feb 2026"
+          title: "Start from what Windows already has."
+          body: |-
+            AI does not need to replace the tools developers rely on; it can make them faster.
+
+            I framed the exploration around one bet: help the next generation of developers start on Windows, with AI handling Git, Linux spinning up invisibly through WSL, and their code connected to their conversations.
+
+            Once those habits form, they travel with you to every project.
           visuals:
             - composition: "windows-developer-experience/intro"
-              alt: "The opening artwork from the presentation: a ribbon in the colours of Windows and Copilot."
-        - title: "Turn intent into a working project."
-          body: "A composer on the taskbar draws on recent activity across Copilot, the terminal, and WSL. Ask it to run a repo you found on GitHub, scan a project for vulnerabilities, or run the tests in a clean WSL copy of production. AI scaffolds the structure, dependencies, and tests, then provisions hosting, pipelines, and monitoring, so developers go from a blank folder to shipping without deployment expertise."
+              alt: "The opening artwork from the presentation: a Copilot panel and a terminal over a ribbon in the colours of Windows and Copilot."
+        - date: "Mar 2026"
+          title: "Turn intent into a working project."
+          body: |-
+            A composer on the taskbar draws on recent activity across Copilot, the terminal, and WSL. Ask it to run a repo you found on GitHub, scan a project for vulnerabilities, or run the tests in a clean WSL copy of production.
+
+            AI scaffolds the structure, dependencies, and tests, then provisions hosting, pipelines, and monitoring, so developers go from a blank folder to shipping without deployment expertise.
           visuals:
             - composition: "windows-developer-experience/composer"
               alt: "A Copilot composer on the taskbar with suggested developer tasks drawn from recent terminal, WSL, and Copilot activity."
-        - title: "Disposable environments, managed by agents."
-          body: "Developers need to isolate risky work, like testing installers, evaluating open source, or running untrusted code, but virtual machines are slow to set up and containers don't always isolate the whole OS. Here, agents create, use, and destroy isolated environments as a routine part of development: a script tested in Windows Sandbox, a dependency evaluated in a throwaway WSL distribution, parallel experiments in separate containers. The developer never manages their lifecycle."
+        - date: "Mar 2026"
+          title: "Disposable environments, managed by agents."
+          body: |-
+            Developers need to isolate risky work, like testing installers, evaluating open source, or running untrusted code, but virtual machines are slow to set up and containers don't always isolate the whole OS.
+
+            Here, agents create, use, and destroy isolated environments as a routine part of development: a script tested in Windows Sandbox, a dependency evaluated in a throwaway WSL distribution, parallel experiments in separate containers.
+
+            The developer never manages their lifecycle.
           visuals:
             - composition: "windows-developer-experience/sandbox"
               alt: "A team conversation beside a terminal agent installing packages in a throwaway Linux environment."
-        - title: "Let the OS manage your context."
-          body: "The file system becomes aware of Git, reading branches and recent commits from your repositories. Code is linked to the tools that run it, related services are clustered into one project, and one click opens the exact apps, folders, and terminal commands a project needs. With a single request, an agent provisions a fresh desktop for a new project and ticks off its setup live from the taskbar, while your main workspace stays clean."
+        - date: "Apr 2026"
+          title: "Let the OS manage your context."
+          body: |-
+            The file system becomes aware of Git, reading branches and recent commits from your repositories.
+
+            Code is linked to the tools that run it, related services are clustered into one project, and one click opens the exact apps, folders, and terminal commands a project needs.
+
+            With a single request, an agent provisions a fresh desktop for a new project and ticks off its setup live from the taskbar, while your main workspace stays clean.
           visuals:
             - composition: "windows-developer-experience/context"
               alt: "Recent projects listed with their branch, last run, and apps, beside an agent's setup checklist running from the taskbar."
-        - title: "Watch the pixels, not the logs."
-          body: "Secondary tools such as log viewers, server dashboards, and legacy simulators can move to a headless desktop in the background. They run out of sight while the OS watches their rendered pixels; if an error appears or a status bar turns red, it alerts you, so critical failures are caught without taking up the screen."
+        - date: "Apr 2026"
+          title: "Watch the pixels, not the logs."
+          body: |-
+            Secondary tools such as log viewers, server dashboards, and legacy simulators can move to a headless desktop in the background.
+
+            They run out of sight while the OS watches their rendered pixels; if an error appears or a status bar turns red, it alerts you, so critical failures are caught without taking up the screen.
           visuals:
             - composition: "windows-developer-experience/monitoring"
               alt: "A taskbar panel monitoring a live server from a background desktop and reporting two errors."
-        - title: "Switch by task, and find your flow again."
-          body: "Alt+Tab groups windows by project, so the React front end, the Node back end, and the localhost tab come back as one unit, and your whole mental model returns in one keystroke. When you drift into a chat or an email, the system senses the switch and offers Back to flow: one click minimises the off-topic windows and restores your exact layout."
+        - date: "Apr 2026"
+          title: "Switch by task, and find your flow again."
+          body: |-
+            Alt+Tab groups windows by project, so the React front end, the Node back end, and the localhost tab come back as one unit, and your whole mental model returns in one keystroke.
+
+            When you drift into a chat or an email, the system senses the switch and offers Back to flow: one click minimises the off-topic windows and restores your exact layout.
           visuals:
             - composition: "windows-developer-experience/switching"
               alt: "Alt+Tab showing windows grouped by project, and a Back to flow prompt that restores a project layout."
-        - title: "Take it to the head of Windows."
-          body: "I presented the exploration to the head of Windows, with the Spatial Desktop as its most ambitious thread. Some aspects are now part of active Windows workstreams, and the Spatial Desktop is being explored for the next release."
-      outcome: "The exploration gave Windows leadership a developer-first view of AI in the operating system. Some of its ideas are now in active workstreams. These are concepts, not shipped features, and no usage metric is claimed."
-      evidence: "Summarised from the presentation I made to Windows leadership and its design file. Employer visuals stay off the public site until publication is cleared."
+        - date: "May 2026"
+          title: "Take it to the head of Windows."
+          body: |-
+            I built the proposal with the **VP of product experience**, shaping the story and the concepts together.
+
+            He presented it to the **head of Windows**, with the Spatial Desktop as its most ambitious thread.
+
+            Some aspects are now part of active Windows workstreams, and the Spatial Desktop is being explored for the next release.
+        - date: "May 2026"
+          title: "Bring the insiders into the room."
+          body: |-
+            Afterwards, I organised the official **Windows Insider meetup in India**, in Hyderabad.
+
+            It brought Windows Insiders together with the people building Windows, around what is coming next.
+
+            - The badges spoke the same pixel language: "I am an Insider" for guests, "I am building" for the team.
+          visuals:
+            - composition: "windows-developer-experience/insider-meetup"
+              alt: "The Windows Insider meetup in Hyderabad: a speaker presents the Windows Insider Program's Spring 2026 updates to a room of attendees."
+            - composition: "windows-developer-experience/insider-badges"
+              alt: "Two meetup badges on a grid of pixel squares with the Windows logo: 'I am an Insider' in large blue pixel letters, and 'I am building' for the team."
+      outcome: |-
+        The exploration gave Windows leadership a developer-first view of AI in the operating system.
+
+        Some of its ideas are now in active workstreams, and I went on to organise the official Windows Insider meetup in India. These are concepts, not shipped features, and no usage metric is claimed.
       metrics:
         - value: "8 concepts"
           label: "From disposable environments to flow recovery."
         - value: "Head of Windows"
-          label: "Where I presented the exploration."
+          label: "Presented by the VP of product experience, from the proposal I created with him."
         - value: "In progress"
           label: "Parts of it now in active Windows workstreams."
       learnings:
@@ -1112,7 +1481,12 @@ portfolio:
       story:
         - date: "Nov 2024"
           title: "De-risk the core first."
-          body: "Before committing to an MVP, a focused discovery phase tested whether Bluetooth (BLE) signals alone could identify seats. Drawing on the logic of Minesweeper and Sudoku, we designed a seat-identification algorithm and, lacking a stadium, validated it with small, configurable seat arrangements. Three prototypes came out of it: a BLE test app, image rendering across many rectangles, and a stadium seat picker."
+          body: |-
+            Before committing to an MVP, a focused discovery phase tested whether Bluetooth (BLE) signals alone could identify seats.
+
+            Drawing on the logic of Minesweeper and Sudoku, we designed a seat-identification algorithm and, lacking a stadium, validated it with small, configurable seat arrangements.
+
+            Three prototypes came out of it: a BLE test app, image rendering across many rectangles, and a stadium seat picker.
           stat:
             value: "120 hrs"
             label: "Discovery phase spent on the riskiest question first."
@@ -1121,7 +1495,10 @@ portfolio:
               alt: "Sudoku- and Minesweeper-style grids used to narrow down which seat each phone is in."
         - date: "Dec 2024"
           title: "Expand, then focus."
-          body: "With the approach proven, I used a Double Diamond process to lead the team of eight through every possible feature, then cut it to an MVP that fit the deadline. User flows, rough wireframes, and functional prototypes kept us aligned with the client's vision, and the producer dashboard for managing stadium seats came together."
+          body: |-
+            With the approach proven, I used a Double Diamond process to lead the team of eight through every possible feature, then cut it to an MVP that fit the deadline.
+
+            User flows, rough wireframes, and functional prototypes kept us aligned with the client's vision, and the producer dashboard for managing stadium seats came together.
           stat:
             value: "8 weeks"
             label: "The build window the full feature map was cut down to fit."
@@ -1132,13 +1509,19 @@ portfolio:
               alt: "User flows and wireframes mapping the fan and event operator journeys."
         - date: "Jan 2025"
           title: "Design fast."
-          body: "Working with one other designer and the Carbon design system, we stayed ahead of development and completed the mobile app designs for fans joining an event."
+          body: |-
+            Working with one other designer and the Carbon design system, we stayed ahead of development and completed the mobile app designs for fans joining an event.
           visuals:
             - composition: "pixseat/fan-app"
               alt: "Dark mobile app screens and flows for fans joining a stadium event."
         - date: "Feb 2025"
           title: "Lead by building."
-          body: "App store reviews are unpredictable, so we built the core functionality, filled it with dummy data, and submitted iOS and Android builds weeks before the event, leaving room for any rejections. Then the team's prototypes for the real-time stadium map struggled with performance just as a client demo approached. I took ownership, re-architected the rendering engine, and built it myself. It handled tens of thousands of seats with near-instant updates."
+          body: |-
+            App store reviews are unpredictable, so we built the core functionality, filled it with dummy data, and submitted iOS and Android builds weeks before the event, leaving room for any rejections.
+
+            Then the team's prototypes for the real-time stadium map struggled with performance just as a client demo approached. I took ownership, re-architected the rendering engine, and built it myself.
+
+            It handled tens of thousands of seats with near-instant updates.
           stat:
             value: "~1 week"
             label: "To re-architect and rebuild the stadium rendering engine."
@@ -1152,12 +1535,13 @@ portfolio:
               alt: "The event operator dashboard painting images across a stadium seat map."
         - date: "Mar 2025"
           title: "Deliver ahead of the event."
-          body: "The demo put the project back on an accelerated track. We delivered the MVP ahead of a planned test event, giving the client a strong case for funding."
+          body: |-
+            The demo put the project back on an accelerated track. We delivered the MVP ahead of a planned test event, giving the client a strong case for funding.
           stat:
             value: "1 week"
             label: "Early, ahead of the planned test event."
-      outcome: "At a live basketball game, 500 students used their phones to render their school's logo and colours, and the client moved into due diligence for a $5 million capital investment."
-      evidence: "Summarised from my original case study. Figures are as reported during the project; the investment was in due diligence, not a confirmed close."
+      outcome: |-
+        At a live basketball game, 500 students used their phones to render their school's logo and colours, and the client moved into due diligence for a $5 million capital investment.
       metrics:
         - value: "2k hrs"
           label: "MVP budget approved once the discovery phase proved the BLE approach."
@@ -1209,13 +1593,19 @@ portfolio:
       story:
         - date: "Apr 2021"
           title: "Prototype the ambiguity."
-          body: "We explored ideas through prototypes, then locked the first MVP and assigned the team in December 2021."
+          body: |-
+            We explored ideas through prototypes, then locked the first MVP and assigned the team in December 2021.
           stat:
             value: "6 months"
             label: "Of prototyping before the first MVP was locked."
         - date: "Apr 2022"
           title: "Scale the team, not just the scope."
-          body: "By early 2022 we had a validated MVP and an aggressive timeline for a feature-rich beta. I partnered with the project coordinator to grow the team, onboarded and mentored designers and developers, and set up a shared Figma and development workflow, design and code reviews, two-week sprints, and near-weekly demos with the client. I became the bridge between business goals and the teams, translating strategy into user stories, wireframes, and specifications."
+          body: |-
+            By early 2022 we had a validated MVP and an aggressive timeline for a feature-rich beta.
+
+            I partnered with the project coordinator to grow the team, onboarded and mentored designers and developers, and set up a shared Figma and development workflow, design and code reviews, two-week sprints, and near-weekly demos with the client.
+
+            I became the bridge between business goals and the teams, translating strategy into user stories, wireframes, and specifications.
           stat:
             value: "3 → 18"
             label: "Team size at its peak, across design, development, and project management."
@@ -1224,7 +1614,10 @@ portfolio:
               alt: "The Scrappi web library in light and dark themes, with saved Scraps in a grid."
         - date: "Feb 2023"
           title: "One Scrap."
-          body: "Beta users were confused by rigid Scrap types such as video, note, and link. To them, these were all just saved things. This was not a UI fix: with the client's CTO and our developers, I spent a month whiteboarding new data structures, re-architected the model into a single, flexible Scrap, and planned the migration for existing users."
+          body: |-
+            Beta users were confused by rigid Scrap types such as video, note, and link. To them, these were all just saved things.
+
+            This was not a UI fix: with the client's CTO and our developers, I spent a month whiteboarding new data structures, re-architected the model into a single, flexible Scrap, and planned the migration for existing users.
           stat:
             value: "0"
             label: "Downtime during the two-month rollout of the new model."
@@ -1240,7 +1633,14 @@ portfolio:
               alt: "Videos, links, images, and notes, each captured as one flexible Scrap."
         - date: "Sep 2023"
           title: "Capture anywhere."
-          body: "Capture was the next bottleneck: Chrome only, with no mobile option and a clunky web experience. Studying best-in-class workflows such as Pocket's mobile app, I led a three-part strategy: React Native apps for iOS and Android, a revamped web flow, and an improved Chrome extension. We mapped how iOS and Android share data and designed around their differences, such as iOS not sharing a source link with selected text. Context-aware copy-paste turned a link into a webpage capture, text into a note, and images into Scraps, even a slideshow. The default was always a one-tap save, with tags and collections for people who wanted them."
+          body: |-
+            Capture was the next bottleneck: Chrome only, with no mobile option and a clunky web experience.
+
+            Studying best-in-class workflows such as Pocket's mobile app, I led a three-part strategy: React Native apps for iOS and Android, a revamped web flow, and an improved Chrome extension.
+
+            We mapped how iOS and Android share data and designed around their differences, such as iOS not sharing a source link with selected text.
+
+            Context-aware copy-paste turned a link into a webpage capture, text into a note, and images into Scraps, even a slideshow. The default was always a one-tap save, with tags and collections for people who wanted them.
           stat:
             value: "3"
             label: "Capture surfaces: mobile apps, the web, and the Chrome extension."
@@ -1253,7 +1653,12 @@ portfolio:
               alt: "Paste to create a Scrap: a link, text, or images become the right Scrap."
         - date: "Apr 2024"
           title: "Prove the intelligence layer."
-          body: "The client chose Cloudflare Workers Launchpad as the path towards seed funding. I owned the technical track of the application and went beyond the proposal, building working proofs of concept on Cloudflare Workers for webpage summaries and conversational chat with saved content. Scrappi joined Cohort #3, and we started building the AI features: summaries of saved pages and conversations with your saved Scraps."
+          body: |-
+            The client chose Cloudflare Workers Launchpad as the path towards seed funding.
+
+            I owned the technical track of the application and went beyond the proposal, building working proofs of concept on Cloudflare Workers for webpage summaries and conversational chat with saved content.
+
+            Scrappi joined Cohort #3, and we started building the AI features: summaries of saved pages and conversations with your saved Scraps.
           stat:
             value: "29"
             label: "Startups selected for Cohort #3, from hundreds of applicants."
@@ -1264,9 +1669,12 @@ portfolio:
               alt: "Scrappi's AI features: a page summary, an article capture, and a chat about saved Scraps."
         - date: "Mar 2025"
           title: "Shift to growth."
-          body: "Development moved to maintenance to focus on seed funding and marketing."
-      outcome: "Selection for Cloudflare Workers Launchpad opened access to a network of 40+ investors and led to more than 15 promising VC conversations. Selection is a programme milestone, not a funding claim."
-      evidence: "Summarised from my original case study. Figures are as reported during the project."
+          body: |-
+            Development moved to maintenance to focus on seed funding and marketing.
+      outcome: |-
+        Selection for Cloudflare Workers Launchpad opened access to a network of 40+ investors and led to more than 15 promising VC conversations.
+
+        Selection is a programme milestone, not a funding claim.
       metrics:
         - value: "1,000"
           label: "Closed beta users within two weeks of launch."
@@ -1322,10 +1730,16 @@ portfolio:
       story:
         - date: "Nov 2019"
           title: "Take on the biggest project yet."
-          body: "We kicked off the largest engagement our team had taken on. The initial plan had a client-side designer leading research, flows, and wireframes."
+          body: |-
+            We kicked off the largest engagement our team had taken on. The initial plan had a client-side designer leading research, flows, and wireframes.
         - date: "Dec 2019"
           title: "Earn trust in the hardest corner."
-          body: "While the main app was being designed, I took on a mission-critical native Windows app for tax-document review. I studied US and Canadian tax documents and designed an OCR-assisted workflow that pre-filled information and flagged discrepancies. It kept development moving and showed the client we understood their business logic. The trust was sealed when the client flew from the US to India to spend three weeks with our team."
+          body: |-
+            While the main app was being designed, I took on a mission-critical native Windows app for tax-document review.
+
+            I studied US and Canadian tax documents and designed an OCR-assisted workflow that pre-filled information and flagged discrepancies. It kept development moving and showed the client we understood their business logic.
+
+            The trust was sealed when the client flew from the US to India to spend three weeks with our team.
           stat:
             value: "< 2 min"
             label: "Per application, for reviewers processing thousands of them."
@@ -1338,7 +1752,12 @@ portfolio:
               alt: "A map tracing the client's trip from the US to India to work alongside the team."
         - date: "Mar 2020"
           title: "Take over the critical path."
-          body: "Four months into a six-month timeline, only 2 of 12 modules were designed, and a design process out of step with development had put the project at risk. The client asked me to take over all design and deliver the remaining 10 in two months without disrupting development. I led two supporting designers and handled over 90% of the core design work. Within the deadline we had also wireframed features for future releases."
+          body: |-
+            Four months into a six-month timeline, only 2 of 12 modules were designed, and a design process out of step with development had put the project at risk.
+
+            The client asked me to take over all design and deliver the remaining 10 in two months without disrupting development. I led two supporting designers and handled over 90% of the core design work.
+
+            Within the deadline we had also wireframed features for future releases.
           stat:
             value: "40 days"
             label: "To have every necessary flow ready, against a two-month deadline."
@@ -1349,18 +1768,22 @@ portfolio:
               alt: "Wireframes for household information, quick processing, and document upload, planned for future releases."
         - date: "Sep 2020"
           title: "Design in the build."
-          body: "I worked directly with the frontend team to improve the UX and accessibility of key sections."
+          body: |-
+            I worked directly with the frontend team to improve the UX and accessibility of key sections.
         - date: "Apr 2021"
           title: "Wrap up the flows."
-          body: "Design work and flows were wrapped up, with iterations based on developer input and requirement changes."
+          body: |-
+            Design work and flows were wrapped up, with iterations based on developer input and requirement changes.
         - date: "Jun 2021"
           title: "Refine for release."
-          body: "The project moved into refinement for release and user acceptance testing."
+          body: |-
+            The project moved into refinement for release and user acceptance testing.
         - date: "Mar 2022"
           title: "Delivered."
-          body: "The project was delivered after some delay in the development phase."
-      outcome: "Rapid delivery led the client to approve a budget increase of more than 3.5 times, from 7,000 to 25,000 hours, with a roadmap of three major incremental updates."
-      evidence: "Summarised from my original case study. Figures are as reported during the project."
+          body: |-
+            The project was delivered after some delay in the development phase.
+      outcome: |-
+        Rapid delivery led the client to approve a budget increase of more than 3.5 times, from 7,000 to 25,000 hours, with a roadmap of three major incremental updates.
       metrics:
         - value: "10"
           label: "Modules designed in two months after taking over."
@@ -1413,10 +1836,12 @@ portfolio:
       story:
         - date: "Jan 2018"
           title: "Start with a question."
-          body: "After years of building on the idea, I started turning it into a product with two spaces: Do for thoughts that become actions, Remember for thoughts worth keeping."
+          body: |-
+            After years of building on the idea, I started turning it into a product with two spaces: Do for thoughts that become actions, Remember for thoughts worth keeping.
         - date: "Mar 2018"
           title: "Concept to code."
-          body: "To test how a thought evolves, I designed, built, and deployed the first MVP and opened it to 100 closed beta testers from a dedicated mailing list."
+          body: |-
+            To test how a thought evolves, I designed, built, and deployed the first MVP and opened it to 100 closed beta testers from a dedicated mailing list.
           stat:
             value: "2 months"
             label: "From concept to a deployed MVP."
@@ -1425,7 +1850,8 @@ portfolio:
               alt: "The first DoRemember MVP: a dashboard, thought tracking, and the Do and Remember spaces."
         - date: "Apr 2018"
           title: "Listen to users, not ego."
-          body: "The feedback was swift and humbling: too many features, and people did not know what to write. I was solving my problem, not theirs."
+          body: |-
+            The feedback was swift and humbling: too many features, and people did not know what to write. I was solving my problem, not theirs.
           stat:
             value: "39"
             label: "In-depth interviews over Hangouts, email, and in person."
@@ -1434,7 +1860,10 @@ portfolio:
               alt: "The original five-tab navigation above the simplified version with two tabs and one action."
         - date: "2018"
           title: "The chop."
-          body: "I stripped the app back to its essence. Tasks and notes moved to a secondary layer, the core became capturing a thought with an emotion and its intensity, guided prompts solved the blank page, notebooks and tags kept things organised, and end-to-end encryption answered the privacy question."
+          body: |-
+            I stripped the app back to its essence.
+
+            Tasks and notes moved to a secondary layer, the core became capturing a thought with an emotion and its intensity, guided prompts solved the blank page, notebooks and tags kept things organised, and end-to-end encryption answered the privacy question.
           visuals:
             - composition: "doremember/the-chop"
               alt: "DoRemember screens for capturing a thought with an emotion and browsing notebooks."
@@ -1442,15 +1871,20 @@ portfolio:
               alt: "Guided journaling, notebooks, and the Do and Remember spaces after the redesign."
         - date: "Jul 2018"
           title: "Take it to investors."
-          body: "I pitched the idea to investors and at conferences."
+          body: |-
+            I pitched the idea to investors and at conferences.
         - date: "Jan 2019"
           title: "Pause."
-          body: "Development paused as my focus shifted to other projects."
+          body: |-
+            Development paused as my focus shifted to other projects.
         - date: "Mar 2025"
           title: "Pick it back up."
-          body: "I resumed planning the next version: decentralising the app so people's devices sync directly with each other and data never touches a central server."
-      outcome: "We reached out to more than 50 investors and had 15 serious conversations. We did not close a round: investors liked the product but were concerned about scaling a team quickly from Dehradun. I shifted to bootstrapping, and DoRemember remains my lab for user-first technology."
-      evidence: "Summarised from my original case study."
+          body: |-
+            I resumed planning the next version: decentralising the app so people's devices sync directly with each other and data never touches a central server.
+      outcome: |-
+        We reached out to more than 50 investors and had 15 serious conversations.
+
+        We did not close a round: investors liked the product but were concerned about scaling a team quickly from Dehradun. I shifted to bootstrapping, and DoRemember remains my lab for user-first technology.
       metrics:
         - value: "50+"
           label: "Investors approached in the first fundraising effort."
@@ -1500,7 +1934,8 @@ portfolio:
       story:
         - date: "Jun 2014"
           title: "Start on the iPad."
-          body: "The project started with rough sketches and an idea. I designed the first flows for students, teachers, and administrators in an iPad-first product that balanced ease of use with security against misuse."
+          body: |-
+            The project started with rough sketches and an idea. I designed the first flows for students, teachers, and administrators in an iPad-first product that balanced ease of use with security against misuse.
           stat:
             value: "1.5 months"
             label: "Of brainstorming and wireframing the first flows."
@@ -1509,7 +1944,10 @@ portfolio:
               alt: "Early wireframes of the pass flow beside the first iPad screens for creating and timing a pass."
         - date: "Mar 2015"
           title: "The Teacher PIN."
-          body: "Any action on a student's device had to be authorised by a teacher, securely and without friction. I designed a PIN unique to each teacher, entered on the student's iPad: fast, no extra hardware, and proof a teacher was present. It shipped in the first version, released to a few pilot schools."
+          body: |-
+            Any action on a student's device had to be authorised by a teacher, securely and without friction. I designed a PIN unique to each teacher, entered on the student's iPad: fast, no extra hardware, and proof a teacher was present.
+
+            It shipped in the first version, released to a few pilot schools.
           stat:
             value: "4 digits"
             label: "One PIN per teacher. No extra hardware."
@@ -1518,17 +1956,23 @@ portfolio:
               alt: "iPad screens where a teacher enters their PIN on the student's device to approve a pass."
         - date: "Dec 2015"
           title: "Harden for real behaviour."
-          body: "We captured feedback from schools and watched how students tried to misuse the system. By July 2016, that had shaped the next features, including safeguards such as pass limits and auto-expiring passes."
+          body: |-
+            We captured feedback from schools and watched how students tried to misuse the system. By July 2016, that had shaped the next features, including safeguards such as pass limits and auto-expiring passes.
         - date: "2018"
           title: "Grow from tool to infrastructure."
-          body: "By 2018, e-hallpass was a rapidly growing platform. The challenge shifted from finding product-market fit to scaling and consistency. As features for visitors, nurses, staff, and analytics arrived, I kept the interface intuitive while the team focused on stability and added mobile apps."
+          body: |-
+            By 2018, e-hallpass was a rapidly growing platform. The challenge shifted from finding product-market fit to scaling and consistency.
+
+            As features for visitors, nurses, staff, and analytics arrived, I kept the interface intuitive while the team focused on stability and added mobile apps.
           visuals:
             - composition: "e-hallpass/admin-platform"
               alt: "Administrator dashboards for room setup, active passes, and request queues."
             - composition: "e-hallpass/mobile-apps"
               alt: "Mobile app screens for creating a pass, choosing a teacher, and tracking an active pass."
-      outcome: "The platform grew to more than a million students across multiple US states and was acquired by Securly, a major player in student safety, extending its reach to thousands more schools. This was a long-running team effort; the acquisition is a product milestone, not a claim of sole ownership."
-      evidence: "Summarised from my original case study. Figures are as reported for the platform."
+      outcome: |-
+        The platform grew to more than a million students across multiple US states and was acquired by Securly, a major player in student safety, extending its reach to thousands more schools.
+
+        This was a long-running team effort; the acquisition is a product milestone, not a claim of sole ownership.
       metrics:
         - value: "5"
           label: "Pilot schools that validated the MVP."
@@ -1702,7 +2146,7 @@ Metadata, accessible labels, and links belong here too.
 2. Save. The Astro dev server imports this document directly, so the preview
    updates without copying text into components or running a generator.
 3. Run `npm run build`. The schema in `src/site-content.ts` validates required
-   fields, links, project evidence, and animation tuple shapes. Invalid
+   fields, links, project images, and animation tuple shapes. Invalid
    content fails the build with field-specific errors instead of a fallback.
 4. Run `npm run test:content` after building to verify that the generated page
    matches the rendered fields for the active routes.

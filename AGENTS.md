@@ -117,6 +117,9 @@ the site.
 
 - Edit publishable copy, metadata, accessible labels, and booking/profile links
   in the YAML frontmatter of `docs/CONTENT.md`, not in presentation components.
+- Write case-study and concept copy in short paragraphs (one or two sentences,
+  blank-line separated) with plain "- " bullet lists where it helps; the user
+  finds long blocks hard to read. Mark a few key phrases with `**phrase**`.
   Update the strict schema in `src/site-content.ts` and related parity tests
   when changing the content shape. Do not add silent schema fallbacks.
 - Keep the founder-focused AI product/workflow narrative and current free-call

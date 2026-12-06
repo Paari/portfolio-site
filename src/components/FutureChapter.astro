@@ -10,19 +10,19 @@ const Heading = embedded ? 'h2' : 'h1';
 const ConceptHeading = embedded ? 'h3' : 'h2';
 ---
 <section id="future" class="future-chapter" tabindex="-1" aria-labelledby="future-heading">
-    <header class="page-intro container future-intro" data-pixel-host>
+    <header class="page-intro container future-intro">
         <span class="eyebrow" data-scramble>{future.eyebrow}</span>
-        <Heading id="future-heading" data-pixel-trace>{future.title}</Heading>
+        <Heading id="future-heading">{future.title}</Heading>
         <div class="intro-columns"><p class="standfirst" data-read-along><Words text={future.introduction}/></p><p>{future.body}</p></div>
     </header>
     <div class="container future-notebook">
-        {future.experiments.map(experiment => <section class="experiment" data-pixel-host data-number={experiment.number}>
+        {future.experiments.map(experiment => <section class="experiment" data-number={experiment.number}>
             <div class="experiment-art" role="img" aria-label={future.illustration}>
                 <FutureArt kind={experiment.kind}/>
             </div>
             <div class="experiment-copy">
                 <span class="eyebrow" data-scramble>{experiment.number} / {future.status}{experiment.draft && <> / {content.portfolio.labels.draft}</>}</span>
-                <ConceptHeading data-pixel-trace>{experiment.title}</ConceptHeading><p class="question" data-read-along><Words text={experiment.question}/></p>
+                <ConceptHeading>{experiment.title}</ConceptHeading><p class="question" data-read-along><Words text={experiment.question}/></p>
                 <p>{experiment.body}</p><p class="principle">{experiment.principle}</p>
                 <a class="experiment-link" href={`${base}future/${experiment.slug}/`}>{content.portfolio.labels.explore}<span aria-hidden="true"> ↗</span></a>
             </div>

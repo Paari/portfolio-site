@@ -59,14 +59,7 @@ export function mountStoryReturn() {
 
 // The dock on a case study: the dots magnify around the pointer like a dock, and the dock steps aside once the end
 // of the page (the large next-project block) offers the same choices.
-export function mountStoryDock() {
-    const dock = document.querySelector<HTMLElement>('[data-story-dock]');
-    const list = dock?.querySelector<HTMLElement>('[data-dock-dots]');
-    if (!dock || !list) return;
-    try {
-        const pixel = sessionStorage.getItem(PIXEL);
-        if (pixel) dock.style.setProperty('--pixel-size', pixel);
-    } catch { /* the default size */ }
+function magnify(list: HTMLElement) {
     const dots = [...list.querySelectorAll<HTMLElement>('a')];
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const reach = 56;
@@ -93,12 +86,27 @@ export function mountStoryDock() {
         dot.addEventListener('focus', () => { const box = dot.getBoundingClientRect(); pointer = box.left + box.width / 2; schedule(); });
         dot.addEventListener('blur', () => { pointer = undefined; schedule(); });
     });
+}
+
+export function mountStoryDock() {
+    const dock = document.querySelector<HTMLElement>('[data-story-dock]');
+    const list = dock?.querySelector<HTMLElement>('[data-dock-dots]');
+    if (!dock || !list) return;
+    const end = document.querySelector<HTMLElement>('[data-next-block]');
+    try {
+        const pixel = sessionStorage.getItem(PIXEL);
+        if (pixel) [dock, end].forEach(element => element?.style.setProperty('--pixel-size', pixel));
+    } catch { /* the default size */ }
+    // The dock's dots, and the same dots in the row at the end of the page, magnify around the pointer like a dock.
+    [list, end?.querySelector<HTMLElement>('[data-dock-dots]')].forEach(row => { if (row) magnify(row); });
+
     // Leaving: remember exactly how the dock looks, so the story can paint the same dock on its first frame and fly
     // these dots home from it (Layout.astro builds it; flyDotsHome() sends it off).
     addEventListener('pagehide', () => {
         try {
             const box = dock.getBoundingClientRect();
             const style = getComputedStyle(dock);
+            const surface = getComputedStyle(dock, '::before');
             const text = [...dock.querySelectorAll<HTMLElement>('.story-back > span, .story-next > span')].map(span => {
                 const r = span.getBoundingClientRect();
                 const s = getComputedStyle(span);
@@ -111,14 +119,21 @@ export function mountStoryDock() {
             });
             sessionStorage.setItem(DOCK, JSON.stringify({
                 at: Date.now(), vw: innerWidth, vh: innerHeight, away: dock.hasAttribute('data-away'),
-                x: box.left, y: box.top, w: box.width, h: box.height, bg: style.backgroundColor, sh: style.boxShadow, text, marks,
+                x: box.left, y: box.top, w: box.width, h: box.height, bg: surface.backgroundColor, cp: surface.clipPath, fl: style.filter, text, marks,
             }));
         } catch { /* the story falls back to lighting its rail */ }
     });
-    const end = document.querySelector('.next-block');
+    // The dock steps aside once the row at the end of the page comes into view, and stays away below it (over the
+    // footer too); it comes back only when you scroll up above that row again.
     if (end) {
-        new IntersectionObserver(([entry]) => dock.toggleAttribute('data-away', Boolean(entry?.isIntersecting)), { rootMargin: '0px 0px -10% 0px' })
-            .observe(end);
+        let frame = 0;
+        const check = () => {
+            frame = 0;
+            dock.toggleAttribute('data-away', end.getBoundingClientRect().top < innerHeight * .9);
+        };
+        addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(check); }, { passive: true });
+        addEventListener('resize', check);
+        check();
     }
 }
 

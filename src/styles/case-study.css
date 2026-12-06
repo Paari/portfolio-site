@@ -95,13 +95,15 @@
 
 /* Story timeline */
 .case-story { --rail: clamp(8.5rem, 15vw, 14rem); }
-.case-story ol { position: relative; margin: 0; padding: 0; list-style: none; }
-.case-story ol::before { content: ''; position: absolute; z-index: 1; top: 0; left: var(--rail); width: 1px; height: var(--story-fill, 0px); background: var(--ink); }
+.case-story > ol { position: relative; margin: 0; padding: 0; list-style: none; }
+.case-story > ol::before { content: ''; position: absolute; z-index: 1; top: 0; left: var(--rail); width: 1px; height: var(--story-fill, 0px); background: var(--ink); }
 .story-moment { position: relative; display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); }
 .story-moment::before {
-    content: ''; position: absolute; z-index: 2; top: .55em; left: calc(var(--rail) - var(--cell) / 2 + .5px);
+    /* --marker-y (case-study.ts) centres the marker on the moment's heading, or the part heading that opens it. */
+    content: ''; position: absolute; z-index: 2; top: var(--marker-y, .55em); left: calc(var(--rail) - var(--cell) / 2 + .5px);
     width: var(--cell); height: var(--cell); background: var(--ink); transition: background-color .3s, box-shadow .3s;
 }
+.story-date { padding-top: var(--title-y, 0px); }
 .story-date p { position: sticky; top: calc(var(--story-header) + 32px); display: grid; gap: 8px; padding-right: 24px; }
 .story-month { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
 .story-year { font-family: var(--font-pixel); font-size: clamp(2.2rem, 4.2vw, 4.2rem); line-height: .85; letter-spacing: -.05em; color: var(--ink); transition: color .35s var(--ease); }
@@ -109,6 +111,23 @@
 .story-moment:last-child .story-body { padding-bottom: 24px; }
 .case-study .story-copy h3 { max-width: 22ch; font-size: var(--type-title); line-height: 1.05; letter-spacing: -.045em; color: var(--ink); }
 .case-study .story-copy p { max-width: 62ch; margin-top: 20px; font-size: 1.05rem; line-height: 1.75; }
+/* Key phrases (**phrase** in CONTENT.md): full ink and a heavier weight against the softer body text, so a reader
+   skimming still catches what each paragraph is about. Nothing drawn over the words. */
+.case-study .key { font-weight: 600; color: var(--ink); }
+/* Short paragraphs and plain bullet lists (Prose.astro): small square bullets, in the site's pixel language. */
+.case-study .story-copy .prose p + p { margin-top: 14px; }
+.case-study .prose ul { display: grid; gap: 10px; max-width: 62ch; margin: 16px 0 0; padding: 0; list-style: none; font-size: 1.05rem; line-height: 1.65; }
+.case-study .prose li { position: relative; padding-left: 22px; color: var(--ink-soft); }
+.case-study .prose li::before { content: ''; position: absolute; left: 3px; top: .68em; width: 6px; height: 6px; background: var(--ink); }
+.case-study .case-contribution p + p { margin-top: .6em; }
+/* Under a group heading, a moment's title is one step smaller, in the same type. */
+.case-study .story-copy h4 { margin: 0; max-width: 26ch; font-size: clamp(1.6rem, 2.6vw, 2.3rem); font-weight: 400; line-height: 1.08; letter-spacing: -.04em; color: var(--ink); }
+/* A part of the story opens with its own heading: a number, a large title, and one line on what the part is about.
+   The moments under it read as its chapters. */
+.case-study .story-part { margin: 0 0 clamp(40px, 5vw, 64px); padding-bottom: clamp(24px, 3vw, 36px); border-bottom: 1px solid var(--line); }
+.case-study .story-part-number { display: block; margin-bottom: 14px; font-family: var(--font-pixel); font-size: 1.1rem; color: var(--ink-faint); }
+.case-study .story-copy .story-part h3 { max-width: 18ch; font-size: clamp(2.6rem, 5.2vw, 4.6rem); line-height: .98; letter-spacing: -.05em; }
+.case-study .story-copy .story-part p { max-width: 46ch; margin-top: 18px; font-size: var(--type-lead, 1.3rem); line-height: 1.35; letter-spacing: -.02em; color: var(--ink-soft); }
 [data-story-enhanced] .story-moment[data-state="ahead"]::before { background: var(--paper); box-shadow: inset 0 0 0 1px var(--ink); }
 [data-story-enhanced] .story-moment[data-state="ahead"] .story-year { color: rgb(var(--ink-rgb) / .2); }
 [data-story-enhanced] .story-moment[data-state="active"][data-channel="r"]::before { background: rgb(var(--r)); }
@@ -133,8 +152,6 @@
     --frame: var(--frame-w); --inner: var(--inner-w); --inset: var(--inset-w);
     --frame-height: clamp(220px, 44svh, 420px);
     position: relative; width: min(100%, calc(var(--frame-height) * var(--frame))); aspect-ratio: var(--frame); overflow: clip; mix-blend-mode: var(--image-blend, normal);
-    -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
-    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
 .composition {
     --scale: calc(100cqw / var(--cw));
@@ -149,7 +166,11 @@
 
 
 /* Outcome and learnings */
-.case-study .case-outcome { max-width: 30ch; font-size: clamp(1.6rem, 3.2vw, 3rem); line-height: 1.14; letter-spacing: -.045em; color: var(--ink); }
+.case-study .case-outcome p:first-child { max-width: 30ch; font-size: clamp(1.6rem, 3.2vw, 3rem); line-height: 1.14; letter-spacing: -.045em; color: var(--ink); }
+/* After the headline result, the details read at lead size, so the result stays the one big line. */
+.case-study .case-outcome > :not(:first-child) { max-width: 46ch; margin-top: 20px; font-size: clamp(1.1rem, 1.6vw, 1.4rem); line-height: 1.45; letter-spacing: -.02em; color: var(--ink-soft); }
+.case-study .case-outcome ul { display: grid; gap: 10px; max-width: 52ch; }
+.case-study .case-outcome li::before { top: .62em; width: 7px; height: 7px; }
 .case-learnings ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); margin: 0; padding: 0; list-style: none; }
 .case-learnings li { padding-top: 20px; border-top: 1px solid var(--line); }
 .learning-number { display: block; font-family: var(--font-pixel); font-size: clamp(3rem, 6vw, 5.5rem); line-height: .85; letter-spacing: -.05em; color: rgb(var(--ink-rgb) / .14); transition: color .3s var(--ease); }
@@ -160,9 +181,6 @@
 .case-study .recording { margin-block: 45px; }
 .case-study .recording h2 { font-size: 1.5rem; }
 .case-study .recording-intro { max-width: 62ch; margin: 0 0 20px; color: var(--ink-soft); }
-.case-study .recording video { display: block; width: 100%; max-height: 680px; aspect-ratio: 16/9; background: #111; }
-.case-study .evidence { margin-top: clamp(64px, 8vw, 110px); padding: 24px 28px; background: rgb(var(--ink-rgb) / .035); }
-.case-study .evidence p { max-width: 780px; margin-top: 10px; font-size: .85rem; }
 
 .case-study .back-link { display: inline-block; padding-block: 8px; }
 /* The story dock: a small floating bar at the bottom, so it never competes with the header. Back to the story, an
@@ -170,7 +188,11 @@
    the end of the page offers the same choices. */
 .story-dock { position: fixed; z-index: 35; left: 50%; bottom: 24px; display: flex; align-items: center; gap: 20px; padding: 6px 18px;
     font-family: var(--font-mono); font-size: .68rem; --ink: var(--contact-ink); --ink-rgb: var(--contact-ink-rgb); --paper: var(--contact-background);
-    color: var(--ink); background: var(--paper); box-shadow: 0 14px 40px rgb(0 0 0 / .22); translate: -50% 0; transition: translate .4s var(--ease), opacity .3s var(--ease); }
+    color: var(--ink); filter: drop-shadow(0 14px 20px rgb(0 0 0 / .22)); translate: -50% 0; transition: translate .4s var(--ease), opacity .3s var(--ease); }
+/* The dock's surface has one pixel broken out of its top-right corner: a dot-sized square, the same unit as its dots.
+   (The surface is a clipped layer and the shadow a drop-shadow, so the shadow follows the notch.) */
+.story-dock::before { --notch: calc(var(--pixel-size) * .5); content: ''; position: absolute; z-index: -1; inset: 0; background: var(--paper);
+    clip-path: polygon(0 0, calc(100% - var(--notch)) 0, calc(100% - var(--notch)) var(--notch), 100% var(--notch), 100% 100%, 0 100%); }
 .story-dock[data-away] { translate: -50% calc(100% + 32px); opacity: 0; pointer-events: none; }
 .story-back, .story-next { display: inline-flex; align-items: center; padding-block: 10px; color: var(--ink); white-space: nowrap; }
 .story-arrow { display: inline-block; transition: translate .3s var(--ease); }
@@ -195,21 +217,65 @@
 .dock-dots a:is(:hover, :focus-visible) .dock-tip { opacity: 1; translate: -50% 0; }
 .case-study { padding-bottom: 96px; }
 .case-study > .container { padding-top: 24px; }
-/* The end of a project: a large, clear way on to the next one, and the way back to the story beside it. */
-.next-block { display: grid; gap: 20px; margin-top: clamp(96px, 12vw, 180px); padding-top: clamp(32px, 4vw, 56px);
-    background: repeating-linear-gradient(90deg, var(--line) 0 3px, transparent 3px 6px) top left / 100% 3px no-repeat; }
-.next-project { display: grid; gap: 18px; }
-.next-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-.next-head .eyebrow { color: var(--ink); }
-.next-back { justify-self: start; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-soft); }
-.next-project:is(:hover, :focus-visible) .next-name { color: var(--ink); }
-.next-project:is(:hover, :focus-visible) .story-dots [data-state="active"] { background: rgb(var(--b)); }
-.case-study .next-name {
-    font-family: var(--font-pixel); font-size: clamp(3rem, 10vw, 9.5rem); line-height: .85; letter-spacing: -.055em; color: var(--ink);
+/* The end of a project: the dock's row, laid into the page (the dock steps aside once it is in view). Back on the left,
+   the project dots in the middle at the dock's size, and the next project on the right, small and quiet like the dock's
+   labels; it answers the pointer with movement rather than a frame. */
+/* Two groups on one line: where you are (Back and the set of dots, together as in the dock) on the left, and where you
+   go next as the page's last, right-hand anchor. The left group sits on the bottom line of the next project's name. */
+.next-block {
+    --pixel-size: 18px; --name-size: clamp(2.6rem, 6vw, 5.6rem); --name-leading: .92;
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto auto;
+    column-gap: clamp(24px, 2.6vw, 36px); row-gap: 10px; margin-top: clamp(96px, 12vw, 180px);
 }
-.next-title { font-size: clamp(1.15rem, 2vw, 1.75rem); letter-spacing: -.03em; color: var(--ink-soft); }
-.next-title > span { display: inline-block; transition: transform .3s var(--ease); }
-.next-project:hover .next-title > span, .next-project:focus-visible .next-title > span { transform: translateX(8px); }
+/* Back and the dots share one centre line with the middle of the name's last line of capitals (case-study.ts measures
+   the fonts and sets --shift). Without JavaScript they sit on the name's baseline. */
+.next-back, .next-dots { align-self: last baseline; translate: 0 var(--shift, 0px); }
+.next-back { grid-column: 1; grid-row: 2; justify-self: start; font-family: var(--font-mono); font-size: .72rem; color: var(--ink); line-height: 1; }
+/* The dots have no text, so their baseline is their bottom edge: they sit on the line like letters. */
+.next-dots { grid-column: 2; grid-row: 2; height: auto; }
+.next-dots a { height: auto; padding-block: 0; }
+.next-dots .dock-tip { font-family: var(--font-mono); }
+.next-project { display: block; color: var(--ink); }
+.next-block .next-project { grid-column: 3; grid-row: 1 / 4; display: grid; grid-template-rows: subgrid; justify-self: end; text-align: right; }
+.next-text { display: grid; justify-items: start; gap: 6px; translate: calc(var(--card-nx, 0) * 6px) calc(var(--card-ny, 0) * 4px); transition: translate .5s var(--ease); }
+.next-block .next-text { grid-row: 1 / 4; grid-template-rows: subgrid; gap: 0; justify-items: end; }
+.next-text .eyebrow { color: var(--ink-soft); }
+.case-study .next-name {
+    display: block;
+    font-family: var(--font-pixel); font-size: clamp(1.3rem, 2vw, 1.75rem); line-height: 1; letter-spacing: -.03em; color: inherit;
+    transition: translate .45s var(--ease);
+}
+/* The arrow follows the last word, so it stays with the name when the name wraps. */
+.next-arrow { display: inline-block; vertical-align: -.02em; margin-left: .3em; width: .6em; height: .6em; opacity: .35; transition: translate .45s var(--ease), opacity .3s var(--ease), color .3s var(--ease); }
+.next-arrow svg { display: block; width: 100%; height: 100%; fill: currentColor; shape-rendering: crispEdges; }
+.next-title { font-size: .85rem; letter-spacing: -.01em; color: var(--ink-soft); }
+/* At the end of a project the next name is the anchor again, large enough to pull the eye right. */
+.next-block .next-name { max-width: 18ch; font-size: var(--name-size); line-height: var(--name-leading); letter-spacing: -.045em; text-wrap: balance; }
+.next-block .next-title { font-size: clamp(.9rem, 1.2vw, 1.05rem); }
+.next-project:is(:hover, :focus-visible) .next-name { translate: 4px 0; }
+.next-block .next-project:is(:hover, :focus-visible) .next-name { translate: -4px 0; }
+.next-project:is(:hover, :focus-visible) .next-arrow { translate: .3em 0; opacity: 1; color: rgb(var(--r)); }
+.next-project:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; }
+/* A concept page has no dock row: its next link is the same quiet type, with the action spelled out under it. */
+.next-go { position: relative; margin-top: 6px; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-soft); transition: color .25s var(--ease); }
+.next-go i { position: absolute; left: -12px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; background: rgb(var(--r)); opacity: 0; transition: opacity .2s var(--ease); }
+.next-go-arrow { display: inline-block; transition: translate .3s var(--ease); }
+.next-project:is(:hover, :focus-visible) .next-go { color: var(--ink); }
+.next-project:is(:hover, :focus-visible) .next-go i { opacity: 1; }
+.next-project:is(:hover, :focus-visible) .next-go-arrow { translate: 2px -2px; }
+@media (prefers-reduced-motion: reduce) {
+    .next-text, .case-study .next-name, .next-arrow { transition: none; }
+    .next-text { translate: none; }
+    .next-project:is(:hover, :focus-visible) :is(.next-name, .next-arrow) { translate: none; }
+}
+@media (max-width: 760px) {
+    .next-block { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; row-gap: 28px; }
+    .next-block .next-project { grid-column: 1 / -1; grid-row: 1; display: block; justify-self: start; text-align: left; }
+    .next-block .next-text { display: grid; gap: 6px; justify-items: start; }
+    .next-back { grid-row: 2; align-self: center; translate: none; }
+    .next-dots { grid-row: 2; align-self: center; translate: none; }
+}
+
 
 
 @media (prefers-reduced-motion: reduce) {
@@ -241,10 +307,9 @@
     .story-date p { position: static; display: flex; align-items: baseline; gap: 10px; padding: 0 0 14px; }
     .story-year { font-size: 2rem; }
     .story-body { padding: 0 0 64px 24px; }
-    .case-study .story-copy p { font-size: .95rem; }
+    .case-study .story-copy p, .case-study .prose ul { font-size: .95rem; }
     .case-study .story-stat { grid-template-columns: 1fr; gap: 10px; }
     .story-figure { margin-top: 28px; }
     .story-figure figcaption { grid-template-columns: 1fr; gap: 4px; }
     .composition-frame { --frame: var(--frame-s); --inner: var(--inner-s); --inset: var(--inset-s); }
-    .case-study .evidence { padding: 20px; }
 }

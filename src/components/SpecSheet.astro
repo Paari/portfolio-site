@@ -1,0 +1,181 @@
+---
+// A specification cut into readable parts, in a viewer about one screen tall: the spec's chapters as tabs along the
+// top, the chapter's parts as an index beside one stage, so every control stays in view while you move through it.
+// A part is one image, a row of images at one height (a page at several breakpoints), and optional notes written
+// as text beside it. Without JavaScript every chapter and part is shown in turn. Pages are not zoomable.
+import { workImages } from '../site-content';
+interface Note { marker: string; title: string; body: string }
+interface Part { title: string; images: string[]; labels?: string[] | undefined; alt: string; notes?: Note[] | undefined }
+interface Props { label: string; caption: string; sections: { title: string; note: string; parts: Part[] }[] }
+const { label, caption, sections } = Astro.props;
+const id = 'spec-sheet';
+const image = (key: string) => {
+    const found = workImages[key];
+    if (!found) throw new Error(`Missing project image ${key}`);
+    return found;
+};
+const pad = (value: number) => String(value + 1).padStart(2, '0');
+---
+<figure class="spec-sheet" data-spec-sheet>
+    <div class="spec-tabs" role="tablist" aria-label={label} hidden>
+        {sections.map((section, index) => <button type="button" role="tab" id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`}
+            aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1}>
+            <span aria-hidden="true">{pad(index)}</span>{section.title}
+        </button>)}
+    </div>
+    <div class="spec-body">
+        {sections.map((section, index) => <section class="spec-panel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} data-spec-panel>
+            <div class="spec-index">
+                <h4 class="spec-title">{section.title}</h4>
+                <p class="spec-note">{section.note}</p>
+                <ol hidden>{section.parts.map((part, order) => <li>
+                    <button type="button" data-spec-pick={order} aria-pressed={order === 0 ? 'true' : 'false'}>
+                        <span aria-hidden="true">{pad(order)}</span>{part.title}
+                    </button>
+                </li>)}</ol>
+            </div>
+            <div class="spec-stage">
+                {section.parts.map(part => <figure class="spec-part" data-spec-part data-notes={part.notes ? '' : undefined}>
+                    <div class="spec-page">
+                        {part.images.length === 1
+                            ? <div class="spec-one" role="img" aria-label={part.alt}><img src={image(part.images[0]!).src} width={image(part.images[0]!).width}
+                                height={image(part.images[0]!).height} alt="" loading="lazy" decoding="async"/></div>
+                            : <div class="spec-row" role="img" aria-label={part.alt}>
+                                {part.images.map((key, order) => {
+                                    const found = image(key);
+                                    return <div style={`flex: ${(found.width / found.height).toFixed(4)} 1 0`}>
+                                        <img src={found.src} width={found.width} height={found.height} alt="" loading="lazy" decoding="async"/>
+                                        {part.labels?.[order] && <span>{part.labels[order]}</span>}
+                                    </div>;
+                                })}
+                            </div>}
+                    </div>
+                    {part.notes && <dl class="spec-notes">{part.notes.map(note => <div>
+                        <dt><span>{note.marker}</span>{note.title}</dt><dd>{note.body}</dd>
+                    </div>)}</dl>}
+                    <figcaption aria-hidden="true">{part.alt}</figcaption>
+                </figure>)}
+            </div>
+        </section>)}
+    </div>
+    <figcaption class="spec-caption">{caption}</figcaption>
+</figure>
+<script>
+    for (const root of document.querySelectorAll<HTMLElement>('[data-spec-sheet]')) {
+        const list = root.querySelector<HTMLElement>('[role="tablist"]');
+        const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+        const panels = [...root.querySelectorAll<HTMLElement>('[data-spec-panel]')];
+        if (!list || tabs.length !== panels.length) continue;
+        // Within a chapter: one part on the stage at a time.
+        panels.forEach(panel => {
+            const picks = [...panel.querySelectorAll<HTMLButtonElement>('[data-spec-pick]')];
+            const parts = [...panel.querySelectorAll<HTMLElement>('[data-spec-part]')];
+            const pick = (index: number) => {
+                picks.forEach((button, at) => button.setAttribute('aria-pressed', String(at === index)));
+                parts.forEach((part, at) => { part.hidden = at !== index; });
+            };
+            picks.forEach((button, index) => button.addEventListener('click', () => pick(index)));
+            panel.querySelector('ol')?.removeAttribute('hidden');
+            pick(0);
+        });
+        const show = (index: number, focus = false) => {
+            tabs.forEach((tab, at) => {
+                const on = at === index;
+                tab.setAttribute('aria-selected', String(on));
+                tab.tabIndex = on ? 0 : -1;
+                panels[at]!.hidden = !on;
+            });
+            if (focus) tabs[index]?.focus();
+        };
+        tabs.forEach((tab, index) => tab.addEventListener('click', () => show(index)));
+        list.addEventListener('keydown', event => {
+            const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
+            if (at < 0) return;
+            const next = event.key === 'ArrowRight' ? at + 1 : event.key === 'ArrowLeft' ? at - 1
+                : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -2;
+            if (next === -2) return;
+            event.preventDefault();
+            show((next + tabs.length) % tabs.length, true);
+        });
+        list.hidden = false;
+        root.dataset.ready = '';
+        show(0);
+    }
+</script>
+<style>
+    .spec-sheet { margin: 40px 0 0; }
+    .spec-tabs { display: flex; flex-wrap: wrap; }
+    .spec-tabs button, .spec-index button {
+        display: inline-flex; align-items: baseline; gap: 8px; padding: 9px 14px; text-align: left;
+        border: 1px solid var(--line); background: var(--paper); color: var(--ink-soft); cursor: pointer;
+        font-family: var(--font-mono); font-size: .68rem; letter-spacing: .03em;
+        transition: color .2s var(--ease), border-color .2s var(--ease), background-color .2s var(--ease);
+    }
+    .spec-tabs button { margin: 0 -1px -1px 0; }
+    .spec-tabs button span, .spec-index button span { font-family: var(--font-pixel); font-size: .8rem; color: var(--ink-faint); }
+    .spec-tabs button:hover, .spec-index button:hover { position: relative; z-index: 1; border-color: var(--ink); color: var(--ink); }
+    .spec-tabs button[aria-selected="true"] { position: relative; z-index: 1; border-color: var(--ink); background: var(--ink); color: var(--paper); }
+    .spec-tabs button[aria-selected="true"] span { color: inherit; opacity: .6; }
+    .spec-tabs button:focus-visible, .spec-index button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+    .spec-panel + .spec-panel { margin-top: 48px; }
+    .spec-title { margin: 0 0 6px; font-size: 1rem; font-weight: 500; }
+    .spec-note { margin: 0 0 16px; font-size: .82rem; line-height: 1.5; color: var(--ink-soft); }
+    .spec-part { margin: 0; }
+    .spec-part + .spec-part { margin-top: 28px; }
+    /* The spec's own pages stay white in both themes: they are documents, shown as they were written. */
+    .spec-page { overflow: hidden; border: 1px solid var(--line); background: #fff; }
+    .spec-one img { display: block; width: 100%; height: auto; }
+    .spec-row { display: flex; align-items: flex-start; gap: 16px; padding: 16px; }
+    .spec-row > div { min-width: 0; }
+    .spec-row img { display: block; width: 100%; height: auto; border: 1px solid rgb(0 0 0 / .12); }
+    .spec-row span { display: block; margin-top: 8px; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .03em; color: #5c5d61; }
+    .spec-notes { display: grid; align-content: start; gap: 14px; margin: 16px 0 0; }
+    .spec-notes dt { display: flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 500; color: var(--ink); }
+    .spec-notes dt span { flex: none; padding: 2px 6px; border: 1px solid var(--ink); font-family: var(--font-mono); font-size: .58rem; letter-spacing: .04em; text-transform: uppercase; }
+    .spec-notes dd { margin: 4px 0 0; font-size: .8rem; line-height: 1.5; color: var(--ink-soft); }
+    .spec-part figcaption { margin-top: 8px; font-family: var(--font-mono); font-size: .6rem; line-height: 1.5; color: var(--ink-faint); }
+    .spec-caption { margin-top: 12px; font-family: var(--font-mono); font-size: .6rem; color: var(--ink-faint); }
+
+    /* With JavaScript: one screen tall. The tabs sit on top, the chapter's index on the left, and one part fills
+       the stage, fitted to it, so nothing you toggle ever scrolls out of view. */
+    [data-ready] .spec-body { height: clamp(440px, 68svh, 640px); border: 1px solid var(--ink); }
+    [data-ready] .spec-panel { display: grid; grid-template-columns: minmax(180px, 15rem) minmax(0, 1fr); height: 100%; margin: 0; }
+    /* Hidden chapters and parts stay hidden whatever layout rule applies below. */
+    [data-ready] :is(.spec-panel, .spec-part)[hidden] { display: none !important; }
+    [data-ready] .spec-panel:not([hidden]) { animation: spec-in .4s var(--ease) both; }
+    @keyframes spec-in { from { opacity: 0; } }
+    [data-ready] .spec-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    [data-ready] .spec-index { overflow: auto; padding: 18px; border-right: 1px solid var(--line); }
+    .spec-index ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .spec-index button { width: 100%; }
+    .spec-index button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); box-shadow: inset calc(var(--pixel-size, 8px) * .5) 0 0 var(--ink); padding-left: calc(14px + var(--pixel-size, 8px) * .5); }
+    [data-ready] .spec-stage { min-width: 0; height: 100%; padding: 18px; }
+    [data-ready] .spec-part { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; margin: 0; }
+    [data-ready] .spec-part[data-notes] { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 24px; }
+    [data-ready] .spec-part[data-notes] figcaption { grid-column: 1 / -1; }
+    [data-ready] .spec-part[data-notes] .spec-page { align-self: start; }
+    [data-ready] .spec-part[data-notes] .spec-one { height: auto; }
+    [data-ready] .spec-part[data-notes] .spec-one img { height: auto; }
+    [data-ready] .spec-page { display: flex; align-items: center; justify-content: center; min-height: 0; }
+    [data-ready] .spec-one { display: flex; width: 100%; height: 100%; padding: 12px; }
+    [data-ready] .spec-one img { width: 100%; height: 100%; object-fit: contain; }
+    [data-ready] .spec-row { width: 100%; }
+    [data-ready] .spec-notes { overflow: auto; margin: 0; min-height: 0; }
+    @media (prefers-reduced-motion: reduce) { [data-ready] .spec-panel:not([hidden]) { animation: none; } }
+    @media (max-width: 760px) {
+        .spec-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        [data-ready] .spec-body { height: auto; }
+        [data-ready] .spec-panel { grid-template-columns: minmax(0, 1fr); height: auto; }
+        [data-ready] .spec-index { padding: 14px; border-right: 0; border-bottom: 1px solid var(--line); }
+        .spec-index ol { display: flex; gap: 6px; overflow-x: auto; }
+        .spec-index li { flex: none; }
+        [data-ready] .spec-stage { height: auto; padding: 14px; }
+        [data-ready] .spec-part, [data-ready] .spec-part[data-notes] { display: block; height: auto; }
+        [data-ready] .spec-one { height: auto; padding: 8px; }
+        [data-ready] .spec-one img { height: auto; }
+        [data-ready] .spec-notes { margin-top: 14px; }
+        .spec-row { gap: 6px; padding: 8px; }
+        .spec-row span { font-size: .5rem; }
+    }
+</style>

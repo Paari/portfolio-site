@@ -7,7 +7,7 @@ const { past, projects } = content.portfolio;
 <Portfolio era="past" title={past.metaTitle} description={past.body}>
     <section class="page-intro container">
         <span class="eyebrow" data-scramble>{past.eyebrow}</span>
-        <h1 data-pixel-trace>{past.title}</h1>
+        <h1>{past.title}</h1>
         <div class="intro-columns"><p class="standfirst">{past.introduction}</p><p>{past.body}</p></div>
         <div class="chapter-jumps">
             <a class="text-link" href="#microsoft">{past.microsoft.title}<span aria-hidden="true"> ↓</span></a>
@@ -18,7 +18,7 @@ const { past, projects } = content.portfolio;
         {(['microsoft', 'before'] as const).map(collection => {
             const chapter = past[collection];
             return <section id={collection === 'microsoft' ? 'microsoft' : 'before-microsoft'} class="work-chapter">
-                <header class="work-chapter-heading" data-pixel-host><h2 data-scramble data-pixel-trace>{chapter.title}</h2><p>{chapter.description}</p></header>
+                <header class="work-chapter-heading"><h2 data-scramble>{chapter.title}</h2><p>{chapter.description}</p></header>
                 <div class="work-grid">{projects.filter(project => project.collection === collection).map(project => <WorkCard project={project} reveal/>)}</div>
             </section>;
         })}

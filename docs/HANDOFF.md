@@ -134,14 +134,50 @@ this update document the tagged v1 implementation, not v2's page structure.
   nearest group, marks off-screen groups at its edges, and shows a minimap.
   Without JavaScript it shows the whole canvas with disabled controls; with
   reduced motion it does not travel on its own. A project has one explainer.
+  A story moment may also carry a `reach` (canvas desktop, "Go back to the
+  desk."): `ReachMap.astro` is a static top-down diagram, at arm's length
+  (70 cm), of two 27-inch monitors and one 49-inch ultrawide (each about 80
+  degrees of view) and one 27-inch screen on the canvas (about 46 degrees), with
+  the zone straight ahead shaded and the screen parts beyond it faded where the
+  head turns; on the canvas the other groups wait beside the screen and slide in.
+  The angles are real geometry; no comfort-zone degree is claimed in copy. It
+  replaced an interactive desk metaphor, which the user found added nothing over
+  the opening canvas interactive; this one argues reach, not space, with new
+  information. Case-study context, contribution, and story
+  bodies may mark key phrases as `**phrase**` (rendered by `Emphasis.astro` as
+  `<strong class="key">`: full ink and weight 600, nothing drawn over the words,
+  which the user found looked crossed out; tests check each renders). Story
+  bodies, contributions, outcomes, and concept problems are YAML block text read by
+  `Prose.astro`: a blank line starts a paragraph, and lines starting with "- "
+  form a plain bullet list (small square bullets). The user writes in short,
+  skimmable paragraphs: keep blocks to one or two sentences. A moment's optional
+  `part` (title and one-line note) opens a group of the story with a large numbered
+  heading; moments in a grouped story use h4 titles. The user wanted each
+  responsibility (AI usage card, design system, AI workflow) to read as its own part. A moment may also carry a `spec`
+  (`SpecSheet.astro`: a long specification cut into readable `spec-*` parts in a viewer
+  one screen tall, chapter tabs on top and a part index beside one fitted stage, so
+  the user never scrolls away from the toggles; parts may carry text `notes`; no
+  zoom; every image is described by its container) or a
+  `beyond` (`BeyondScreen.astro`: a static vector of the canvas past the monitor,
+  placed before the AR photo, which serves as proof). Its floating windows are flat
+  and straight on one faint plane around the monitor (the user found skewed,
+  rotated windows off), with no sight lines, and the headset rests on the desk. The story rail styles target only
+  `.case-story > ol`, so lists inside a moment are not drawn as the rail.
   An optional `videoIntro` introduces a local recording. `stage: "placeholder"` renders known
-  context with a "case study in progress" notice and no evidence claim.
+  context with a "case study in progress" notice. The "About the evidence" block
+  was removed from every detail page at the user's request; sources live in docs/projects.
 - Case-study interactions are progressive: a stepped pixel reading-progress
   bar, a story rail that fills in whole cells with an RGB active marker, a
-  read-along brief, split-flap figures, a pixel trace under the display
-  names, and static slide compositions; groups of several images
-  dissolve gently at the edges through a short band of small pixels (`src/scripts/pixel-edge.ts`, re-cut on resize). Avoid
-  reveal or scroll-linked motion on these masked, blended frames; it lags.
+  read-along brief, split-flap figures, an end row in two groups: Back and the magnifying project dots
+  together on the left (as in the dock), centred on the middle of the capitals of the next
+  project's name, which is the large right-hand anchor (the page starts heavy on
+  the left and ends heavy on the right, pointing onward); no divider line; no box or
+  fill, as the user wants lines only where essential; the next link reads as a
+  link through movement: it leans toward the pointer and its pixel arrow slides
+  and turns red), centred
+  recordings, and static slide compositions with clean edges (the user
+  removed the pixel dissolve that once broke up multi-image groups). Avoid
+  reveal or scroll-linked motion on these blended frames; it lags.
   Images are intentionally not zoomable.
   Reduced motion skips the read-along and scramble; all type
   sizes and squares derive from `--pixel-size`.
@@ -154,9 +190,9 @@ this update document the tagged v1 implementation, not v2's page structure.
   progressive motion vocabulary. `data-scramble`/`data-count-up` decode text
   or figures once in view (real text stays in a visually hidden copy);
   `data-read-along` + `Words.astro` light statements word by word;
-  `data-pixel-trace` moves three RGB cells along the hovered line's baseline
-  in whole steps without altering the text (host: closest link or
-  `data-pixel-host`; precise pointers only); `data-pixel-reveal` dissolves a visual out
+  the old RGB pixel trace on hover was removed entirely (the user found it made
+  headings look clickable, and the next-project card now carries its own hover);
+  `data-pixel-reveal` dissolves a visual out
   of `--pixel-size` cells. Reduced motion and no-JavaScript show final text.
 - Rewind grouping: each group starts with a `.rewind-group-start` heading
   (large in normal flow, visually hidden when pinned). When pinned, the rail's
@@ -181,10 +217,53 @@ The user explicitly restored the v1 pointer-reactive `PixelHero.astro` name.
 It replaces the hourglass on home, keeps one real text `h1`, and fits even
 320px layouts. Reduced motion disables pointer movement. The opening assembles
 the name pixel by pixel on the page colour before the rest of the page appears.
-The user-authorized photo is a local monochrome derivative at
-`src/assets/paritosh-pixels.png`: a 96x128 grid enlarged with nearest-neighbour
-sampling, sixteen greys, no dithering. Only the derivative is tracked, not
-the original. The current hero is an editorial composition: full-width,
+The user-authorized photo is a local monochrome derivative: the studio headshot
+drawn as head and shoulders in pixel halftone (the user picked this look over plain
+blocks and a tile mosaic; the outdoor photos needed their busy backgrounds cut out,
+which read as a strange cut-out). The photo crops through the hair, so the crown is
+rebuilt as a squarer superellipse fitted to the hair's edges, and ink is drawn only
+inside a hand-fitted head, neck and shoulder silhouette whose edge cells always get
+a small square, so the head is complete where the light washes out the cheek and
+the white shirt still shows its shoulder lines (the user asked for both shoulders,
+at the photo's own gentle slopes: from the neck about 18-20 degrees down on each
+side). The shoulders run out to the frame and break into pixels at its sides and
+bottom instead of being cut. 45x60 cells drawn 12px each (`data-pixel-columns` on
+each img), one square per cell. Each theme uses its own page ink, as the name
+does: `paritosh-pixels.png` grows dark squares with shadow;
+`paritosh-pixels-dark.png` uses the same texture as light mode (solid squares, side
+by the square root of tone) in the dark theme's light ink, grown with light so the
+face keeps its true tones. Its tones start at the skin's own range (lo .53, span
+.73, CLAHE slope 3), so cheeks and features vary in size as they do in light mode,
+and a faint floor keeps the hair as fine dots. The silhouette's outer cells are
+at least half size (the user asked for a stronger outer border in dark mode),
+and the user rejected the softer grey-opacity variants. Both drawings set the
+pupils explicitly: a 2x2-cell block at each iris centre measured in the photo
+(the turned face made the far eye smaller, so the grid caught the eyes unevenly),
+solid ink in light mode and empty in dark mode, each with one small catchlight
+in its top-left cell, so the eyes match in size and read in both themes. Below the jaw it
+blends into the light drawing's squares, so the neck and
+shoulders have the same shape in both themes (the user preferred the light one's). The user tried a plain inversion and rejected it. CSS swaps them by
+`data-theme` or the system scheme; both are decoded before the opening and only the light one carries
+the alt text. In the opening the portrait does not arrive in the page's big
+patches: `paintOpening` keeps its frame covered and opens each halftone cell from
+a tiny dot to full size at a random moment, so the pixels appear small and grow
+to their tone (the user asked for small dots, not blocks).
+On desktop the portrait sits on the name's grid: PixelHero publishes
+`--hero-cell`, `--hero-tail-centre` (the centre of the last line's last two
+letters, "IR") and `--hero-last-line-top` on the name row, and the portrait spans
+10 by 13.3 name pixels, centred over "IR". Its ink ends at 90% of the image height,
+so it is placed with that ink one name pixel above the surname (touching "IR"
+felt too low to the user): the head rises a little above the first line's caps
+and the shoulders hover just over "IR", balancing the first line. The
+empty bottom overlaps the surname with `pointer-events: none`, so the name's RGB
+blend still works there. The blend's grid passes behind the head, not over it:
+`paritosh-pixels-mask.png` (the solid silhouette, cell by cell, written by the same generator;
+it leaves out the faded shoulder and chest rows, which overlap the surname, so it never
+notches "IR")
+masks a page-coloured `::before` under the drawing (`--portrait-mask`). No frame line or
+corner cut: the head stands free on the page. The content test checks each cell
+holds one square of the theme ink.
+The generator lives in the session notes, not the repo. The current hero is an editorial composition: full-width,
 staggered name lines, a portrait tucked into the upper-right negative space,
 and two small captions below. On mobile the portrait moves above the name
 and the surname uses a tighter right alignment. No-JavaScript layout keeps
@@ -268,7 +347,17 @@ LinkedIn outline button, over the dotted pixel rule.
 The user asked for the primary action in the header: `.header-book` (outlined and quiet,
 "Let's talk", `portfolio.labels.talk`, calendar icon) links to the footer's booking
 call at `#contact`; below 700px only its icon shows, keeping the accessible
-name. Instead of a bottom rule, `.header-edge` is a row of small pixels that
+name. Same-page jumps to `#contact` ("Let's talk", in the header and the chapter
+menu) and to `#present` (the header name, and the footer name on the home page)
+run `src/scripts/pixel-jump.ts` instead of cutting or smooth-scrolling through the
+whole story: squares of `--pixel-size`, in the destination's colour (the footer's
+opposite theme for #contact), cover the page in a random pattern biased toward the
+direction of travel (~0.3s), the page jumps while covered, then they clear (~0.45s).
+A rare square at the moving front is red, green, or blue. The square size resolves `--pixel-size` through layout (a probe element), because on
+pages without the cursor scene the token is `0.7rem`; parsing it as a number drew 0.7px
+squares and froze project pages for about a second. Focus moves to the
+destination; modified clicks and reduced motion keep the native jump. The user asked
+for a subtle, interactive move here rather than a blank instant jump. Instead of a bottom rule, `.header-edge` is a row of small pixels that
 fills with ink as you read the page, with a taller mark where each chapter
 (Present, Past, Future, Contact) begins and a leading pixel cycling through
 red, green, and blue (script in `Portfolio.astro`).
@@ -386,11 +475,12 @@ The supplied screenshot corroborates the Microsoft role progression; use
 Present for the ongoing role rather than claiming a future departure occurred.
 
 The user cleared the Microsoft work for publication. Recordings ship from
-`public/media/` (`spatial-desktop`, `ai-prototyping`, `ai-workflow`, each with a
+`public/media/` (`spatial-desktop` and `ai-workflow`, each with a
 `.jpg` poster), compressed for the web with their audio kept: the canvas
 desktop video at 1080p/30fps (H.264 CRF 25, AAC 128k, faststart). Keep audio
 when re-encoding; an earlier transcode once dropped it. The originals stay in
-ignored `.local/review/`. Employer case-study images (account home, AI across
+ignored `.local/review/`; the account home recording (`ai-prototyping`) was the
+wrong video and was removed from the page and `public/media/`. Employer case-study images (account home, AI across
 Microsoft, Canvas desktop, Developer experience on Windows) live in
 `src/assets/work/<slug>/` with their entries in the shared
 `compositions.json`, resized to at most 1600px wide. The dev-only
@@ -399,11 +489,14 @@ Microsoft, Canvas desktop, Developer experience on Windows) live in
 Leaving and returning to the story (`src/scripts/story-return.ts`): clicking
 a work card records its origin (story or work history) in sessionStorage. Each
 case study has a floating dock at the bottom (`.story-dock`, inverted to the
-footer's opposite palette so it reads as a control, not page content): Back to the
+footer's opposite palette so it reads as a control, not page content; one
+dot-sized pixel is broken out of its top-right corner, via a clipped `::before`
+surface with a drop-shadow so the shadow follows the notch): Back to the
 story, an index of every project as dots that magnify around the pointer like
 a dock and show a name bubble (each dot links to its project; the current one
-is red), and Next. It steps aside when the large "Next project" block at the
-end comes into view. The dots share `view-transition-name: project-dot-N` (class
+is red), and Next. It steps aside once the end row (`[data-next-block]`, a scroll check, not an
+observer) reaches the screen and stays away below it, over the footer too; the user
+did not want the dock in the footer. It returns only above that row. The dots share `view-transition-name: project-dot-N` (class
 `project-dot`) with the story rail's `.rewind-dots`, so opening a project flies
 the rail's dots into the dock one after another, swelling a little and keeping
 the rail's colours until they land. The dock (`project-dock`) waits until the
@@ -447,8 +540,14 @@ darkens the link with one red pixel and a lifting arrow; nothing decorative
 colour changes. Microsoft work without a publishable cover uses `art`
 (`ProjectArt.astro`): a project-specific vector scene (canvas, home, usage, or
 terminal) whose screens show the screenshots named in `art.images`. Anything
-else uses the explanatory diagrams. Recordings keep their sound, with native
-controls, no autoplay, and no eager video download (`preload="none"`).
+else uses the explanatory diagrams. Recordings keep their sound, with no autoplay and no eager video download
+(`preload="none"`). `Recording.astro` puts a large play button ("Play the walkthrough",
+duration read from the MP4, "With sound") in the poster's lower third; it hands over
+to custom pixel controls (play/pause, a dotted seek track with a red head, time, mute,
+full screen; Space/K, arrows, M) that hide after 2.2s of idle play, and returns as
+"Watch it again" at the end. The player is sized to the video's own ratio (read
+from the MP4 track header), so there are no black bars; labels are `labels.player`. A friend's test
+found the native play button too small. Without JavaScript the native player shows.
 
 Next editorial iteration: answer the remaining `docs/projects/QUESTIONS.md`
 items and adjust case-study copy. Future concepts are independent ideas, not
@@ -528,6 +627,14 @@ Astro renders a static site with vanilla client scripts and canvas, not React
 or Hairline. Fonts are local Geist, Geist Mono, and Geist Pixel.
 
 ## Editing recipes and pitfalls
+
+### Return tint
+
+A return from a project sets `html[data-returning]` / `html[data-revealing]`, which paint the
+root with the past's tone for a moment. Anything that caches the page colour from the root
+background must re-measure when those clear: `PixelTransition.astro` observes them, or its
+gaps stay dark and the footer front reads as black on black (the user saw it after Back to
+the story, then Let's talk, then scrolling up).
 
 ### Content
 

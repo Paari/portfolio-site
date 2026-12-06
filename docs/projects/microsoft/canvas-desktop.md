@@ -43,13 +43,22 @@
    of overlapping windows, virtual desktops, and Alt+Tab; extra monitors.
 2. **Learn from the stage.** Stage Manager makes focus visible, but sets are
    arranged by hand and bound to one screen.
-3. **Group windows by what they are for.** On-device AI groups windows by usage
+3. **Go back to the desk.** Windows' own metaphor is the desktop. Two desks (two
+   monitors) pin each set to its table; a bigger desk (a bigger monitor) lays
+   everything out at once, out of reach and crowded. Space was never the
+   problem; reach is: the desk should slide. Interactive: `desk` on the moment,
+   rendered by `DeskMetaphor.astro` (switch the three set-ups, choose a set,
+   put something down or clear one away, drag the sliding desk).
+4. **Group windows by what they are for.** On-device AI groups windows by usage
    context into workflows you can restore and resume. Visual: window search.
-4. **Let the screen become a viewport.** A spatial canvas you pan and zoom.
+5. **Let the screen become a viewport.** A spatial canvas you pan and zoom.
    Visual: the canvas and its zoomed-out view.
-5. **Take it past the edge of the display.** The augmented-reality extension.
-   Visual: the AR desk.
-6. **From concept to the next release.** Presented to Windows leadership; taken
+6. **Take it past the edge of the display.** The augmented-reality extension.
+   A static vector explainer first (`beyond` on the moment, `BeyondScreen.astro`): the
+   monitor on its own, where the canvas stops at the bezel, and the same desk seen through
+   a phone or a headset, with the other groups floating around it. Then the AR desk
+   photo as the proof that the prototype existed.
+7. **From concept to the next release.** Presented to Windows leadership; taken
    up by the responsible team for the next release.
 
 The top of the page has an interactive explainer (`canvas` in CONTENT.md,
@@ -61,8 +70,21 @@ and a whole-canvas view. The groups are illustrative, not product UI.
 ## Visuals and media
 
 - Published compositions in `src/assets/work/canvas-desktop/`:
-  `window-search`, `canvas` (two images), and `beyond`.
+  `window-search`, `canvas` (two images), and `beyond`. Since the
+  user's cleaned-up exports, the images come from the "Exports" page of the
+  same file (`512773:446`), slide `512778:584` (F2 Slide 33): `512778:590`
+  spatial hero, `512778:591` overview, `512778:593` window search,
+  `512778:592` AR desk; exported at 2x, at most 1600px wide.
 - Published recording with sound (`public/media/spatial-desktop.mp4`), introduced by `videoIntro`.
+- Research (from the user's "Multitasking" board, Figma `3KqlT2cvCalAyHjcb9Qn38`, page `0:1`):
+  `thrashing` is `1:2` (a figure from Henderson and Card, "Rooms", Xerox PARC, 1986), and
+  `overview-then-now` pairs `1:9` (the paper's overview of rooms) with `1:11`, the user's
+  screenshot of Task View, pixelated in 8px blocks because its windows showed an internal
+  Microsoft page, a private-browsing search, and working documents. The board's sticky
+  "navigation between rooms ... users frequently switched to the wrong room" became the
+  "Rooms had its own catch" line. Left out: the Stage Manager product shot (`1:16`, `1:17`)
+  and the theatre photos (`1:18`-`1:20`) are third-party images without a clear licence;
+  the working-groups sketch (`1:26`, `1:38`, `1:50`) repeats the interactive canvas.
 
 ## Open
 

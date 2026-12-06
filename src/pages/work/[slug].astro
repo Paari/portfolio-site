@@ -3,7 +3,13 @@ import Portfolio from '../../layouts/Portfolio.astro';
 import TimeIllustration from '../../components/TimeIllustration.astro';
 import SystemMap from '../../components/SystemMap.astro';
 import SpatialCanvas from '../../components/SpatialCanvas.astro';
+import ReachMap from '../../components/ReachMap.astro';
+import SpecSheet from '../../components/SpecSheet.astro';
+import BeyondScreen from '../../components/BeyondScreen.astro';
 import Words from '../../components/Words.astro';
+import Emphasis from '../../components/Emphasis.astro';
+import Prose from '../../components/Prose.astro';
+import Recording from '../../components/Recording.astro';
 import { compositions, content, workImages } from '../../site-content';
 import '../../styles/case-study.css';
 export function getStaticPaths() {
@@ -25,10 +31,14 @@ const historyHref = `${base}past/#work-${project.slug}`;
 if (!next) throw new Error('The portfolio must have a next project.');
 const study = project.stage === 'case-study' ? project : undefined;
 let figure = 0;
+let partCount = 0;
+// Moments sit under group headings when the story has parts, so their titles step down a level.
+const grouped = (study?.story ?? []).some(moment => moment.part);
 const story = (study?.story ?? []).map(moment => {
+    const partNumber = moment.part ? String(++partCount).padStart(2, '0') : undefined;
     const [, month, year] = moment.date?.match(/^(?:(\S+)\s+)?(\d{4})$/) ?? [];
     return {
-        ...moment, month, year,
+        ...moment, month, year, partNumber,
         visuals: (moment.visuals ?? []).flatMap(visual => {
             const layout = compositions[visual.composition];
             if (!layout) throw new Error(`Missing composition ${visual.composition}`);
@@ -79,7 +89,7 @@ const nameChars = Math.max(6, ...project.name.split(/\s+/).map(word => word.leng
         <div class="container">
             <header class="case-hero">
                 <p class="case-index eyebrow"><span>{project.number}</span> / {project.category} / {project.status}</p>
-                <p class="case-name" data-pixel-trace style={`--chars: ${nameChars}`}>{project.name}</p>
+                <p class="case-name" style={`--chars: ${nameChars}`}>{project.name}</p>
                 <div class="case-hero-copy">
                     <h1>{project.title}</h1>
                     <p class="standfirst">{project.summary}</p>
@@ -109,7 +119,7 @@ const nameChars = Math.max(6, ...project.name.split(/\s+/).map(word => word.leng
                     <figcaption class="eyebrow">{labels.question}</figcaption>
                     <blockquote data-read-along><p><Words text={study.question}/></p></blockquote>
                 </figure>}
-                <p class="case-lead">{project.context}</p>
+                <p class="case-lead"><Emphasis text={project.context}/></p>
                 {study?.challenge && <dl class="case-challenge">
                     <div><dt><span aria-hidden="true">A</span>{labels.business}</dt><dd>{study.challenge.business}</dd></div>
                     <div><dt><span aria-hidden="true">B</span>{labels.people}</dt><dd>{study.challenge.people}</dd></div>
@@ -118,7 +128,7 @@ const nameChars = Math.max(6, ...project.name.split(/\s+/).map(word => word.leng
                 {study && <div class="case-part">
                     <h3 class="eyebrow">{labels.contribution}</h3>
                     <div>
-                        <p class="case-contribution">{study.contribution}</p>
+                        <Prose class="case-contribution" text={study.contribution}/>
                         {(study.skills || study.tools) && <dl class="case-kit">
                             {study.skills && <div><dt>{labels.skills}</dt><dd><ul>{study.skills.map(item => <li>{item}</li>)}</ul></dd></div>}
                             {study.tools && <div><dt>{labels.tools}</dt><dd><ul>{study.tools.map(item => <li>{item}</li>)}</ul></dd></div>}
@@ -137,13 +147,21 @@ const nameChars = Math.max(6, ...project.name.split(/\s+/).map(word => word.leng
                         </p>}</div>
                         <div class="story-body">
                             <div class="story-copy">
-                                <h3>{moment.title}</h3>
-                                <p>{moment.body}</p>
+                                {moment.part && <header class="story-part">
+                                    <span class="story-part-number" aria-hidden="true">{moment.partNumber}</span>
+                                    <h3>{moment.part.title}</h3>
+                                    <p>{moment.part.note}</p>
+                                </header>}
+                                {grouped ? <h4>{moment.title}</h4> : <h3>{moment.title}</h3>}
+                                <Prose text={moment.body}/>
                             </div>
                             {moment.stat && <p class="story-stat"><strong data-count-up><span class="visually-hidden">{moment.stat.value}</span><span aria-hidden="true">{moment.stat.value}</span></strong><span>{moment.stat.label}</span></p>}
                             {moment.quote && <blockquote class="story-quote"><p>{moment.quote.text}</p><cite>{moment.quote.source}</cite></blockquote>}
+                            {moment.reach && <ReachMap {...moment.reach}/>}
+                            {moment.spec && <SpecSheet {...moment.spec}/>}
+                            {moment.beyond && <BeyondScreen {...moment.beyond}/>}
                             {moment.visuals.map(visual => <figure class="story-figure">
-                                <div class="composition-frame" data-pixel-edge={visual.items.length > 1 ? '' : undefined} style={frame(visual.layout.width, visual.layout.height)}>
+                                <div class="composition-frame" style={frame(visual.layout.width, visual.layout.height)}>
                                 <div class="composition" role="img" aria-label={visual.alt} style={`--cw: ${visual.layout.width}`}>
                                     {visual.items.map((item, index) => <img src={item.src.src} width={item.src.width} height={item.src.height} alt=""
                                         loading="lazy" decoding="async" data-shadow={item.shadow ? '' : undefined}
@@ -159,7 +177,7 @@ const nameChars = Math.max(6, ...project.name.split(/\s+/).map(word => word.leng
 
             {study && <section class="case-chapter case-result" aria-labelledby="outcome-heading">
                 <div class="chapter-head"><span class="chapter-index" aria-hidden="true">{chapter(labels.outcome)}</span><h2 id="outcome-heading" data-scramble>{labels.outcome}</h2></div>
-                <p class="case-outcome">{study.outcome}</p>
+                <Prose class="case-outcome" text={study.outcome}/>
             </section>}
 
             {study?.learnings && <section class="case-chapter case-learnings" aria-labelledby="learnings-heading">
@@ -173,22 +191,26 @@ const nameChars = Math.max(6, ...project.name.split(/\s+/).map(word => word.leng
             {project.video && <section class="recording">
                 <div class="section-heading"><h2>{labels.media}</h2></div>
                 {project.videoIntro && <p class="recording-intro">{project.videoIntro}</p>}
-                <video controls playsinline preload="none" poster={`${base}media/${project.video}.jpg`} aria-label={project.videoAlt}>
-                    <source src={`${base}media/${project.video}.mp4`} type="video/mp4"/>
-                    <a href={`${base}media/${project.video}.mp4`}>{labels.mediaFallback}</a>
-                </video>
+                <Recording name={project.video} alt={project.videoAlt ?? labels.media} fallback={labels.mediaFallback} labels={labels.player}/>
             </section>}
-            {study && <aside class="evidence"><h2 class="eyebrow">{labels.evidence}</h2><p>{study.evidence}</p></aside>}
-            <div class="next-block">
-                <a class="next-project" href={`${base}work/${next.slug}/`}>
-                    <span class="next-head"><span class="eyebrow">{storyLabels.next} · {pad(nextIndex + 1)} / {pad(projects.length)}</span>
-                        <span class="story-dots" aria-hidden="true">{projects.map((_, i) =>
-                            <i data-state={i < nextIndex ? 'past' : i === nextIndex ? 'active' : 'ahead'}></i>)}</span></span>
-                    <span class="next-name" data-pixel-trace>{next.name}</span>
-                    <span class="next-title">{next.title}<span aria-hidden="true"> →</span></span>
-                </a>
+            <!-- The end of a project: the dock's row, laid into the page. Back on the left, every project as a dot in the
+                 middle, and the next project on the right. -->
+            <div class="next-block" data-next-block>
                 <a class="story-back next-back" href={storyHref} data-story-back data-history-href={historyHref} data-history-label={labels.backHistory}>
                     <span class="story-arrow" aria-hidden="true">←</span><span data-story-back-label>{labels.backStory}</span></a>
+                <ol class="dock-dots next-dots" data-dock-dots aria-label={labels.projectNav}>{projects.map((item, i) => <li data-group-start={i > 0 && projects[i - 1]?.collection !== item.collection ? '' : undefined}>
+                    <a href={`${base}work/${item.slug}/`} data-state={i < index ? 'past' : i === index ? 'active' : 'ahead'}
+                        aria-current={i === index ? 'page' : undefined} aria-label={`${storyLabels.position} ${pad(i + 1)}: ${item.name}`}>
+                        <i class="dock-dot"></i>
+                        <span class="dock-tip" aria-hidden="true"><span>{pad(i + 1)} / {pad(projects.length)}</span> {item.name}</span>
+                    </a></li>)}</ol>
+                <a class="next-project" href={`${base}work/${next.slug}/`}>
+                    <span class="next-text">
+                        <span class="eyebrow">{storyLabels.next} · {pad(nextIndex + 1)} / {pad(projects.length)}</span>
+                        <span class="next-name">{next.name}<span class="next-arrow" aria-hidden="true"><svg viewBox="0 0 9 9" focusable="false"><path d="M0 4h6V3H5V2H4V1h1v1h1v1h1v1h1v1H7v1H6v1H5v1H4V7h1V6h1V5H0z"/></svg></span></span>
+                        <span class="next-title">{next.title}</span>
+                    </span>
+                </a>
             </div>
         </div>
     </article>

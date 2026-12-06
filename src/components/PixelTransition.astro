@@ -209,6 +209,9 @@
         motion.addEventListener('change', measure);
         motion.addEventListener('change', schedule);
         document.addEventListener('themechange', measure);
+        // A return from a project briefly tints the page with the past's tone (data-returning, data-revealing); the gaps
+        // between tiles must show the real page colour again once that clears, not the tone cached while it lasted.
+        new MutationObserver(measure).observe(document.documentElement, { attributes: true, attributeFilter: ['data-returning', 'data-revealing'] });
         document.addEventListener('visibilitychange', () => {
             lastTime = 0;
             schedule();

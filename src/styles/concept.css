@@ -6,6 +6,8 @@
 .concept-study .case-index { color: var(--concept-color); }
 
 .concept-study .concept-problem { max-width: 32ch; margin: 0; font-size: clamp(1.6rem, 3.2vw, 3.1rem); line-height: 1.12; letter-spacing: -.045em; color: var(--ink); }
+.concept-study .concept-problem p { margin: 0; }
+.concept-study .concept-problem p + p { margin-top: .5em; }
 .concept-study .concept-ambition { margin: 0; }
 .concept-study .concept-ambition p { max-width: 22ch; }
 .concept-study .concept-ambition::before { content: ''; display: block; width: var(--cell); height: var(--cell); margin-bottom: 22px; background: rgb(var(--concept-rgb)); }

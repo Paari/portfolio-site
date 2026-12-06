@@ -1058,18 +1058,28 @@
   ]
  },
  "account-home/old-home": {
-  "width": 3961,
-  "height": 2391,
+  "width": 2813,
+  "height": 1518,
   "items": [
    {
-    "image": "account-home/old-home",
+    "image": "account-home/old-free",
     "x": 0,
     "y": 0,
-    "w": 3961,
-    "h": 2391,
-    "depth": 0.5,
-    "shadow": false,
-    "radius": 0
+    "w": 1366,
+    "h": 1398,
+    "depth": 0,
+    "shadow": true,
+    "radius": 12
+   },
+   {
+    "image": "account-home/old-sub",
+    "x": 1447,
+    "y": 120,
+    "w": 1366,
+    "h": 1398,
+    "depth": 1,
+    "shadow": true,
+    "radius": 12
    }
   ]
  },
@@ -1206,9 +1216,9 @@
    {
     "image": "ai-across-microsoft/windows-settings",
     "x": 1000,
-    "y": 420,
+    "y": 300,
     "w": 1400,
-    "h": 881,
+    "h": 1077,
     "depth": 0.7,
     "shadow": true,
     "radius": 8
@@ -1519,14 +1529,14 @@
  },
  "windows-developer-experience/intro": {
   "width": 1600,
-  "height": 1123,
+  "height": 1012,
   "items": [
    {
     "image": "windows-developer-experience/intro",
     "x": 0,
     "y": 0,
     "w": 1600,
-    "h": 1123,
+    "h": 1012,
     "depth": 0.5,
     "shadow": false,
     "radius": 0
@@ -1535,14 +1545,14 @@
  },
  "windows-developer-experience/composer": {
   "width": 1022,
-  "height": 1110,
+  "height": 1083,
   "items": [
    {
     "image": "windows-developer-experience/composer",
     "x": 0,
     "y": 0,
     "w": 1022,
-    "h": 1110,
+    "h": 1083,
     "depth": 0.5,
     "shadow": false,
     "radius": 0
@@ -1567,14 +1577,14 @@
  },
  "windows-developer-experience/context": {
   "width": 2350,
-  "height": 1322,
+  "height": 1154,
   "items": [
    {
     "image": "windows-developer-experience/recent-projects",
     "x": 0,
     "y": 0,
     "w": 1200,
-    "h": 997,
+    "h": 996,
     "depth": 0.3,
     "shadow": false,
     "radius": 0
@@ -1584,7 +1594,7 @@
     "x": 1250,
     "y": 140,
     "w": 1100,
-    "h": 1182,
+    "h": 1014,
     "depth": 0.7,
     "shadow": false,
     "radius": 0
@@ -1593,14 +1603,14 @@
  },
  "windows-developer-experience/monitoring": {
   "width": 1264,
-  "height": 1146,
+  "height": 1050,
   "items": [
    {
     "image": "windows-developer-experience/monitoring",
     "x": 0,
     "y": 0,
     "w": 1264,
-    "h": 1146,
+    "h": 1050,
     "depth": 0.5,
     "shadow": false,
     "radius": 0
@@ -1609,7 +1619,7 @@
  },
  "windows-developer-experience/switching": {
   "width": 2400,
-  "height": 1196,
+  "height": 1197,
   "items": [
    {
     "image": "windows-developer-experience/smart-group",
@@ -1626,10 +1636,94 @@
     "x": 1200,
     "y": 380,
     "w": 1200,
-    "h": 816,
+    "h": 817,
     "depth": 0.7,
     "shadow": false,
     "radius": 0
+   }
+  ]
+ },
+ "windows-developer-experience/insider-meetup": {
+  "width": 1600,
+  "height": 1069,
+  "items": [
+   {
+    "image": "windows-developer-experience/insider-meetup",
+    "x": 0,
+    "y": 0,
+    "w": 1600,
+    "h": 1069,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "windows-developer-experience/insider-badges": {
+  "width": 2100,
+  "height": 1569,
+  "items": [
+   {
+    "image": "windows-developer-experience/badge-insider",
+    "x": 0,
+    "y": 0,
+    "w": 1000,
+    "h": 1429,
+    "depth": 0.3,
+    "shadow": true,
+    "radius": 8
+   },
+   {
+    "image": "windows-developer-experience/badge-team",
+    "x": 1100,
+    "y": 140,
+    "w": 1000,
+    "h": 1429,
+    "depth": 0.7,
+    "shadow": true,
+    "radius": 8
+   }
+  ]
+ },
+ "canvas-desktop/thrashing": {
+  "width": 960,
+  "height": 769,
+  "items": [
+   {
+    "image": "canvas-desktop/rooms-windows",
+    "x": 0,
+    "y": 0,
+    "w": 960,
+    "h": 769,
+    "depth": 0.5,
+    "shadow": false,
+    "radius": 0
+   }
+  ]
+ },
+ "canvas-desktop/overview-then-now": {
+  "width": 2700,
+  "height": 908,
+  "items": [
+   {
+    "image": "canvas-desktop/rooms-overview",
+    "x": 0,
+    "y": 0,
+    "w": 1200,
+    "h": 895,
+    "depth": 0.3,
+    "shadow": false,
+    "radius": 0
+   },
+   {
+    "image": "canvas-desktop/task-view",
+    "x": 1300,
+    "y": 150,
+    "w": 1400,
+    "h": 758,
+    "depth": 0.7,
+    "shadow": true,
+    "radius": 8
    }
   ]
  }

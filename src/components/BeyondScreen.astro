@@ -1,0 +1,96 @@
+---
+// A static explainer for the augmented-reality extension of the canvas desktop: the same monitor on the same desk,
+// first on its own (the canvas stops at the bezel), then seen through a phone or a headset (the other working
+// groups float around it in the room, flat on one plane). . Copy comes from docs/CONTENT.md; the drawing is decorative.
+interface Props { alt: string; before: string; after: string; phone: string; headset: string }
+const { alt, before, after, phone, headset } = Astro.props;
+// Floating windows in the second scene: flat, all on one plane around the monitor, as if the canvas carried on past
+// the bezel. Each is x, y, width, height.
+const floating = [[70, 150, 120, 84], [410, 150, 120, 84], [232, 36, 136, 76], [92, 40, 112, 80], [396, 40, 112, 80]];
+// The plane they share, drawn faintly so the windows read as one surface.
+const plane = { x: 56, y: 24, width: 488, height: 220 };
+---
+<figure class="beyond-screen" role="img" aria-label={alt}>
+    <div class="beyond-scenes" aria-hidden="true">
+        <div class="beyond-scene">
+            <svg viewBox="0 0 380 330" focusable="false">
+                <polygon class="b-desk" points="20,290 360,290 380,320 0,320"/>
+                <rect class="b-ghost" x="18" y="120" width="72" height="52"/>
+                <rect class="b-ghost" x="290" y="110" width="72" height="52"/>
+                <rect class="b-ghost" x="150" y="30" width="80" height="46"/>
+                <g class="b-monitor">
+                    <rect class="b-frame" x="110" y="140" width="160" height="100"/>
+                    <rect class="b-win" x="122" y="154" width="72" height="52"/><line x1="122" y1="164" x2="194" y2="164"/>
+                    <rect class="b-win" x="204" y="168" width="54" height="60"/><line x1="204" y1="178" x2="258" y2="178"/>
+                    <rect class="b-ink" x="180" y="240" width="20" height="40"/><rect class="b-ink" x="150" y="280" width="80" height="10"/>
+                </g>
+            </svg>
+            <p>{before}</p>
+        </div>
+        <div class="beyond-scene">
+            <svg viewBox="0 0 600 390" focusable="false">
+                <polygon class="b-desk" points="20,290 580,290 600,320 0,320"/>
+                <rect class="b-plane" x={plane.x} y={plane.y} width={plane.width} height={plane.height}/>
+                {floating.map(([x, y, w, h]) => <g class="b-float">
+                    <rect x={x} y={y} width={w} height={h}/>
+                    <line x1={x} y1={y! + 10} x2={x! + w!} y2={y! + 10}/>
+                    <line class="b-bar" x1={x! + 10} y1={y! + h! * .42} x2={x! + w! * .7} y2={y! + h! * .42}/>
+                    <line class="b-bar" x1={x! + 10} y1={y! + h! * .62} x2={x! + w! * .85} y2={y! + h! * .62}/>
+                    <line class="b-bar" x1={x! + 10} y1={y! + h! * .82} x2={x! + w! * .55} y2={y! + h! * .82}/>
+                </g>)}
+                <g class="b-monitor">
+                    <rect class="b-frame" x="220" y="140" width="160" height="100"/>
+                    <rect class="b-win" x="232" y="154" width="72" height="52"/><line x1="232" y1="164" x2="304" y2="164"/>
+                    <rect class="b-win" x="314" y="168" width="54" height="60"/><line x1="314" y1="178" x2="368" y2="178"/>
+                    <rect class="b-ink" x="290" y="240" width="20" height="40"/><rect class="b-ink" x="260" y="280" width="80" height="10"/>
+                </g>
+                <g class="b-device">
+                    <rect x="60" y="250" width="64" height="112" rx="9"/>
+                    <rect class="b-screen" x="66" y="262" width="52" height="88"/>
+                    <rect class="b-mini" x="82" y="296" width="20" height="13"/>
+                    <rect class="b-mini" x="69" y="296" width="10" height="11"/>
+                    <rect class="b-mini" x="105" y="296" width="10" height="11"/>
+                    <rect class="b-mini" x="84" y="280" width="16" height="10"/>
+                </g>
+                <g class="b-device b-headset">
+                    <ellipse class="b-strap" cx="500" cy="296" rx="50" ry="11"/>
+                    <rect x="462" y="292" width="76" height="26" rx="9"/>
+                    <rect class="b-screen" x="470" y="298" width="60" height="12" rx="4"/>
+                </g>
+                <text x="92" y="382">{phone}</text>
+                <text x="500" y="346">{headset}</text>
+            </svg>
+            <p>{after}</p>
+        </div>
+    </div>
+</figure>
+<style>
+    .beyond-screen { margin: 40px 0 0; }
+    .beyond-scenes { display: grid; grid-template-columns: 380fr 600fr; grid-template-rows: auto auto; row-gap: 0; column-gap: clamp(16px, 3vw, 40px); padding: clamp(16px, 2.5vw, 28px); border: 1px solid var(--line); }
+    .beyond-scene { display: grid; grid-row: span 2; grid-template-rows: subgrid; align-items: end; min-width: 0; }
+    .beyond-scene svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .beyond-scene p { margin: 12px 0 0; font-size: .82rem; line-height: 1.45; color: var(--ink-soft); }
+    .beyond-scene + .beyond-scene { padding-left: clamp(16px, 3vw, 40px); border-left: 1px dashed var(--line); }
+    svg * { vector-effect: non-scaling-stroke; }
+    .b-desk { fill: rgb(var(--ink-rgb) / .05); stroke: var(--ink); stroke-width: 1; }
+    .b-ghost { fill: none; stroke: rgb(var(--ink-rgb) / .35); stroke-width: 1; stroke-dasharray: 4 4; }
+    .b-monitor line { stroke: var(--ink); stroke-width: 1; fill: none; }
+    .b-frame { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+    .b-win { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
+    .b-ink { fill: var(--ink); }
+    .b-float rect { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+    .b-float line { stroke: var(--ink); stroke-width: 1; }
+    .b-plane { fill: rgb(var(--ink-rgb) / .03); stroke: rgb(var(--ink-rgb) / .25); stroke-width: 1; stroke-dasharray: 2 4; }
+    .b-float .b-bar { stroke: rgb(var(--ink-rgb) / .3); stroke-width: 3; }
+    .b-device .b-strap { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+    .b-device rect, .b-device path { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+    .b-device path { fill: none; }
+    .b-device .b-screen { fill: rgb(var(--ink-rgb) / .08); stroke-width: 1; }
+    .b-device .b-mini { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
+    .beyond-scene text { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; text-anchor: middle; fill: var(--ink-soft); }
+    @media (max-width: 640px) {
+        .beyond-scenes { grid-template-columns: 1fr; grid-template-rows: none; }
+        .beyond-scene { grid-row: auto; grid-template-rows: none; }
+        .beyond-scene + .beyond-scene { padding: 16px 0 0; border-left: 0; border-top: 1px dashed var(--line); }
+    }
+</style>

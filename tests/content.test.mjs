@@ -21,6 +21,8 @@ const decode = value => value.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbs
     return entities[entity.toLowerCase()];
 });
 const normalize = value => value.replace(/\s+/g, ' ').trim();
+// **phrase** marks a key phrase in case-study copy and lines starting with '- ' are bullets; the page shows the words.
+const plain = value => value.replace(/\*\*/g, '').replace(/^\s*- /gm, '');
 const text = markup => normalize(decode(markup.replace(/<[^>]*>/g, ' ')));
 const attributes = tag => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)]
     .map(([, name, value]) => [name, decode(value)]));
@@ -130,28 +132,49 @@ test('opening has keyboard guidance instead of a visible skip button, and no tra
     assert.doesNotMatch(main(html), /time-art--hourglass/);
 });
 
-test('the hero portrait is base-aware, accessible, and retains hard monochrome pixel blocks', async () => {
+test('the hero portrait is base-aware, accessible, and a pixel drawing in each theme ink', async () => {
     const tag = main(html).match(/<img\b[^>]*data-pixel-portrait[^>]*>/)?.[0];
-    assert.ok(tag);
+    const darkTag = main(html).match(/<img\b[^>]*data-pixel-portrait-dark[^>]*>/)?.[0];
+    assert.ok(tag && darkTag);
     const image = attributes(tag);
     assert.equal(image.alt, p.home.portraitAlt);
     assert.equal(image.loading, 'eager');
-    assert.ok(image.src.startsWith(base), 'The portrait must resolve under the deployment base');
-    const buffer = readFileSync(new URL(`../dist/${image.src.slice(base.length)}`, import.meta.url));
-    const { data, info } = await sharp(buffer).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-    assert.equal(info.width / info.height, 3 / 4);
-    const shades = new Set();
-    for (let y = 0; y < info.height; y++) {
-        for (let x = 0; x < info.width; x++) {
-            const index = (y * info.width + x) * info.channels;
-            const block = ((y - y % 6) * info.width + x - x % 6) * info.channels;
-            assert.equal(data[index], data[index + 1], 'The portrait must remain monochrome');
-            assert.equal(data[index], data[index + 2], 'The portrait must remain monochrome');
-            assert.equal(data[index], data[block], 'Nearest-neighbour pixels must not be smoothed or dithered');
-            shades.add(data[index]);
+    assert.equal(attributes(darkTag).alt, '', 'The dark version is decorative; the light one carries the description');
+    // Each theme draws the same solid-square texture in its own page ink, like the name; the page shows through the rest.
+    for (const [markup, ink] of [[tag, [17, 18, 20]], [darkTag, [236, 236, 234]]]) {
+        const source = attributes(markup).src;
+        assert.ok(source.startsWith(base), 'The portrait must resolve under the deployment base');
+        const buffer = readFileSync(new URL(`../dist/${source.slice(base.length)}`, import.meta.url));
+        const { data, info } = await sharp(buffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+        assert.equal(info.width / info.height, 3 / 4);
+        const cell = 12;
+        assert.equal(info.width / cell, 45, 'Forty-five halftone columns');
+        assert.equal(Number(attributes(markup)['data-pixel-columns']), info.width / cell, 'The opening reveals the real halftone grid');
+        const sizes = new Set();
+        const opacities = new Set();
+        for (let cy = 0; cy < info.height; cy += cell) {
+            for (let cx = 0; cx < info.width; cx += cell) {
+                let count = 0;
+                let alpha = 0;
+                for (let y = cy; y < cy + cell; y++) {
+                    for (let x = cx; x < cx + cell; x++) {
+                        const index = (y * info.width + x) * 4;
+                        if (data[index + 3] === 0) continue;
+                        alpha ||= data[index + 3];
+                        assert.equal(data[index + 3], alpha, 'Each square has one opacity, the page is fully transparent');
+                        assert.deepEqual([data[index], data[index + 1], data[index + 2]], ink, 'Only the theme ink, no greys or dithering');
+                        count++;
+                    }
+                }
+                const side = Math.sqrt(count);
+                assert.equal(side, Math.round(side), 'Each cell holds one square of ink');
+                sizes.add(side);
+                if (alpha) opacities.add(alpha);
+            }
         }
+        assert.ok(sizes.size > 4, 'Square sizes carry the tones of the face');
+        assert.deepEqual([...opacities], [255], 'Ink is solid');
     }
-    assert.ok(shades.size > 4 && shades.size <= 16, 'Keep a small tonal palette without losing the expression');
 });
 
 test('the editorial name staggers complete glyphs without clipping or changing the semantic name', () => {
@@ -528,17 +551,16 @@ test('concept rationale and career history are readable without opening disclosu
 test('every work detail contains its source-backed story, or an explicit placeholder notice', () => {
     for (const project of p.projects) {
         const page = pages.find(page => page.path === `work/${project.slug}/index.html`);
-        const markup = text(main(page.html));
+        const markup = text(main(page.html).replace(/<\/?strong\b[^>]*>/g, ''));
         const values = [
             project.name, project.title, project.category, project.role, project.period, project.status,
-            project.summary, project.context,
+            project.summary, plain(project.context),
         ];
         if (project.stage === 'placeholder') {
             values.push(p.labels.placeholder);
-            assert.doesNotMatch(main(page.html), /class="evidence"/, `${project.slug}: placeholders make no evidence claim`);
         } else {
-            values.push(project.contribution, project.outcome, project.evidence,
-                ...project.story.flatMap(moment => [moment.date, moment.title, moment.body].filter(Boolean)),
+            values.push(plain(project.contribution), plain(project.outcome),
+                ...project.story.flatMap(moment => [moment.part?.title, moment.part?.note, moment.date, moment.title, moment.body && plain(moment.body)].filter(Boolean)),
                 ...(project.metrics ?? []).flatMap(metric => [metric.value, metric.label]),
                 ...(project.learnings ?? []).flatMap(step => [step.title, step.body]));
             if (project.team) values.push(project.team);
@@ -547,6 +569,10 @@ test('every work detail contains its source-backed story, or an explicit placeho
             for (const [label, items] of [[p.labels.skills, project.skills], [p.labels.tools, project.tools]]) {
                 if (items) values.push(label, ...items);
             }
+            const keys = [project.context, project.contribution, ...project.story.map(moment => moment.body), project.outcome]
+                .flatMap(copy => [...copy.matchAll(/\*\*(.+?)\*\*/g)].map(([, phrase]) => normalize(phrase)));
+            const strong = [...main(page.html).matchAll(/<strong class="key"[^>]*>([\s\S]*?)<\/strong>/g)].map(([, inner]) => text(inner));
+            assert.deepEqual(strong, keys, `${project.slug}: key phrases render emphasised, in order`);
             for (const moment of project.story) {
                 if (moment.stat) values.push(moment.stat.value, moment.stat.label);
                 if (moment.quote) values.push(moment.quote.text, moment.quote.source);
@@ -739,37 +765,4 @@ test('read-along statements keep their word spacing when split into spans', () =
     const rendered = pages.flatMap(page => [...page.html.matchAll(/<(p|blockquote)\b[^>]*data-read-along[^>]*>([\s\S]*?)<\/\1>/g)]
         .map(([, , inner]) => normalize(decode(inner.replace(/<[^>]*>/g, '')))));
     for (const statement of statements) assert.ok(rendered.includes(normalize(statement)), `Read-along lost spacing: ${statement}`);
-});
-
-test('composition edges dissolve gently through a narrow band of pixels, only for multi-image groups', () => {
-    const { pixelEdgeRects, EDGE_BAND, EDGE_FLOOR } = loadScript('../src/scripts/pixel-edge.ts');
-    const [width, height, cell] = [1000, 360, 4.4];
-    const plain = value => JSON.parse(JSON.stringify(value));
-    const { cols, rows, band, rects } = plain(pixelEdgeRects(width, height, cell, 7));
-    assert.equal(band, EDGE_BAND, 'Large frames use the full band');
-    assert.ok(rects.every(([x, y, w, h]) => x >= -1e-6 && y >= -1e-6 && w > 0 && h > 0 && x + w <= width + 1e-6 && y + h <= height + 1e-6));
-    const kept = new Set();
-    for (const [x, y, w] of rects) for (let c = Math.round(x / cell); c < Math.round((x + w) / cell); c++) kept.add(`${c},${Math.round(y / cell)}`);
-    for (let row = band; row < rows - band; row++) {
-        for (let col = band; col < cols - band; col++) assert.ok(kept.has(`${col},${row}`), 'The interior stays solid');
-    }
-    const density = Array.from({ length: band }, (_, ring) => {
-        let total = 0, on = 0;
-        for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
-            if (Math.min(col, row, cols - 1 - col, rows - 1 - row) !== ring) continue;
-            total++; if (kept.has(`${col},${row}`)) on++;
-        }
-        return on / total;
-    });
-    assert.ok(density[0] > EDGE_FLOOR - .1 && density[0] < EDGE_FLOOR + .25, 'The outermost cells thin out gently, not vanish');
-    for (let ring = 1; ring < band; ring++) assert.ok(density[ring] > density[ring - 1], 'Density ramps up towards the image');
-    assert.ok(density[band - 1] > .9, 'The inner edge of the band is nearly solid');
-    assert.deepEqual(plain(pixelEdgeRects(width, height, cell, 7).rects), rects, 'The pattern is stable for a frame');
-    assert.deepEqual(plain(pixelEdgeRects(20, 20, cell, 1).rects), [[0, 0, 20, 20]], 'Tiny frames stay whole');
-    const manifest = JSON.parse(readFileSync(new URL('../src/assets/work/compositions.json', import.meta.url), 'utf8'));
-    for (const project of p.projects.filter(project => project.stage === 'case-study')) {
-        const frames = [...main(read(`work/${project.slug}/index.html`)).matchAll(/<div class="composition-frame"([^>]*)>/g)].map(([, attrs]) => attrs.includes('data-pixel-edge'));
-        const expected = project.story.flatMap(moment => moment.visuals ?? []).map(visual => manifest[visual.composition].items.length > 1);
-        assert.deepEqual(frames, expected, `${project.slug}: only multi-image groups dissolve`);
-    }
 });

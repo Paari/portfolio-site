@@ -8,7 +8,7 @@
 | Your list | "HomePage - [internal acronym], I am the lead designer owner of Microsoft accounts on web and Windows settings" (full wording in your local `docs/Projects.md`) |
 | Site page | `/work/account-home/` |
 | Stage | Case study |
-| Period | Jun - Oct 2026 (released October 2026) |
+| Period | Jun - Oct 2026 (gradual rollout from October 2026) |
 | Role | Lead designer for Microsoft accounts on the web and in Windows Settings |
 | Team | Paritosh (lead designer), one other designer, a product manager; AI in the loop throughout |
 | Source | Figma "Home Page vNext" file (`T59nS0hrBKTGUsHQFeoiNd`); the file name contains the internal acronym, so it is not repeated here |
@@ -34,7 +34,8 @@
    expired) across Personal, Family, Premium; PC-to-mobile rules; in-card actions aligned right.
 6. **Sep 2026 - Let insight decide the order.** An insight layer chooses and orders cards by
    plan, lifecycle stage, and likely next action.
-7. **Oct 2026 - Release the first step.** Released in October; first step of a gradual
+7. **Oct 2026 - Roll it out, step by step.** A gradual rollout from October, with experiments
+   running alongside, opening to another 5% of people (millions, given over a billion Windows devices) at each step; first step of a gradual
    redesign across account experiences on the web and in Windows Settings.
 
 Hero figures: 4 months (first exploration to release), 13 customer jobs, 1 card system.
@@ -47,7 +48,7 @@ entries in `src/assets/work/compositions.json`.
 
 | Composition | Figma source | Story moment |
 | --- | --- | --- |
-| `old-home` | Journey / "Old design" (`563000:91940`) | Jun 2026, Start from the page people already know |
+| `old-home` | Journey / "Old design": "Current Home Page" (free, `563000:174907`) and "Single sub" (`563000:172769`), top 1366x1398 of each, staggered (the third, annotated frame was dropped as a near-duplicate) | Jun 2026, Start from the page people already know |
 | `north-star` | Personalized Homepage / north-star wireframe (`563000:91205`) | Jun 2026, Map the jobs, not the menu |
 | `interim` | Journey / "Refined design for better conversation" (`563000:44660`, `563000:44853`) | Jul 2026, Take an in-between step |
 | `layout-skeletons` | Journey / "Layouts" (`563000:78421`) | Jul 2026, Explore wide, with AI in the loop |
@@ -61,7 +62,9 @@ export border become transparent), so only the screens remain.
 ## Kept out on purpose
 
 - The internal acronym, "POR", internal shorthand, and team members' names.
-- Experiment scope and audience percentages, measurement plans, and pricing copy.
+- Audience percentages, measurement plans, and pricing copy. The user asked to name the
+  rollout steps (5% more people each, already millions) and that experiments run alongside; what the
+  experiments test is not stated.
 - The card guidelines deck (marked "Proprietary + Confidential") as an image; its ideas
   are described in general terms only.
 - Earlier shareout decks by other team members; the story credits the earlier iterations
@@ -69,7 +72,8 @@ export border become transparent), so only the screens remain.
 
 ## Local review media
 
-- Development-only recording: `.local/review/ai-prototyping.mp4`.
+- Development-only recording: `.local/review/ai-prototyping.mp4`. The user said it is the
+  wrong video for this page, so it is not published.
 
 ## Open questions
 

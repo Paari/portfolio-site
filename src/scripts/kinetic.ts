@@ -2,7 +2,6 @@ import { clamp, fitCanvas } from './pixel';
 
 // Shared, progressive motion vocabulary. Markup stays complete without JavaScript.
 const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const precise = () => matchMedia('(any-hover: hover) and (any-pointer: fine)').matches;
 const GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#/+';
 const easeIn = (t: number) => t * t * t;
 
@@ -156,72 +155,6 @@ export function mountKinetics() {
         addEventListener('resize', read);
         read();
     }
-
-    // Pointer: three RGB cells trace the hovered line's baseline in whole steps; the text stays untouched.
-    document.querySelectorAll<HTMLElement>('[data-pixel-trace]').forEach(type => {
-        const host = type.closest<HTMLElement>('a, [data-pixel-host]') ?? type;
-        const trace = document.createElement('span');
-        trace.className = 'pixel-trace';
-        trace.setAttribute('aria-hidden', 'true');
-        trace.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
-        type.append(trace);
-        const range = document.createRange();
-        const measure = document.createElement('canvas').getContext('2d');
-        let frame = 0;
-        let pointer = { x: 0, y: 0 };
-        // Text rects include the font's descent; the trace sits just under the baseline instead.
-        const descent = () => {
-            const style = getComputedStyle(type);
-            if (!measure) return parseFloat(style.fontSize) * .2;
-            measure.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-            return measure.measureText('x').fontBoundingBoxDescent || parseFloat(style.fontSize) * .2;
-        };
-        const lines = () => {
-            const found: { left: number; right: number; top: number; bottom: number }[] = [];
-            const walker = document.createTreeWalker(type, NodeFilter.SHOW_TEXT,
-                { acceptNode: node => node.parentElement?.closest('.pixel-trace, .visually-hidden') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
-            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-                if (!node.textContent?.trim()) continue;
-                range.selectNodeContents(node);
-                for (const rect of range.getClientRects()) {
-                    if (!rect.width) continue;
-                    const line = found.find(item => Math.abs(item.bottom - rect.bottom) < 4);
-                    if (line) {
-                        line.left = Math.min(line.left, rect.left);
-                        line.right = Math.max(line.right, rect.right);
-                        line.top = Math.min(line.top, rect.top);
-                    } else found.push({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom });
-                }
-            }
-            return found;
-        };
-        const hide = () => { delete type.dataset.traceActive; };
-        const place = () => {
-            frame = 0;
-            const box = type.getBoundingClientRect();
-            const rows = lines();
-            if (!rows.length) return hide();
-            const line = rows.reduce((best, row) => {
-                const distance = (row: { top: number; bottom: number }) =>
-                    pointer.y < row.top ? row.top - pointer.y : pointer.y > row.bottom ? pointer.y - row.bottom : 0;
-                return distance(row) < distance(best) ? row : best;
-            });
-            const size = parseFloat(getComputedStyle(type).fontSize);
-            const step = pixelCell() * (size >= 56 ? 1 : .5);
-            const x = clamp(pointer.x, line.left, Math.max(line.left, line.right - step * 3)) - box.left;
-            trace.style.setProperty('--trace-x', `${Math.round(x / step) * step}px`);
-            trace.style.setProperty('--s', `${step}px`);
-            trace.style.setProperty('--trace-y', `${Math.round(line.bottom - descent() - box.top + step * .4)}px`);
-            type.dataset.traceActive = '';
-        };
-        host.addEventListener('pointermove', event => {
-            if (motion() || !precise() || event.pointerType === 'touch') return hide();
-            pointer = { x: event.clientX, y: event.clientY };
-            if (!frame) frame = requestAnimationFrame(place);
-        }, { passive: true });
-        host.addEventListener('pointerleave', hide);
-        host.addEventListener('pointercancel', hide);
-    });
 
     // Scroll: visuals resolve out of pixels when they become visible.
     if (animated) {

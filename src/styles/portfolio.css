@@ -95,13 +95,32 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 .live-pixel { width: 6px; height: 6px; background: currentColor; }
 .hero-identity { width: 100%; margin-top: 20px; text-align: left; }
 .hero-name-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.hero-portrait { position: relative; margin: 0; width: 144px; justify-self: end; aspect-ratio: 3 / 4; border: 1px solid var(--line); background: var(--paper); }
+.hero-portrait { position: relative; margin: 0; width: 144px; justify-self: end; aspect-ratio: 3 / 4; }
 .hero-name-row:has([data-enhanced]) { display: block; padding-top: clamp(32px, 4.5vw, 64px); }
-.hero-name-row:has([data-enhanced]) .hero-portrait { position: absolute; z-index: 1; top: 0; right: 5%; width: clamp(96px, 14%, 200px); }
-.hero-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
-.hero-portrait::before, .hero-portrait::after { content: ''; position: absolute; z-index: 1; width: var(--pixel-size); height: var(--pixel-size); background: var(--paper); }
-.hero-portrait::before { top: -1px; right: -1px; }
-.hero-portrait::after { bottom: -1px; left: -1px; }
+/* On the name's grid: 10 by 13.3 of its pixels, centred over the last two letters of the surname. The drawing's ink ends
+   at 90% of its height, so it is lowered until that ink sits one name pixel above the surname, clear of it; the empty rest
+   overlaps it without blocking
+   the name's pointer blend. */
+.hero-name-row:has([data-enhanced]) .hero-portrait {
+    --portrait-width: calc(var(--hero-cell) * 10); --portrait-height: calc(var(--portrait-width) * 4 / 3);
+    position: absolute; z-index: 1; aspect-ratio: auto; pointer-events: none;
+    top: calc(var(--hero-last-line-top) - var(--portrait-height) * .9 - var(--hero-cell)); left: calc(var(--hero-tail-centre) - var(--portrait-width) / 2);
+    width: var(--portrait-width); height: var(--portrait-height);
+}
+/* The head and shoulders drawn in pixels, one drawing per theme in the page's own ink: dark squares grow with shadow in
+   light mode, white squares grow with light in dark mode, so the face keeps its true tones (a plain inversion read as a
+   negative). 5x5 halftone cells make one name pixel. */
+.hero-portrait img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The head's silhouette in the page colour sits under the drawing, so the name's RGB hover grid passes behind the face
+   rather than showing through the gaps between its squares. */
+.hero-portrait::before { content: ''; position: absolute; inset: 0; background: var(--paper); -webkit-mask: var(--portrait-mask) center / 100% 100% no-repeat; mask: var(--portrait-mask) center / 100% 100% no-repeat; }
+.hero-portrait .hero-portrait-dark { display: none; }
+:root[data-theme="dark"] .hero-portrait img[data-pixel-portrait] { display: none; }
+:root[data-theme="dark"] .hero-portrait .hero-portrait-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .hero-portrait img[data-pixel-portrait] { display: none; }
+    :root:not([data-theme]) .hero-portrait .hero-portrait-dark { display: block; }
+}
 .hero-caption { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); align-items: start; gap: 40px; margin-top: clamp(20px, 2.4vw, 36px); }
 .hero-philosophy { color: var(--ink) !important; font-size: clamp(1.25rem, 2vw, 2rem); }
 .pixel-type { font-family: var(--font-pixel); letter-spacing: -.06em; font-weight: 500; }
@@ -422,7 +441,7 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
     .present-hero { min-height: calc(100svh - 80px); padding-block: 28px; }
     .hero-coordinate { font-size: .55rem; gap: 7px; }
     .hero-name-row:has([data-enhanced]) { padding-top: 168px; }
-    .hero-name-row:has([data-enhanced]) .hero-portrait { width: 112px; right: 0; }
+    .hero-name-row:has([data-enhanced]) .hero-portrait { top: 0; right: 0; left: auto; width: 112px; height: auto; aspect-ratio: 3 / 4; }
     .hero-caption { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 24px; }
     .hero-introduction { justify-self: start; }
     .rewind-rail h2 { font-size: 2rem; }
@@ -460,23 +479,12 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 }
 
 /* Shared kinetic vocabulary (src/scripts/kinetic.ts); every effect is optional. */
-/* Pixel trace: three RGB cells follow the pointer along the hovered line; the text never moves. */
-[data-pixel-trace] { position: relative; }
-.pixel-trace { position: absolute; top: 0; left: 0; pointer-events: none; }
-.pixel-trace { --s: calc(var(--pixel-size, 8px) * .5); }
-.pixel-trace i {
-    position: absolute; top: 0; left: 0; width: var(--s); height: var(--s); opacity: 0;
-    transform: translate(calc(var(--trace-x, 0px) + var(--n) * var(--s)), var(--trace-y, 0px));
-    transition: transform var(--d) steps(3, end), opacity .2s;
-}
-.pixel-trace i:nth-child(1) { --n: 0; --d: .09s; background: rgb(var(--r)); }
-.pixel-trace i:nth-child(2) { --n: 1; --d: .18s; background: rgb(var(--g)); }
-.pixel-trace i:nth-child(3) { --n: 2; --d: .27s; background: rgb(var(--b)); }
-[data-trace-active] > .pixel-trace i { opacity: 1; }
 [data-read-along] span { transition: color .35s var(--ease); }
 [data-read-along][data-enhanced] span { color: rgb(var(--ink-rgb) / .16); }
 [data-read-along][data-enhanced] span[data-lit] { color: inherit; }
 .reveal-veil { position: absolute; inset: 0; z-index: 4; width: 100% !important; height: 100% !important; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
-    [data-read-along] span, .pixel-trace i { transition: none; }
+    [data-read-along] span { transition: none; }
 }
+/* The pixel cover for same-page jumps to the top and to the conversation (pixel-jump.ts); it blocks clicks while it runs. */
+.pixel-jump { position: fixed; inset: 0; z-index: 95; width: 100%; height: 100%; }

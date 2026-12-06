@@ -1,5 +1,6 @@
 ---
 import Portfolio from '../../layouts/Portfolio.astro';
+import Prose from '../../components/Prose.astro';
 import Words from '../../components/Words.astro';
 import ConceptSketch from '../../components/concepts/ConceptSketch.astro';
 import Vignette from '../../components/concepts/Vignette.astro';
@@ -32,7 +33,7 @@ const channel = ['b', 'r', 'g'][index % 3];
             <a class="back-link eyebrow" href={`${base}future/`}><span aria-hidden="true">← </span>{labels.backFuture}</a>
             <header class="case-hero">
                 <p class="case-index eyebrow"><span>{experiment.number}</span> / {future.status}</p>
-                <p class="case-name" data-pixel-trace style={`--chars: ${nameChars}`}>{name}</p>
+                <p class="case-name" style={`--chars: ${nameChars}`}>{name}</p>
                 <div class="case-hero-copy">
                     <h1>{experiment.question}</h1>
                     <p class="standfirst">{concept.summary}</p>
@@ -43,7 +44,7 @@ const channel = ['b', 'r', 'g'][index % 3];
 
             <section class="case-chapter case-brief" aria-labelledby="problem-heading">
                 <div class="chapter-head"><span class="chapter-index" aria-hidden="true">{chapter(labels.problem)}</span><h2 id="problem-heading" data-scramble>{labels.problem}</h2></div>
-                <p class="concept-problem">{concept.problem}</p>
+                <Prose class="concept-problem" text={concept.problem}/>
                 <dl class="case-challenge">
                     {concept.pressures.map((pressure, position) => <div data-emphasis={position === 2 ? '' : undefined}>
                         <dt><span aria-hidden="true">{'ABC'[position]}</span>{pressure.title}</dt><dd>{pressure.body}</dd>
@@ -84,9 +85,12 @@ const channel = ['b', 'r', 'g'][index % 3];
             </section>
 
             <a class="next-project" href={`${base}future/${next.slug}/`}>
-                <span class="eyebrow">{labels.next}</span>
-                <span class="next-name" data-pixel-trace>{next.title.replace(/\.$/, '')}</span>
-                <span class="next-title">{next.question}<span aria-hidden="true"> ↗</span></span>
+                <span class="next-text">
+                    <span class="eyebrow">{labels.next}</span>
+                    <span class="next-name">{next.title.replace(/\.$/, '')}<span class="next-arrow" aria-hidden="true"><svg viewBox="0 0 9 9" focusable="false"><path d="M0 4h6V3H5V2H4V1h1v1h1v1h1v1h1v1H7v1H6v1H5v1H4V7h1V6h1V5H0z"/></svg></span></span>
+                    <span class="next-title">{next.question}</span>
+                    <span class="next-go" aria-hidden="true"><i></i>{labels.explore}<span class="next-go-arrow"> ↗</span></span>
+                </span>
             </a>
         </div>
     </article>

@@ -11,7 +11,7 @@ const { motion } = content.portfolio;
 </div>
 <script>
     import { fitCanvas } from '../scripts/pixel';
-    import { OPENING_TIMINGS, paintOpening, readJourneyPalette, type JourneyPalette, type NameGeometry, type OpeningTiming } from '../scripts/journey';
+    import { OPENING_TIMINGS, paintOpening, readJourneyPalette, type JourneyPalette, type NameGeometry, type OpeningTiming, type PortraitGeometry } from '../scripts/journey';
 
     const overlay = document.querySelector<HTMLElement>('[data-pixel-journey]');
     const canvas = overlay?.querySelector('canvas');
@@ -26,6 +26,7 @@ const { motion } = content.portfolio;
         let width = 0;
         let height = 0;
         let geometry: NameGeometry | null = null;
+        let portraitGeometry: PortraitGeometry | null = null;
         let restoreScroll = 0;
         let frame = 0;
         let deadline = 0;
@@ -41,7 +42,7 @@ const { motion } = content.portfolio;
             if (!hero || hero.hasAttribute('data-enhanced')) resolve();
             else hero.addEventListener('pixelheroready', () => resolve(), { once: true });
         });
-        const portrait = shell.querySelector<HTMLImageElement>('[data-pixel-portrait]');
+        const portraits = [...shell.querySelectorAll<HTMLImageElement>('[data-pixel-portrait], [data-pixel-portrait-dark]')];
 
         const measure = () => {
             width = innerWidth;
@@ -57,6 +58,14 @@ const { motion } = content.portfolio;
                     // The words sit just above the first pixel, aligned with it, clear of the name forming below.
                     label.style.left = `${Math.max(16, Math.min(first.x - geometry.size / 2, width - label.offsetWidth - 16))}px`;
                     label.style.top = `${Math.max(16, first.y - geometry.size * 1.4 - label.offsetHeight)}px`;
+                }
+                // The portrait shown for the current theme, and its halftone grid.
+                portraitGeometry = null;
+                const image = portraits.find(candidate => candidate.getClientRects().length > 0);
+                const cols = Number(image?.dataset.pixelColumns);
+                if (image && cols > 0 && image.naturalWidth > 0) {
+                    const box = image.getBoundingClientRect();
+                    portraitGeometry = { x: box.left, y: box.top, width: box.width, height: box.height, cols, rows: Math.round(cols * image.naturalHeight / image.naturalWidth) };
                 }
             }
             context = fitCanvas(canvas, width, height);
@@ -95,7 +104,7 @@ const { motion } = content.portfolio;
                 const time = revealDelay === null
                     ? Math.min(elapsed, timing.blink + timing.name)
                     : elapsed - revealDelay;
-                paintOpening(context, width, height, geometry, palette, time, timing, randomSeed);
+                paintOpening(context, width, height, geometry, palette, time, timing, randomSeed, portraitGeometry);
                 label.style.opacity = geometry !== null && time >= 200 && time < timing.blink + timing.name * .4 ? '1' : '0';
             }
         };
@@ -153,8 +162,9 @@ const { motion } = content.portfolio;
                     measure();
                     if (waitingForGeometry) started = performance.now();
                     paint(performance.now() - started);
-                    await Promise.all([document.fonts.ready, portrait?.decode() ?? Promise.resolve()]);
+                    await Promise.all([document.fonts.ready, ...portraits.map(image => image.decode().catch(() => undefined))]);
                     if (mode !== 'opening' || run !== openingRun) return;
+                    measure();
                     const assembled = timing.blink + timing.name;
                     revealDelay = Math.max(0, performance.now() - started - assembled);
                     clearTimeout(deadline);

@@ -89,6 +89,20 @@ const { name, staggered = false } = Astro.props;
             ctx = fitCanvas(canvas, width, height);
             const holder = root.querySelector<HTMLElement>('.hero-canvas-wrap');
             if (holder) holder.style.height = `${height}px`;
+            // Publish the grid to the row so neighbours (the portrait) can sit on it: the cell pitch, the centre of the
+            // last line's last two letters, and the top of the last line's squares.
+            const row = root.parentElement;
+            if (row) {
+                const box = row.getBoundingClientRect();
+                const at = canvas.getBoundingClientRect();
+                const inset = cell * (1 - PIXEL_FILL) / 2;
+                const lastTop = (words.length - 1) * 9;
+                const lastEnd = Math.max(...bitmap.cells.filter(c => c.y >= lastTop).map(c => c.x)) + 1;
+                const tail = textBitmap([words[words.length - 1]!.slice(-2)]).cols;
+                row.style.setProperty('--hero-cell', `${cell}px`);
+                row.style.setProperty('--hero-tail-centre', `${at.left - box.left + originX + (lastEnd - tail / 2) * cell}px`);
+                row.style.setProperty('--hero-last-line-top', `${at.top - box.top + originY + lastTop * cell + inset}px`);
+            }
             draw();
             root.dispatchEvent(new Event('pixelheromeasure'));
         };

@@ -17,7 +17,7 @@ const startsGroup = (index: number) => index === 0 || projects[index - 1]?.colle
         <JourneySummary/>
         <aside class="rewind-rail">
             <span class="eyebrow" data-scramble>{past.eyebrow}</span>
-            <h2 id="rewind-heading" data-pixel-trace data-pixel-host>{story.past}</h2>
+            <h2 id="rewind-heading">{story.past}</h2>
             <p>{story.pastNote}</p>
             <div class="rewind-group" aria-hidden="true" hidden>
                 <p class="rewind-group-count" data-rewind-group-count></p>

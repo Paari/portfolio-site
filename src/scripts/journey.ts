@@ -25,6 +25,51 @@ export interface NameGeometry {
     cells: { x: number; y: number }[];
 }
 
+// The hero portrait's halftone grid in viewport pixels.
+export interface PortraitGeometry {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    cols: number;
+    rows: number;
+}
+
+// The portrait does not arrive in the page's big patches: each of its cells opens from a tiny dot to its full size,
+// at its own random moment, so every halftone square appears small first and grows to its tone.
+function paintPortraitReveal(
+    context: CanvasRenderingContext2D,
+    portrait: PortraitGeometry,
+    progress: number,
+    randomSeed: number,
+    snap: (value: number) => number,
+) {
+    if (progress >= 1) return;
+    const { x, y, width, height, cols, rows } = portrait;
+    const left = snap(x);
+    const top = snap(y);
+    context.fillRect(left, top, snap(x + width) - left, snap(y + height) - top);
+    const cw = width / cols;
+    const ch = height / rows;
+    for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+            const start = hash(row * cols + col + randomSeed * 1.3) * .6;
+            const open = clamp((progress - start) / .4);
+            if (open <= 0) continue;
+            if (open >= 1) {
+                const cellLeft = snap(x + col * cw);
+                const cellTop = snap(y + row * ch);
+                context.clearRect(cellLeft, cellTop, snap(x + (col + 1) * cw) - cellLeft, snap(y + (row + 1) * ch) - cellTop);
+                continue;
+            }
+            const eased = open * open * (3 - 2 * open);
+            const w = cw * eased;
+            const h = ch * eased;
+            context.clearRect(x + (col + .5) * cw - w / 2, y + (row + .5) * ch - h / 2, w, h);
+        }
+    }
+}
+
 // The first pixel stays first; every other pixel arrives in a random order that is new for each run.
 export function nameOrder(count: number, seed: number) {
     const rest = Array.from({ length: Math.max(0, count - 1) }, (_, index) => index + 1);
@@ -50,6 +95,7 @@ export function paintOpening(
     elapsed: number,
     timing: OpeningTiming,
     randomSeed: number,
+    portrait: PortraitGeometry | null = null,
 ) {
     const dpr = context.getTransform().a;
     const snap = (value: number) => Math.floor(value * dpr) / dpr;
@@ -86,6 +132,7 @@ export function paintOpening(
                 context.fillRect(left, top, snap(originX + (x + 1) * stride) - left, snap(originY + (y + 1) * stride) - top);
             }
         }
+        if (portrait) paintPortraitReveal(context, portrait, progress, randomSeed, snap);
     }
     // The name, pixel by pixel, exactly where the hero draws it.
     const total = geometry.cells.length;
