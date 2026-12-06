@@ -112,7 +112,9 @@ this update document the tagged v1 implementation, not v2's page structure.
   an optional "In practice" chapter (`practice.cases` drawn with
   `Vignette.astro`, or NoDesign's `practice.examples` in
   `NoDesignExamples.astro`), how it could work (opened by an optional
-  `secondary` sketch), and open questions. `ConceptSketch.astro` renders any
+  `secondary` sketch), and open questions. It ends with the projects' end row
+  (`.next-block`, reused, not restyled, as the user asked) without the dots: Back to the
+  future on the left, the next concept on the right (`labels.next · 02 / 03`). `ConceptSketch.astro` renders any
   sketch type from `src/components/concepts/`: `desk` (pick up, carry, put
   back; `desk-sketch.ts`), `multitasking` and `nodesign` (phases on native
   radios read by CSS `:has()`, with a meter from `concept-sketch.ts`; NoDesign
@@ -320,7 +322,7 @@ are suppressed while the opening flag is present; internal transitions are
 unchanged once it clears.
 
 There is no visible opening skip button. Escape dismisses it, with
-screen-reader guidance and focus on the dialog itself. It is replayable from Chapters; hidden initial tabs defer it.
+screen-reader guidance and focus on the dialog itself. It is replayable from the "My story" menu; hidden initial tabs defer it.
 Reduced motion and direct anchor navigation bypass it, but a reload at an
 anchor still plays it. A head watchdog reveals the site if initialization
 fails; no-JavaScript visitors see the semantic page.
@@ -432,7 +434,15 @@ Work detail pages, concepts, case-study paragraphs, and footer content use
 natural heights and tighter editorial spacing. The revised desktop archive
 is intentionally pinned for the visual rewind, not spaced into empty screens.
 Do not hide rationale/history or insert full-screen gaps to reduce copy.
-Chapter navigation remains collapsed, with a visible Future shortcut.
+The "My story" menu always walks the home page's story: from any other page its Present,
+Past, and Future items go to `/#present`, `/#past`, and `/#future` (the user asked for the
+home chapters, not the dedicated pages, which Work and Future already cover); it marks the
+chapter you are in with `aria-current="true"` off the home page. Chapter navigation remains collapsed and comes first in the header, then the Work
+(`story.workShortcut`) and Future shortcuts, then Let's talk and the theme. The user asked
+for Work and Future to open their dedicated pages from anywhere, for quick skimming; on
+their own page they carry `aria-current="page"` (`"true"` on a project or concept) and a red
+pixel. Below 360px their arrows drop and the name box narrows to fit 320px. On phones the
+"My story" panel is fixed across the screen under the header.
 No scroll lock or mandatory snapping is added.
 The first Past card is visible as soon as the archive enters the viewport.
 Previous/Next jump to a project's own step, past any group intro; the scene
@@ -627,6 +637,13 @@ Astro renders a static site with vanilla client scripts and canvas, not React
 or Hairline. Fonts are local Geist, Geist Mono, and Geist Pixel.
 
 ## Editing recipes and pitfalls
+
+### Focus rings on chapters
+
+`#past`, `#future`, and `main` carry `tabindex="-1"` so a jump moves the keyboard's starting
+point. Arriving from another page with the hash focuses the section, and Chrome treats that
+as focus-visible: the global 2px ring drew a line across the page just above the chapter.
+`[tabindex="-1"]:focus-visible` draws no outline (Layout.astro); controls keep theirs.
 
 ### Return tint
 

@@ -8,6 +8,8 @@ interface Props { title?: string; description?: string; era: 'present' | 'past' 
 const { title = content.meta.title, description = content.meta.description, era } = Astro.props;
 const { portfolio: p, brand, theme, contact } = content;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// The Work and Future shortcuts are the page itself on /past/ and /future/; on a project or concept they mark its section.
+const shortcutPage = [`${base}past/`, `${base}future/`].includes(Astro.url.pathname.replace(/\/?$/, '/'));
 ---
 <Layout title={title} description={description} intro={era === 'present'}>
     <PixelJourney/>
@@ -19,20 +21,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
                 <span class="brand-name-anchor" data-pixel-name-anchor>{brand.name}</span>
             </a>
             <div class="header-end">
-                <a class="header-book" href="#contact">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
-                        <path d="M4 1h2v2H4ZM10 1h2v2h-2ZM1 3h14v3H1ZM1 6h2v7H1ZM13 6h2v7h-2ZM1 13h14v2H1Z"/>
-                        <path class="header-book-day" d="M5 8h3v3H5Z"/>
-                    </svg>
-                    <span class="header-book-label">{p.labels.talk}</span>
-                </a>
-                {era !== 'future' && <a class="header-future" href={era === 'present' ? '#future' : `${base}future/`}>{p.story.futureShortcut}<span aria-hidden="true"> ↗</span></a>}
                 <details class="chapter-menu">
                     <summary>{p.labels.chapters}</summary>
                     <div class="chapter-menu-panel">
                         <nav aria-label={p.labels.navigation}>
-                            {p.navigation.map((link, index) => <a href={era === 'present' ? ['#present', '#past', '#future'][index] : `${base}${link.href}`}
-                                aria-current={['present', 'past', 'future'][index] === era ? 'page' : undefined}>
+                            {/* My story always walks the home page's story: from another page it returns there, to that chapter. */}
+                            {p.navigation.map((link, index) => <a href={`${era === 'present' ? '' : base}${['#present', '#past', '#future'][index]}`}
+                                aria-current={['present', 'past', 'future'][index] === era ? (era === 'present' ? 'page' : 'true') : undefined}>
                                 {link.label}<span class="nav-dot" aria-hidden="true"></span>
                             </a>)}
                         </nav>
@@ -40,6 +35,16 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
                         {era === 'present' && <button type="button" data-replay-opening hidden>{p.motion.replay}</button>}
                     </div>
                 </details>
+                <!-- Quick skimming: the past work and the future concepts on their own pages, from anywhere. -->
+                <a class="header-future header-shortcut" href={`${base}past/`} aria-current={era === 'past' ? (shortcutPage ? 'page' : 'true') : undefined}>{p.story.workShortcut}<span aria-hidden="true"> ↗</span></a>
+                <a class="header-future header-shortcut" href={`${base}future/`} aria-current={era === 'future' ? (shortcutPage ? 'page' : 'true') : undefined}>{p.story.futureShortcut}<span aria-hidden="true"> ↗</span></a>
+                <a class="header-book" href="#contact">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+                        <path d="M4 1h2v2H4ZM10 1h2v2h-2ZM1 3h14v3H1ZM1 6h2v7H1ZM13 6h2v7h-2ZM1 13h14v2H1Z"/>
+                        <path class="header-book-day" d="M5 8h3v3H5Z"/>
+                    </svg>
+                    <span class="header-book-label">{p.labels.talk}</span>
+                </a>
                 <button class="time-theme" type="button" data-theme-toggle aria-label={theme.label}
                     aria-pressed="false" title={theme.darkHint} data-dark-hint={theme.darkHint} data-light-hint={theme.lightHint}>
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">

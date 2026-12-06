@@ -256,13 +256,6 @@
 .next-block .next-project:is(:hover, :focus-visible) .next-name { translate: -4px 0; }
 .next-project:is(:hover, :focus-visible) .next-arrow { translate: .3em 0; opacity: 1; color: rgb(var(--r)); }
 .next-project:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; }
-/* A concept page has no dock row: its next link is the same quiet type, with the action spelled out under it. */
-.next-go { position: relative; margin-top: 6px; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-soft); transition: color .25s var(--ease); }
-.next-go i { position: absolute; left: -12px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; background: rgb(var(--r)); opacity: 0; transition: opacity .2s var(--ease); }
-.next-go-arrow { display: inline-block; transition: translate .3s var(--ease); }
-.next-project:is(:hover, :focus-visible) .next-go { color: var(--ink); }
-.next-project:is(:hover, :focus-visible) .next-go i { opacity: 1; }
-.next-project:is(:hover, :focus-visible) .next-go-arrow { translate: 2px -2px; }
 @media (prefers-reduced-motion: reduce) {
     .next-text, .case-study .next-name, .next-arrow { transition: none; }
     .next-text { translate: none; }

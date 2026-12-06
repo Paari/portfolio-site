@@ -141,8 +141,10 @@ the site.
 
 - Stay monochrome with restrained RGB interaction accents. Preserve the hero's
   pixel wordmark and pointer-driven RGB blend.
-- Keep the persistent v2 header/name anchor, collapsed Chapters menu, direct
-  Future shortcut, and the header's quiet outlined booking action
+- Keep the persistent v2 header/name anchor and, in this order, the collapsed
+  "My story" menu (`labels.chapters`), the Work and Future shortcuts (always to the dedicated `past/` and
+  `future/` pages, for quick skimming; marked, not hidden, on their own section),
+  and the header's quiet outlined booking action
   ("Let's talk", `portfolio.labels.talk`, to `#contact`; short, and the user
   asked not to say "free"). The footer's booking button says what it does:
   "Book a call" (`contact.cta`). The header's bottom edge is a pixel reading-progress

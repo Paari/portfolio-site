@@ -328,6 +328,12 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         outline-offset: 3px;
     }
 
+    /* Chapters and main take focus only so a jump (#past, #future, skip link) moves the keyboard's starting point;
+       they are not tab stops, so they draw no ring (it showed as a line across the page above the chapter). */
+    [tabindex="-1"]:focus-visible {
+        outline: none;
+    }
+
     .wrap {
         width: 100%;
         max-width: 1320px;

@@ -656,10 +656,11 @@ test('every page has source-driven metadata, navigation, hiring contact, and the
             label: text(label), href: attributes(tag).href,
         })), p.navigation.map((link, index) => ({
             label: link.label,
-            href: page.era === 'present' ? ['#present', '#past', '#future'][index] : `${base}${link.href}`,
+            href: `${page.era === 'present' ? '' : base}${['#present', '#past', '#future'][index]}`,
         })));
-        assert.equal((nav.match(/aria-current="page"/g) ?? []).length, 1);
-        assert.ok(nav.includes(`href="${page.era === 'present' ? '#present' : `${base}${page.era}/`}" aria-current="page"`));
+        // The menu always walks the home page's story; it marks the chapter you are in (the page itself only at home).
+        assert.equal((nav.match(/aria-current=/g) ?? []).length, 1);
+        assert.ok(nav.includes(`href="${page.era === 'present' ? '' : base}#${page.era}" aria-current="${page.era === 'present' ? 'page' : 'true'}"`));
         // The primary action is always one step away: the header's booking link leads to the footer's booking call.
         const book = page.html.match(/<a\b[^>]*class="header-book[^"]*"[^>]*>([\s\S]*?)<\/a>/);
         assert.ok(book, `${page.path} must offer booking in the header`);

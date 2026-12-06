@@ -207,7 +207,7 @@ const concept = z.object({
 const schema = z.object({
     portfolio: z.object({
         story: z.object({
-            past: text, pastNote: text, futureShortcut: text,
+            past: text, pastNote: text, futureShortcut: text, workShortcut: text,
             history: text, previous: text, next: text, position: text,
             pivotLabel: text, pivotTitle: text, pivotBody: text, futurePrompt: text,
         }).strict(),

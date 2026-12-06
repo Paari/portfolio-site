@@ -28,7 +28,7 @@ portfolio:
   labels:
     skip: "Skip to content"
     navigation: "Time navigation"
-    chapters: "Chapters"
+    chapters: "My story"
     choose: "Choose a chapter"
     thinking: "The thinking"
     talk: "Let's talk"
@@ -88,6 +88,7 @@ portfolio:
     past: "Going back\nto the past."
     pastNote: "At Microsoft, and before it with founders, clients, and one product of my own."
     futureShortcut: "Future"
+    workShortcut: "Work"
     history: "Full work history"
     previous: "Previous project"
     next: "Next project"
@@ -101,7 +102,7 @@ portfolio:
     flip: ["ABOUT ME."]
     eyebrow: "Design x Engineering x Words"
     intro: "A designer with an engineer's background and a writer's habit."
-    note: "Coffee's on. Stick around, and watch my desk fill up, one obsession at a time."
+    note: "I read settings pages for fun, spend an hour on a single pixel, then happily throw the whole screen away for a better idea. I overthink on purpose, so the people using it don't have to."
     desk: "On my desk"
     steps:
       - word: "Coffee"

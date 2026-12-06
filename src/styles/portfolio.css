@@ -52,6 +52,9 @@ html:has(.portfolio) { background-image: none; }
 .time-header.container { width: 100%; padding-inline: max(56px, calc((100vw - 1440px) / 2)); }
 .brand-name-anchor { display: inline-flex; align-items: center; width: 160px; height: 44px; }
 .header-future { font-size: .75rem; white-space: nowrap; padding-block: 12px; }
+/* On its own page a shortcut stays in place, marked with the chapter menu's pixel. */
+.header-shortcut[aria-current] { display: inline-flex; align-items: center; gap: 6px; }
+.header-shortcut[aria-current]::before { content: ''; width: 4px; height: 4px; background: rgb(var(--r)); }
 .time-brand { display: flex; align-items: center; gap: 12px; font-size: .7rem; font-weight: 650; letter-spacing: .03em; flex-shrink: 0; }
 .brand-pixels { display: flex; gap: 3px; }
 .brand-pixels i { display: block; width: 7px; height: 7px; background: currentColor; }
@@ -60,7 +63,7 @@ html:has(.portfolio) { background-image: none; }
 .time-brand:hover .brand-pixels i:nth-child(3) { background: rgb(var(--b)); }
 .chapter-menu { position: relative; }
 .chapter-menu > summary { cursor: pointer; font-size: .75rem; padding: 10px 0; white-space: nowrap; }
-.chapter-menu-panel { position: absolute; z-index: 5; top: calc(100% + 12px); right: 0; width: min(250px, calc(100vw - 40px)); padding: 22px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 12px 30px rgb(var(--ink-rgb) / .06); }
+.chapter-menu-panel { position: absolute; z-index: 5; top: calc(100% + 12px); left: 0; width: min(250px, calc(100vw - 40px)); padding: 22px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 12px 30px rgb(var(--ink-rgb) / .06); }
 .time-header nav { display: flex; flex-direction: column; gap: 20px; align-items: start; }
 .time-header nav a { display: flex; gap: 7px; align-items: center; color: var(--ink-soft); font-size: .8rem; }
 .time-header nav a:hover, .time-header nav a[aria-current] { color: var(--ink); }
@@ -434,7 +437,7 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
     .brand-pixels i { width: 5px; height: 5px; }
     .header-end { gap: 8px; }
     .chapter-menu > summary { font-size: .65rem; }
-    .chapter-menu-panel { right: -48px; }
+    .chapter-menu-panel { position: fixed; top: calc(var(--story-header) + 4px); left: 20px; right: 20px; width: auto; }
     .header-book { padding: 9px; }
     .header-book-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .time-theme { padding: 8px; }
@@ -473,9 +476,11 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 @media (max-width: 360px) {
     .time-header { gap: 6px; }
     .header-end { gap: 6px; }
-    .brand-name-anchor { width: 78px; }
+    .brand-name-anchor { width: 50px; }
     .time-brand { gap: 5px; }
-    .header-book, .time-theme { padding: 7px; }
+    .header-book, .time-theme { padding: 6px; }
+    .header-shortcut > span { display: none; }
+    .header-shortcut[aria-current] { gap: 4px; }
 }
 
 /* Shared kinetic vocabulary (src/scripts/kinetic.ts); every effect is optional. */

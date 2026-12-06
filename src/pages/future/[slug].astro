@@ -17,7 +17,9 @@ const { experiment, index } = Astro.props;
 const { labels, future } = content.portfolio;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const experiments = future.experiments;
-const next = experiments[(index + 1) % experiments.length]!;
+const nextIndex = (index + 1) % experiments.length;
+const next = experiments[nextIndex]!;
+const pad = (value: number) => String(value).padStart(2, '0');
 const { concept } = experiment;
 const { practice } = concept;
 const name = experiment.title.replace(/\.$/, '');
@@ -84,14 +86,19 @@ const channel = ['b', 'r', 'g'][index % 3];
                 <p class="concept-principle">{experiment.principle}</p>
             </section>
 
-            <a class="next-project" href={`${base}future/${next.slug}/`}>
-                <span class="next-text">
-                    <span class="eyebrow">{labels.next}</span>
-                    <span class="next-name">{next.title.replace(/\.$/, '')}<span class="next-arrow" aria-hidden="true"><svg viewBox="0 0 9 9" focusable="false"><path d="M0 4h6V3H5V2H4V1h1v1h1v1h1v1h1v1H7v1H6v1H5v1H4V7h1V6h1V5H0z"/></svg></span></span>
-                    <span class="next-title">{next.question}</span>
-                    <span class="next-go" aria-hidden="true"><i></i>{labels.explore}<span class="next-go-arrow"> ↗</span></span>
-                </span>
-            </a>
+            <!-- The end of a concept: the projects' end row, reused without the dots. Back on the left, the next concept
+                 on the right. -->
+            <div class="next-block" data-next-block>
+                <a class="story-back next-back" href={`${base}future/`}>
+                    <span class="story-arrow" aria-hidden="true">←</span><span data-story-back-label>{labels.backFuture}</span></a>
+                <a class="next-project" href={`${base}future/${next.slug}/`}>
+                    <span class="next-text">
+                        <span class="eyebrow">{labels.next} · {pad(nextIndex + 1)} / {pad(experiments.length)}</span>
+                        <span class="next-name">{next.title.replace(/\.$/, '')}<span class="next-arrow" aria-hidden="true"><svg viewBox="0 0 9 9" focusable="false"><path d="M0 4h6V3H5V2H4V1h1v1h1v1h1v1h1v1H7v1H6v1H5v1H4V7h1V6h1V5H0z"/></svg></span></span>
+                        <span class="next-title">{next.question}</span>
+                    </span>
+                </a>
+            </div>
         </div>
     </article>
 </Portfolio>

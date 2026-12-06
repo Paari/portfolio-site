@@ -15,13 +15,13 @@ function mountNextLean() {
     link.addEventListener('pointerleave', () => { link.style.removeProperty('--card-nx'); link.style.removeProperty('--card-ny'); });
 }
 
-// The end row: Back and the dots are centred on the middle of the name's last line of capitals, the line the eye reads.
+// The end row: Back and the dots (projects only; concepts have none) are centred on the middle of the name's last line of capitals, the line the eye reads.
 function alignNextRow() {
     const row = document.querySelector<HTMLElement>('[data-next-block]');
     const name = row?.querySelector<HTMLElement>('.next-name');
     const back = row?.querySelector<HTMLElement>('.next-back');
     const dots = row?.querySelector<HTMLElement>('.next-dots');
-    if (!row || !name || !back || !dots) return;
+    if (!row || !name || !back) return;
     const context = document.createElement('canvas').getContext('2d');
     // Baseline of an element's last line, and the middle of its capitals above it.
     const capMiddle = (element: HTMLElement) => {
@@ -39,13 +39,13 @@ function alignNextRow() {
         return baseline - cap / 2;
     };
     const align = () => {
-        [back, dots].forEach(item => item.style.setProperty('--shift', '0px'));
+        [back, dots].forEach(item => item?.style.setProperty('--shift', '0px'));
         if (getComputedStyle(back).alignSelf === 'center') return;
         const target = capMiddle(name);
         const label = back.querySelector<HTMLElement>('[data-story-back-label]') ?? back;
         back.style.setProperty('--shift', `${(target - capMiddle(label)).toFixed(1)}px`);
-        const dot = dots.querySelector<HTMLElement>('.dock-dot')?.getBoundingClientRect();
-        if (dot) dots.style.setProperty('--shift', `${(target - (dot.top + dot.bottom) / 2).toFixed(1)}px`);
+        const dot = dots?.querySelector<HTMLElement>('.dock-dot')?.getBoundingClientRect();
+        if (dot) dots!.style.setProperty('--shift', `${(target - (dot.top + dot.bottom) / 2).toFixed(1)}px`);
     };
     align();
     addEventListener('resize', align);
