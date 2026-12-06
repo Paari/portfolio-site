@@ -172,7 +172,7 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 .rewind-stage { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 64px; }
 .rewind-rail { position: sticky; top: calc(var(--story-header) + 32px); align-self: start; padding-block: 32px; }
 .rewind-rail h2 { margin-top: 20px; white-space: pre-line; font-size: 2.2rem; }
-.rewind-rail > p { margin-block: 18px 24px; font-size: .8rem; }
+.portfolio .rewind-rail > p { max-width: 30ch; margin-block: 18px 24px; font-size: .95rem; line-height: 1.45; color: var(--ink); }
 .rewind-history { display: block; width: fit-content; margin-top: 22px; font-size: .7rem; color: var(--ink-soft); }
 .rewind-window { min-width: 0; position: relative; isolation: isolate; }
 .rewind-panel { border-top: 1px solid var(--line); padding-block: 26px; }
@@ -250,7 +250,7 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
 @media (max-height: 760px) {
     .rewind-archive[data-rewind-enhanced] .rewind-rail { padding-block: 8px; }
     .rewind-archive[data-rewind-enhanced] .rewind-rail h2 { margin-top: 10px; font-size: 1.75rem; }
-    .rewind-archive[data-rewind-enhanced] .rewind-rail > p { margin-block: 10px 0; }
+    .rewind-archive[data-rewind-enhanced] .rewind-rail > p { margin-block: 10px 0; font-size: .85rem; }
     .rewind-archive[data-rewind-enhanced] .rewind-group { margin-block: 14px 12px; padding-top: 10px; }
     .rewind-archive[data-rewind-enhanced] .rewind-group-title { min-height: 0; margin-top: 6px; font-size: 1.8rem; }
     .rewind-archive[data-rewind-enhanced] .rewind-history { margin-top: 10px; }

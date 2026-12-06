@@ -85,8 +85,8 @@ portfolio:
     escapeHint: "Press Escape to continue immediately."
     replay: "Replay the opening"
   story:
-    past: "Going back\nto the past."
-    pastNote: "At Microsoft, and before it with founders, clients, and one product of my own."
+    past: "How I\ngot here."
+    pastNote: "Crazy concepts at Microsoft, real products with clients, and whatever the entrepreneur in me couldn't stop building on the side."
     futureShortcut: "Future"
     workShortcut: "Work"
     history: "Full work history"
@@ -94,13 +94,13 @@ portfolio:
     next: "Next project"
     position: "Project"
     pivotLabel: "A change of direction"
-    pivotTitle: "That was then.\nWhat comes next?"
-    pivotBody: "The work behind me informs the questions ahead."
+    pivotTitle: "That's the story so far.\nThe next chapter isn't written yet."
+    pivotBody: "A few crazy what-ifs I keep coming back to. Not client work, just ideas."
     futurePrompt: "Explore the concepts"
   about:
     title: "About me."
     flip: ["ABOUT ME."]
-    eyebrow: "Design x Engineering x Words"
+    eyebrow: "Chapter 1 · The guy behind the pixels"
     intro: "A designer with an engineer's background and a writer's habit."
     note: "I read settings pages for fun, spend an hour on a single pixel, then happily throw the whole screen away for a better idea. I overthink on purpose, so the people using it don't have to."
     desk: "On my desk"
@@ -154,10 +154,10 @@ portfolio:
             body: "I'm a cat person. Mine usually end up asleep on the keyboard."
   journey:
     from: "That's me."
-    title: "Let me take you back in time, through my journey."
+    title: "So, how did I end up here? Let's rewind."
   # EXPERIMENT: the journey summary before the archive. Delete this block to remove it (see journey-summary.ts).
   journeySummary:
-    eyebrow: "The journey so far"
+    eyebrow: "Rewinding…"
     years: "years of making things"
     since: "Since"
   home:
@@ -184,7 +184,7 @@ portfolio:
     coordinate: "You are here / The present"
   past:
     metaTitle: "Past / Work at Microsoft and before | Paritosh Pundir"
-    eyebrow: "01 / Work I've done"
+    eyebrow: "Chapter 2 · Work I've done"
     title: "The work\nbehind me."
     introduction: "At Microsoft. Before it, with founders and clients. Always with people."
     body: "Selected work from the Windows Experience team at Microsoft and the products I shaped before it, followed by the journey that connects them."
@@ -223,7 +223,7 @@ portfolio:
         description: "The beginning: websites, layouts, graphics, and the realization that making things for the web meant learning a little of everything."
   future:
     metaTitle: "Future / Independent Concepts | Paritosh Pundir"
-    eyebrow: "02 / Independent concepts"
+    eyebrow: "Chapter 3 · What's next"
     title: "The ideas\nahead."
     introduction: "Concepts, not client work. A space for what could be."
     body: "Independent concepts about AI, interfaces, and how we make things. Not commissioned projects, shipped products, or predictions."
