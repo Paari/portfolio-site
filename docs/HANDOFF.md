@@ -638,6 +638,17 @@ or Hairline. Fonts are local Geist, Geist Mono, and Geist Pixel.
 
 ## Editing recipes and pitfalls
 
+### When the archive animates
+
+The enhanced Past archive runs when `REWIND_MEDIA` (`src/scripts/story.ts`) matches,
+`(min-width: 1000px) and (min-height: 540px)`, and the visitor has not asked for reduced
+motion; otherwise it is the plain list. It was 720px tall, which sent a 1080p Windows laptop
+at 125-150% scaling (about 590-705px of viewport) and iPads in landscape (about 670-750px in
+Chrome) to the list. Below 760px tall the rail tightens so its controls fit one stage. The
+width stays at 1000px because the stage collapses to one column below it, so iPads in portrait
+still get the list. The About desk scene has its own condition in `Passes.astro` (fine pointer,
+900x640), so touch devices get the stacked version of that scene.
+
 ### Focus rings on chapters
 
 `#past`, `#future`, and `main` carry `tabindex="-1"` so a jump moves the keyboard's starting

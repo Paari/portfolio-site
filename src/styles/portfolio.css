@@ -245,6 +245,18 @@ html[data-theme="dark"] .time-theme svg { transform: rotate(90deg); }
     opacity: var(--invite, 1); translate: 0 calc(-50% + var(--invite-sink, 0) * 45svh);
 }
 .rewind-archive[data-rewind-enhanced] .rewind-rail { opacity: var(--rail, 1); }
+/* Short screens (a 1080p laptop at 125-150% scaling, an iPad in landscape) keep the animated archive; the rail
+   tightens so its title, group, and controls still fit one stage. */
+@media (max-height: 760px) {
+    .rewind-archive[data-rewind-enhanced] .rewind-rail { padding-block: 8px; }
+    .rewind-archive[data-rewind-enhanced] .rewind-rail h2 { margin-top: 10px; font-size: 1.75rem; }
+    .rewind-archive[data-rewind-enhanced] .rewind-rail > p { margin-block: 10px 0; }
+    .rewind-archive[data-rewind-enhanced] .rewind-group { margin-block: 14px 12px; padding-top: 10px; }
+    .rewind-archive[data-rewind-enhanced] .rewind-group-title { min-height: 0; margin-top: 6px; font-size: 1.8rem; }
+    .rewind-archive[data-rewind-enhanced] .rewind-history { margin-top: 10px; }
+    .rewind-archive[data-rewind-enhanced] .rewind-controls { margin-top: 12px; }
+    .rewind-archive[data-rewind-enhanced] .rewind-controls button { padding: 7px 0; }
+}
 /* Past the invitation the past arrives pixel by pixel (a fixed veil painted by story.ts), and the header takes its tone. */
 .past-veil { display: none; }
 .rewind-archive[data-rewind-enhanced] { position: relative; }

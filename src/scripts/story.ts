@@ -2,7 +2,7 @@ import { clamp, fitCanvas, hash, lerp, readPalette, rgba, scrollFollower, smooth
 import { mountJourneySummary } from './journey-summary';
 import { flyDotsHome } from './story-return';
 
-export const REWIND_MEDIA = '(min-width: 1000px) and (min-height: 720px)';
+export const REWIND_MEDIA = '(min-width: 1000px) and (min-height: 540px)';
 
 // The archive travels back in time, so it moves against the scroll: content comes down from above.
 // Its scroll is a sequence of steps, each one stage high:
